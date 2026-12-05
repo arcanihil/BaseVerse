@@ -66,6 +66,18 @@ public class FoundationCurseClientRenderer {
             event.getPoseStack().pushPose();
             float sinkT = Mth.clamp((progress - 0.42F) / 0.58F, 0.0F, 1.0F);
             event.getPoseStack().translate(0.0, -(sinkT * sinkT * 1.55F), 0.0);
+        } else if (state.foundation == Foundation.HOLINESS) {
+            if (progress > 0.82F) {
+                event.setCanceled(true);
+                renderHolinessShields(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            } else {
+                float squish = Mth.clamp((progress - 0.25F) / 0.57F, 0.0F, 1.0F);
+                float sxz = Mth.lerp(squish, 1.0F, 0.68F);
+                float sy = Mth.lerp(squish, 1.0F, 0.48F);
+                event.getPoseStack().pushPose();
+                event.getPoseStack().translate(0.0, 0.45 * squish, 0.0);
+                event.getPoseStack().scale(sxz, sy, sxz);
+            }
         }
     }
 
@@ -87,7 +99,10 @@ public class FoundationCurseClientRenderer {
                 event.getPoseStack().popPose();
                 renderSinChains(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
             }
-            case HOLINESS -> renderHolinessShields(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            case HOLINESS -> {
+                event.getPoseStack().popPose();
+                renderHolinessShields(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            }
             default -> {
             }
         }
@@ -225,26 +240,26 @@ public class FoundationCurseClientRenderer {
                                               float progress, float time, int packedLight) {
         float compressT = Mth.clamp(progress / 0.85F, 0.0F, 1.0F);
         float eased = compressT * compressT;
-        float radius = Mth.lerp(eased, 1.90F, 0.36F);
+        float radius = Mth.lerp(eased, 2.25F, 0.48F);
         float spin = time * (2.5F + progress * 6.0F);
 
-        // 8 outer shields + 4 upper/lower angled shields compressing inward
+        // 8 large opaque outer shields + 4 angled shields compressing inward
         for (int i = 0; i < 8; i++) {
             float angle = (float) (i * Math.PI * 2.0 / 8.0) + (float) Math.toRadians(spin);
-            renderSingleHolyShield(poseStack, buffer, angle, 0.0F, radius, 0.95F);
+            renderSingleHolyShield(poseStack, buffer, angle, 0.0F, radius, 1.48F);
         }
         for (int i = 0; i < 4; i++) {
             float angle = (float) (i * Math.PI * 2.0 / 4.0) - (float) Math.toRadians(spin * 0.8F);
             float pitch = (i % 2 == 0) ? 48.0F : -48.0F;
-            renderSingleHolyShield(poseStack, buffer, angle, pitch, radius * 0.95F, 0.85F);
+            renderSingleHolyShield(poseStack, buffer, angle, pitch, radius * 0.95F, 1.32F);
         }
 
-        // Compressing into Block of Holiness at the end
-        if (progress > 0.58F) {
-            float blockT = (progress - 0.58F) / 0.42F;
-            float scale = Mth.lerp(blockT * blockT, 0.12F, 1.12F);
+        // Compressing into Block of Holiness at the center
+        if (progress > 0.50F) {
+            float blockT = (progress - 0.50F) / 0.50F;
+            float scale = Mth.lerp(blockT * blockT, 0.15F, 1.05F);
             poseStack.pushPose();
-            poseStack.translate(0.0, 0.9, 0.0);
+            poseStack.translate(0.0, 0.85, 0.0);
             poseStack.scale(scale, scale, scale);
             poseStack.translate(-0.5, -0.5, -0.5);
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
@@ -271,36 +286,55 @@ public class FoundationCurseClientRenderer {
 
         Matrix4f mat = poseStack.last().pose();
         VertexConsumer fillVc = buffer.getBuffer(RenderType.debugQuads());
-        // Translucent golden-amber kite shield body
-        fillVc.addVertex(mat, -0.32F, 0.45F, 0.0F).setColor(255, 200, 50, 155);
-        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
-        fillVc.addVertex(mat, 0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
-        fillVc.addVertex(mat, 0.32F, 0.45F, 0.0F).setColor(255, 225, 110, 155);
-
-        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
-        fillVc.addVertex(mat, 0.0F, -0.50F, 0.0F).setColor(255, 210, 75, 175);
-        fillVc.addVertex(mat, 0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
-        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+        // Opaque double-sided golden-ivory shield body
+        emitOpaqueQuadBothSides(mat, fillVc,
+                -0.34F, 0.48F, 0.0F, 255, 215, 80,
+                -0.28F, -0.22F, 0.0F, 235, 165, 25,
+                0.28F, -0.22F, 0.0F, 235, 165, 25,
+                0.34F, 0.48F, 0.0F, 255, 230, 120);
+        emitOpaqueQuadBothSides(mat, fillVc,
+                -0.28F, -0.22F, 0.0F, 235, 165, 25,
+                0.0F, -0.54F, 0.0F, 255, 210, 65,
+                0.28F, -0.22F, 0.0F, 235, 165, 25,
+                -0.28F, -0.22F, 0.0F, 235, 165, 25);
 
         // Glowing golden-white rim & holy cross emblem
         VertexConsumer lineVc = buffer.getBuffer(RenderType.lightning());
-        Vec3 tl = new Vec3(-0.32, 0.45, 0);
-        Vec3 tr = new Vec3(0.32, 0.45, 0);
-        Vec3 ml = new Vec3(-0.26, -0.22, 0);
-        Vec3 mr = new Vec3(0.26, -0.22, 0);
-        Vec3 tip = new Vec3(0.0, -0.50, 0);
+        Vec3 tl = new Vec3(-0.34, 0.48, 0);
+        Vec3 tr = new Vec3(0.34, 0.48, 0);
+        Vec3 ml = new Vec3(-0.28, -0.22, 0);
+        Vec3 mr = new Vec3(0.28, -0.22, 0);
+        Vec3 tip = new Vec3(0.0, -0.54, 0);
 
-        drawBeam(mat, lineVc, tl, tr, 0.025F, 255, 240, 150, 235);
-        drawBeam(mat, lineVc, tr, mr, 0.025F, 255, 240, 150, 235);
-        drawBeam(mat, lineVc, mr, tip, 0.025F, 255, 240, 150, 235);
-        drawBeam(mat, lineVc, tip, ml, 0.025F, 255, 240, 150, 235);
-        drawBeam(mat, lineVc, ml, tl, 0.025F, 255, 240, 150, 235);
+        drawBeam(mat, lineVc, tl, tr, 0.028F, 255, 245, 175, 245);
+        drawBeam(mat, lineVc, tr, mr, 0.028F, 255, 245, 175, 245);
+        drawBeam(mat, lineVc, mr, tip, 0.028F, 255, 245, 175, 245);
+        drawBeam(mat, lineVc, tip, ml, 0.028F, 255, 245, 175, 245);
+        drawBeam(mat, lineVc, ml, tl, 0.028F, 255, 245, 175, 245);
 
-        // Cross emblem
-        drawBeam(mat, lineVc, new Vec3(0, 0.30, 0.01), new Vec3(0, -0.28, 0.01), 0.020F, 255, 255, 220, 240);
-        drawBeam(mat, lineVc, new Vec3(-0.18, 0.10, 0.01), new Vec3(0.18, 0.10, 0.01), 0.020F, 255, 255, 220, 240);
+        // Cross emblem (both sides)
+        drawBeam(mat, lineVc, new Vec3(0, 0.32, 0.015), new Vec3(0, -0.30, 0.015), 0.022F, 255, 255, 230, 250);
+        drawBeam(mat, lineVc, new Vec3(-0.20, 0.10, 0.015), new Vec3(0.20, 0.10, 0.015), 0.022F, 255, 255, 230, 250);
+        drawBeam(mat, lineVc, new Vec3(0, 0.32, -0.015), new Vec3(0, -0.30, -0.015), 0.022F, 255, 255, 230, 250);
+        drawBeam(mat, lineVc, new Vec3(-0.20, 0.10, -0.015), new Vec3(0.20, 0.10, -0.015), 0.022F, 255, 255, 230, 250);
 
         poseStack.popPose();
+    }
+
+    private static void emitOpaqueQuadBothSides(Matrix4f mat, VertexConsumer vc,
+                                                float x1, float y1, float z1, int r1, int g1, int b1,
+                                                float x2, float y2, float z2, int r2, int g2, int b2,
+                                                float x3, float y3, float z3, int r3, int g3, int b3,
+                                                float x4, float y4, float z4, int r4, int g4, int b4) {
+        vc.addVertex(mat, x1, y1, z1).setColor(r1, g1, b1, 255);
+        vc.addVertex(mat, x2, y2, z2).setColor(r2, g2, b2, 255);
+        vc.addVertex(mat, x3, y3, z3).setColor(r3, g3, b3, 255);
+        vc.addVertex(mat, x4, y4, z4).setColor(r4, g4, b4, 255);
+
+        vc.addVertex(mat, x4, y4, z4).setColor(r4, g4, b4, 255);
+        vc.addVertex(mat, x3, y3, z3).setColor(r3, g3, b3, 255);
+        vc.addVertex(mat, x2, y2, z2).setColor(r2, g2, b2, 255);
+        vc.addVertex(mat, x1, y1, z1).setColor(r1, g1, b1, 255);
     }
 
     private static void renderSinChains(PoseStack poseStack, MultiBufferSource buffer,
