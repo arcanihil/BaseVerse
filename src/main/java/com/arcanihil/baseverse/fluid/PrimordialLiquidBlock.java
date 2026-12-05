@@ -3,13 +3,14 @@ package com.arcanihil.baseverse.fluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 
 /**
- * Liquid block for Primordial ("Первичность"): kills any living entity that touches it
+ * Liquid block for Primordial ("Первичность"): kills any non-creative living entity that touches it
  * and spawns a new Primordial source block at the entity's death position.
  */
 public class PrimordialLiquidBlock extends LiquidBlock {
@@ -20,6 +21,10 @@ public class PrimordialLiquidBlock extends LiquidBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof LivingEntity living && living.isAlive()) {
+            if (living instanceof Player player && (player.isCreative() || player.isSpectator())) {
+                super.entityInside(state, level, pos, entity);
+                return;
+            }
             BlockPos deathPos = living.blockPosition();
             living.kill();
             BlockState atDeath = level.getBlockState(deathPos);

@@ -2,6 +2,7 @@ package com.arcanihil.baseverse.client;
 
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.block.foundation.FoundationDestructionBlockEntity;
+import com.arcanihil.baseverse.block.foundation.FoundationDestructionBlockEntity.CoreRole;
 import com.arcanihil.baseverse.block.foundation.ModBlockEntities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -25,8 +26,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Custom 3D renderer for the Destruction Foundation: renders orbiting scarlet energy rings
- * and crackling jagged 3D scarlet lightning bolts toward the targeted block.
+ * Custom 3D renderer for the Destruction Foundation and the 7-block Destruction Core multiblock.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class FoundationDestructionRenderer implements BlockEntityRenderer<FoundationDestructionBlockEntity> {
@@ -41,14 +41,16 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
     @Override
     public void render(FoundationDestructionBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        if (be.getLevel() == null) {
+        if (be.getLevel() == null || be.getCoreRole() == CoreRole.SATELLITE) {
             return;
         }
+
+        boolean isCore = be.getCoreRole() == CoreRole.CENTER;
         float time = (be.getLevel().getGameTime() % 24000L) + partialTick;
         VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
 
-        // 1. Orbiting scarlet energy rings around the Destruction block
-        renderOrbitingRings(poseStack, vc, time);
+        // 1. Orbiting scarlet energy rings (expanded around the 7-block Core when formed)
+        renderOrbitingRings(poseStack, vc, time, isCore);
 
         // 2. Jagged 3D scarlet lightning bolt to current target
         BlockPos target = be.getCurrentTarget();
@@ -71,10 +73,11 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
         Random rng = new Random(be.getBoltSeed() ^ (flickerTick * 0x9E3779B97F4A7C15L));
 
         int segments = Mth.clamp((int) Math.ceil(start.distanceTo(end) * 1.4), 6, 18);
-        List<Vec3> mainBolt = buildLightningPoints(start, end, segments, 0.45, rng);
+        List<Vec3> mainBolt = buildLightningPoints(start, end, segments, isCore ? 0.65 : 0.45, rng);
 
         int activeCount = Math.max(2, (int) Math.ceil(progress * mainBolt.size()));
-        float pulse = 0.85F + 0.30F * Mth.sin(time * 0.9F);
+        float scale = isCore ? 2.1F : 1.0F;
+        float pulse = (0.85F + 0.30F * Mth.sin(time * 0.9F)) * scale;
         Matrix4f mat = poseStack.last().pose();
 
         for (int i = 0; i < activeCount - 1 && i + 1 < mainBolt.size(); i++) {
@@ -85,46 +88,62 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
         }
 
         // 3. Branching secondary lightning forks
+        int forkCount = isCore ? 3 : 2;
         if (progress > 0.35F && mainBolt.size() >= 4) {
-            for (int f = 0; f < 2; f++) {
+            for (int f = 0; f < forkCount; f++) {
                 int branchIdx = 1 + rng.nextInt(Math.max(1, activeCount - 2));
                 Vec3 branchStart = mainBolt.get(branchIdx);
+                double spread = isCore ? 3.2 : 2.2;
                 Vec3 branchEnd = branchStart.add(
-                        (rng.nextDouble() - 0.5) * 2.2,
-                        (rng.nextDouble() - 0.5) * 1.8,
-                        (rng.nextDouble() - 0.5) * 2.2
+                        (rng.nextDouble() - 0.5) * spread,
+                        (rng.nextDouble() - 0.5) * spread * 0.8,
+                        (rng.nextDouble() - 0.5) * spread
                 );
                 List<Vec3> fork = buildLightningPoints(branchStart, branchEnd, 4, 0.25, rng);
                 for (int i = 0; i < fork.size() - 1; i++) {
-                    drawQuadBeam(mat, vc, fork.get(i), fork.get(i + 1), 0.045F, 255, 35, 65, 145);
-                    drawQuadBeam(mat, vc, fork.get(i), fork.get(i + 1), 0.016F, 255, 220, 230, 220);
+                    drawQuadBeam(mat, vc, fork.get(i), fork.get(i + 1), 0.045F * scale, 255, 35, 65, 145);
+                    drawQuadBeam(mat, vc, fork.get(i), fork.get(i + 1), 0.016F * scale, 255, 220, 230, 220);
                 }
             }
         }
 
-        // 4. Glowing scarlet fracture cage around target block on impact
+        // 4. Glowing scarlet fracture cage around target area (1x1x1 or 3x3x3 for Core)
         if (progress > 0.65F) {
             float cageAlpha = (progress - 0.65F) / 0.35F;
             int a = (int) (190 * cageAlpha);
-            drawTargetCage(mat, vc, end, 0.53F, a);
+            drawTargetCage(mat, vc, end, isCore ? 1.53F : 0.53F, isCore ? 0.045F : 0.024F, a);
         }
     }
 
-    private static void renderOrbitingRings(PoseStack poseStack, VertexConsumer vc, float time) {
+    private static void renderOrbitingRings(PoseStack poseStack, VertexConsumer vc, float time, boolean isCore) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
+
+        float r1 = isCore ? 2.05F : 0.78F;
+        float r2 = isCore ? 1.80F : 0.66F;
+        float w1 = isCore ? 0.055F : 0.028F;
+        float w2 = isCore ? 0.042F : 0.022F;
+        int sides = isCore ? 20 : 12;
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(time * 4.5F));
         poseStack.mulPose(Axis.XP.rotationDegrees(32.0F));
-        drawRing(poseStack.last().pose(), vc, 0.78F, 0.028F, 12, 255, 28, 52, 185);
+        drawRing(poseStack.last().pose(), vc, r1, w1, sides, 255, 28, 52, 185);
         poseStack.popPose();
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-time * 6.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(55.0F));
-        drawRing(poseStack.last().pose(), vc, 0.66F, 0.022F, 12, 255, 175, 190, 210);
+        drawRing(poseStack.last().pose(), vc, r2, w2, sides, 255, 175, 190, 210);
         poseStack.popPose();
+
+        if (isCore) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.XP.rotationDegrees(time * 5.2F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(25.0F));
+            drawRing(poseStack.last().pose(), vc, 1.62F, 0.036F, sides, 255, 45, 70, 170);
+            poseStack.popPose();
+        }
 
         poseStack.popPose();
     }
@@ -140,7 +159,7 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
         }
     }
 
-    private static void drawTargetCage(Matrix4f mat, VertexConsumer vc, Vec3 center, float half, int alpha) {
+    private static void drawTargetCage(Matrix4f mat, VertexConsumer vc, Vec3 center, float half, float width, int alpha) {
         Vec3[] c = new Vec3[]{
                 center.add(-half, -half, -half), center.add(half, -half, -half),
                 center.add(half, -half, half), center.add(-half, -half, half),
@@ -153,7 +172,7 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
                 {0, 4}, {1, 5}, {2, 6}, {3, 7}
         };
         for (int[] e : edges) {
-            drawQuadBeam(mat, vc, c[e[0]], c[e[1]], 0.024F, 255, 40, 65, alpha);
+            drawQuadBeam(mat, vc, c[e[0]], c[e[1]], width, 255, 40, 65, alpha);
         }
     }
 
@@ -197,7 +216,6 @@ public class FoundationDestructionRenderer implements BlockEntityRenderer<Founda
         Vec3 b1 = b.subtract(offset);
         Vec3 b2 = b.add(offset);
 
-        // Front & back faces so the lightning ribbon is visible from every angle
         vc.addVertex(mat, (float) a1.x, (float) a1.y, (float) a1.z).setColor(r, g, bl, alpha);
         vc.addVertex(mat, (float) a2.x, (float) a2.y, (float) a2.z).setColor(r, g, bl, alpha);
         vc.addVertex(mat, (float) b2.x, (float) b2.y, (float) b2.z).setColor(r, g, bl, alpha);
