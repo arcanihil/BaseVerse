@@ -31,9 +31,9 @@ public class FoundationDestructionBlockEntity extends BlockEntity {
     private static final DustColorTransitionOptions SCARLET_SPARK =
             new DustColorTransitionOptions(new Vector3f(1.0F, 0.55F, 0.60F), new Vector3f(0.85F, 0.05F, 0.15F), 1.1F);
 
-    private static final int RADIUS = 4;
+    private static final int RADIUS = 100;
     private static final int TRAVEL_TICKS = 14;
-    private static final int SEGMENTS = 7;
+    private static final int SEGMENTS = 12;
 
     private BlockPos currentTarget;
     private int progressTick;
@@ -137,8 +137,9 @@ public class FoundationDestructionBlockEntity extends BlockEntity {
     }
 
     private static void spawnSegmentParticles(ServerLevel level, Vec3 a, Vec3 b, int steps, DustColorTransitionOptions particle) {
-        for (int s = 0; s <= steps; s++) {
-            double t = (double) s / steps;
+        int actualSteps = Math.max(steps, Math.min(8, (int) Math.ceil(a.distanceTo(b) * 2.0)));
+        for (int s = 0; s <= actualSteps; s++) {
+            double t = (double) s / actualSteps;
             Vec3 p = a.lerp(b, t);
             level.sendParticles(particle, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
         }
@@ -161,15 +162,16 @@ public class FoundationDestructionBlockEntity extends BlockEntity {
     }
 
     private static BlockPos findTarget(ServerLevel level, BlockPos origin, RandomSource random) {
-        for (int attempt = 0; attempt < 20; attempt++) {
+        int maxDistSq = RADIUS * RADIUS;
+        for (int attempt = 0; attempt < 64; attempt++) {
             int dx = random.nextIntBetweenInclusive(-RADIUS, RADIUS);
             int dy = random.nextIntBetweenInclusive(-RADIUS, RADIUS);
             int dz = random.nextIntBetweenInclusive(-RADIUS, RADIUS);
-            if (dx == 0 && dy == 0 && dz == 0) {
+            if ((dx == 0 && dy == 0 && dz == 0) || (dx * dx + dy * dy + dz * dz > maxDistSq)) {
                 continue;
             }
             BlockPos candidate = origin.offset(dx, dy, dz);
-            if (isDestructible(level.getBlockState(candidate))) {
+            if (level.isLoaded(candidate) && isDestructible(level.getBlockState(candidate))) {
                 return candidate;
             }
         }
