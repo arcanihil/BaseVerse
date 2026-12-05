@@ -50,6 +50,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(1.0F, 0.74F, 0.18F), new Vector3f(1.0F, 0.96F, 0.69F), 1.4F);
     private static final DustColorTransitionOptions NOTHINGNESS_VOID =
             new DustColorTransitionOptions(new Vector3f(0.36F, 0.90F, 0.80F), new Vector3f(0.02F, 0.04F, 0.06F), 1.5F);
+    private static final DustColorTransitionOptions PRIMORDIAL_OOZE_DUST =
+            new DustColorTransitionOptions(new Vector3f(0.48F, 0.16F, 0.72F), new Vector3f(0.10F, 0.03F, 0.15F), 1.6F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -156,6 +158,10 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_NOTHINGNESS_ITEM.get())) {
                 return Foundation.NOTHINGNESS;
             }
+            // Stage 9: Primordial
+            if (stack.is(ModItems.PRIMORDIAL_OOZE.get())) {
+                return Foundation.PRIMORDIAL;
+            }
         }
         return null;
     }
@@ -166,7 +172,7 @@ public class FoundationCurseManager {
             case SIN, HOLINESS, NOTHINGNESS -> 65;
             case CREATION -> 70;
             case MAXIMUM -> 80;
-            default -> 60;
+            case PRIMORDIAL -> 90;
         };
     }
 
@@ -316,7 +322,31 @@ public class FoundationCurseManager {
                     level.sendParticles(NOTHINGNESS_VOID, player.getX(), player.getY() + 0.15, player.getZ(), 6, 0.65, 0.15, 0.65, 0.02);
                 }
             }
-            default -> {
+            case PRIMORDIAL -> {
+                // Phase 1: Legs give out
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 20, true, false));
+                if (curse.tick == 1) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0F, 0.5F);
+                }
+
+                // Phase 2: Player goes blind
+                if (curse.tick >= 30) {
+                    player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, true, false));
+                    player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, true, false));
+                }
+                if (curse.tick == 30) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.8F);
+                }
+
+                // Phase 3: Drowning in Primordial ooze
+                if (curse.tick == 60 || curse.tick == 75) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.PLAYERS, 0.9F, 0.6F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    int count = curse.tick >= 60 ? 10 : 5;
+                    level.sendParticles(PRIMORDIAL_OOZE_DUST, player.getX(), player.getY() + 0.4, player.getZ(), count, 0.65, 0.35, 0.65, 0.03);
+                }
             }
         }
     }
@@ -409,7 +439,15 @@ public class FoundationCurseManager {
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_NOTHINGNESS.get().defaultBlockState());
                 player.kill();
             }
-            default -> {
+            case PRIMORDIAL -> {
+                consumeOneItem(player, ModItems.PRIMORDIAL_OOZE.get());
+
+                level.sendParticles(PRIMORDIAL_OOZE_DUST, player.getX(), player.getY() + 0.5, player.getZ(), 50, 0.7, 0.5, 0.7, 0.10);
+                level.playSound(null, pos, SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0F, 0.4F);
+                level.playSound(null, pos, SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.6F, 0.55F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_PRIMORDIAL.get().defaultBlockState());
+                player.kill();
             }
         }
     }
