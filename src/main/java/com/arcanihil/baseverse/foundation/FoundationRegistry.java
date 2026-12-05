@@ -51,7 +51,7 @@ public class FoundationRegistry {
 
                     Map.entry(Items.AMETHYST_SHARD, Foundation.PRIMORDIAL),
                     Map.entry(Items.AMETHYST_BLOCK, Foundation.PRIMORDIAL),
-                    Map.entry(ModItems.PRIMORDIAL_BUCKET.get(), Foundation.PRIMORDIAL)
+                    Map.entry(ModItems.PRIMORDIAL_OOZE.get(), Foundation.PRIMORDIAL)
             );
         }
         return defaults;

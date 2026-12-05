@@ -68,7 +68,7 @@ public class ModFluids {
                 .slopeFindDistance(4)
                 .levelDecreasePerBlock(1)
                 .block(ModBlocks.FOUNDATION_PRIMORDIAL)
-                .bucket(ModItems.PRIMORDIAL_BUCKET);
+                .bucket(ModItems.PRIMORDIAL_OOZE);
     }
 
     public static void register(IEventBus eventBus) {

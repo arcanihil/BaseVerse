@@ -7,54 +7,47 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Block that generates copies of itself around itself up to a safe spread depth.
+ * Block that infinitely spreads by generating 1 copy of itself in an adjacent
+ * replaceable position per tick cycle.
  */
 public class FoundationCreationBlock extends Block {
-    public static final int MAX_SPREAD = 3;
-    public static final IntegerProperty SPREAD = IntegerProperty.create("spread", 0, MAX_SPREAD);
-    private static final int TICK_INTERVAL = 15;
+    private static final int TICK_INTERVAL = 20;
 
     public FoundationCreationBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SPREAD, MAX_SPREAD));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SPREAD);
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide && state.getValue(SPREAD) > 0) {
+        if (!level.isClientSide) {
             level.scheduleTick(pos, this, TICK_INTERVAL);
         }
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        int spread = state.getValue(SPREAD);
-        if (spread <= 0) {
+        List<BlockPos> candidates = new ArrayList<>(6);
+        for (Direction dir : Direction.values()) {
+            BlockPos target = pos.relative(dir);
+            if (level.getBlockState(target).canBeReplaced()) {
+                candidates.add(target);
+            }
+        }
+
+        if (candidates.isEmpty()) {
             return;
         }
 
-        Direction[] dirs = Direction.values();
-        Direction chosen = dirs[random.nextInt(dirs.length)];
-        BlockPos target = pos.relative(chosen);
-        if (level.getBlockState(target).canBeReplaced()) {
-            level.setBlockAndUpdate(target, defaultBlockState().setValue(SPREAD, spread - 1));
-        }
+        BlockPos chosen = candidates.get(random.nextInt(candidates.size()));
+        level.setBlockAndUpdate(chosen, defaultBlockState());
 
-        // Continue spreading if any adjacent space is still replaceable
-        for (Direction dir : dirs) {
-            if (level.getBlockState(pos.relative(dir)).canBeReplaced()) {
-                level.scheduleTick(pos, this, TICK_INTERVAL);
-                break;
-            }
+        if (candidates.size() > 1) {
+            level.scheduleTick(pos, this, TICK_INTERVAL);
         }
     }
 }

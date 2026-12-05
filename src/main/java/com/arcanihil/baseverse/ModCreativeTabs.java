@@ -51,7 +51,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FOUNDATION_SYMMETRY_ITEM.get());
                         output.accept(ModItems.FOUNDATION_HOLINESS_ITEM.get());
                         output.accept(ModItems.FOUNDATION_NOTHINGNESS_ITEM.get());
-                        output.accept(ModItems.PRIMORDIAL_BUCKET.get());
+                        output.accept(ModItems.PRIMORDIAL_OOZE.get());
 
                         // Row 4: Ores & Imperianite at the end
                         output.accept(ModItems.RUBY_ORE_ITEM.get());

@@ -47,9 +47,9 @@ public class ModItems {
     public static final DeferredItem<BlockItem> FOUNDATION_SYMMETRY_ITEM = registerBlockItem("foundation_symmetry", ModBlocks.FOUNDATION_SYMMETRY);
     public static final DeferredItem<BlockItem> FOUNDATION_HOLINESS_ITEM = registerBlockItem("foundation_holiness", ModBlocks.FOUNDATION_HOLINESS);
     public static final DeferredItem<BlockItem> FOUNDATION_NOTHINGNESS_ITEM = registerBlockItem("foundation_nothingness", ModBlocks.FOUNDATION_NOTHINGNESS);
-    public static final DeferredItem<Item> PRIMORDIAL_BUCKET = ITEMS.register(
-            "primordial_bucket",
-            () -> new BucketItem(ModFluids.SOURCE_PRIMORDIAL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1))
+    public static final DeferredItem<Item> PRIMORDIAL_OOZE = ITEMS.register(
+            "primordial_ooze",
+            () -> new BucketItem(ModFluids.SOURCE_PRIMORDIAL.get(), new Item.Properties().stacksTo(16))
     );
 
     private static DeferredItem<Item> registerSimpleItem(String name) {

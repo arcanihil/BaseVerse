@@ -14,25 +14,22 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class ModFluidsClient {
-    private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
-    private static final ResourceLocation WATER_FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
+    private static final ResourceLocation PRIMORDIAL_STILL =
+            ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "block/primordial_still");
+    private static final ResourceLocation PRIMORDIAL_FLOW =
+            ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "block/primordial_flow");
 
     @SubscribeEvent
     public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerFluidType(new IClientFluidTypeExtensions() {
             @Override
             public ResourceLocation getStillTexture() {
-                return WATER_STILL;
+                return PRIMORDIAL_STILL;
             }
 
             @Override
             public ResourceLocation getFlowingTexture() {
-                return WATER_FLOW;
-            }
-
-            @Override
-            public int getTintColor() {
-                return 0xEE7A28B8; // Deep dark-purple Primordial color
+                return PRIMORDIAL_FLOW;
             }
         }, ModFluids.PRIMORDIAL_FLUID_TYPE.get());
     }
