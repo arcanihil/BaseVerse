@@ -44,6 +44,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(1.0F, 1.0F, 1.0F), new Vector3f(0.80F, 0.88F, 0.96F), 1.4F);
     private static final DustColorTransitionOptions SIN_ABYSS =
             new DustColorTransitionOptions(new Vector3f(0.08F, 0.08F, 0.12F), new Vector3f(0.32F, 0.14F, 0.48F), 1.5F);
+    private static final DustColorTransitionOptions SYMMETRY_SHARD =
+            new DustColorTransitionOptions(new Vector3f(0.78F, 0.62F, 1.0F), new Vector3f(1.0F, 1.0F, 1.0F), 1.3F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -138,13 +140,17 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_SIN_ITEM.get())) {
                 return Foundation.SIN;
             }
+            // Stage 6: Symmetry
+            if (stack.is(ModItems.FOUNDATION_SYMMETRY_ITEM.get())) {
+                return Foundation.SYMMETRY;
+            }
         }
         return null;
     }
 
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
-            case DESTRUCTION, IDEAL -> 60;
+            case DESTRUCTION, IDEAL, SYMMETRY -> 60;
             case SIN -> 65;
             case CREATION -> 70;
             case MAXIMUM -> 80;
@@ -258,6 +264,19 @@ public class FoundationCurseManager {
                     level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.2, player.getZ(), 3, 0.35, 0.2, 0.35, 0.01);
                 }
             }
+            case SYMMETRY -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
+
+                if (curse.tick == 1 || curse.tick == 15 || curse.tick == 30 || curse.tick == 44) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.GLASS_HIT, SoundSource.PLAYERS, 0.9F, 1.1F + curse.tick * 0.01F);
+                } else if (curse.tick == 52) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
+                }
+
+                if (curse.tick % 3 == 0) {
+                    level.sendParticles(SYMMETRY_SHARD, player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.4, 0.5, 0.4, 0.02);
+                }
+            }
             default -> {
             }
         }
@@ -320,6 +339,16 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SIN.get().defaultBlockState());
+                player.kill();
+            }
+            case SYMMETRY -> {
+                consumeOneItem(player, ModItems.FOUNDATION_SYMMETRY_ITEM.get());
+
+                level.sendParticles(SYMMETRY_SHARD, player.getX(), player.getY() + 0.9, player.getZ(), 40, 0.5, 0.6, 0.5, 0.14);
+                level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
+                level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.9F, 1.2F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SYMMETRY.get().defaultBlockState());
                 player.kill();
             }
             default -> {

@@ -58,7 +58,7 @@ public class CurseClientHandler {
                         payload.tick(),
                         payload.duration()
                 ));
-                if (isLocalPlayer && savedCameraType == null) {
+                if (isLocalPlayer && savedCameraType == null && values[payload.foundationOrdinal()] != Foundation.SYMMETRY) {
                     CameraType current = mc.options.getCameraType();
                     if (current == CameraType.FIRST_PERSON) {
                         savedCameraType = current;
