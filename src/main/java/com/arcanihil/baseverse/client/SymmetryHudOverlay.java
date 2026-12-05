@@ -15,12 +15,13 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import org.joml.Matrix4f;
 
 /**
- * Renders a symmetric shattering-glass HUD overlay across the entire screen
- * when the player is cursed by Foundation: Symmetry.
+ * Renders a symmetric shattering-glass HUD overlay: cracks spread across the screen,
+ * then the screen shatters into flying/falling glass shards over a pitch-black void.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class SymmetryHudOverlay {
     private static final int RAYS = 16;
+    private static final int RINGS = 3;
 
     @SubscribeEvent
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
@@ -38,99 +39,154 @@ public class SymmetryHudOverlay {
         int h = graphics.guiHeight();
         float cx = w * 0.5F;
         float cy = h * 0.5F;
-        float maxR = (float) Math.hypot(cx, cy) * 1.08F;
+        float maxR = (float) Math.hypot(cx, cy) * 1.15F;
 
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float progress = Mth.clamp((state.tick + partial) / Math.max(1.0F, state.duration), 0.0F, 1.0F);
-        float shatterT = Mth.clamp((progress - 0.68F) / 0.32F, 0.0F, 1.0F);
+        float crackReach = Mth.clamp(progress / 0.52F, 0.04F, 1.0F);
+        float shatterT = Mth.clamp((progress - 0.52F) / 0.48F, 0.0F, 1.0F);
 
         Matrix4f mat = graphics.pose().last().pose();
         VertexConsumer vc = graphics.bufferSource().getBuffer(RenderType.gui());
 
-        // Subtle lilac-white vignette as the glass stresses
-        int bgAlpha = (int) (35 + progress * 65);
-        fillScreenQuad(mat, vc, w, h, 200, 165, 255, bgAlpha);
-
-        // Symmetric radial crack rays + concentric spiderweb rings
-        float crackReach = Mth.clamp(progress / 0.68F, 0.05F, 1.0F);
-        float[][] ringX = new float[3][RAYS];
-        float[][] ringY = new float[3][RAYS];
-
+        // Precompute static symmetric crack vertices
+        float[][] vx = new float[RINGS][RAYS];
+        float[][] vy = new float[RINGS][RAYS];
         for (int i = 0; i < RAYS; i++) {
             double baseAngle = i * Math.PI * 2.0 / RAYS;
-            float prevX = cx;
-            float prevY = cy;
-
-            for (int seg = 1; seg <= 3; seg++) {
-                float segFrac = seg / 3.0F;
-                if (crackReach < (seg - 1) / 3.0F) {
-                    break;
-                }
-                float localFrac = Mth.clamp((crackReach - (seg - 1) / 3.0F) * 3.0F, 0.0F, 1.0F);
-                double kink = ((i + seg) % 2 == 0 ? 1 : -1) * 0.07;
+            for (int seg = 1; seg <= RINGS; seg++) {
+                double kink = ((i + seg) % 2 == 0 ? 1 : -1) * 0.08;
                 double ang = baseAngle + kink;
-                float r = maxR * segFrac * localFrac;
-
-                // Drift shards outward when shattering
-                float drift = shatterT * shatterT * (18.0F + seg * 14.0F);
-                float nx = cx + (float) (Math.cos(ang) * (r + drift));
-                float ny = cy + (float) (Math.sin(ang) * (r + drift)) + shatterT * shatterT * 22.0F;
-
-                ringX[seg - 1][i] = nx;
-                ringY[seg - 1][i] = ny;
-
-                drawLineQuad(mat, vc, prevX, prevY, nx, ny, 1.6F, 255, 255, 255, 235);
-                drawLineQuad(mat, vc, prevX, prevY, nx, ny, 3.2F, 200, 158, 255, 110);
-                prevX = nx;
-                prevY = ny;
+                float r = maxR * (seg / (float) RINGS);
+                vx[seg - 1][i] = cx + (float) (Math.cos(ang) * r);
+                vy[seg - 1][i] = cy + (float) (Math.sin(ang) * r);
             }
         }
 
-        // Concentric fracture rings + separated glass shard panes
-        for (int ring = 0; ring < 3; ring++) {
-            float ringAppear = Mth.clamp((crackReach - (ring * 0.28F)) * 3.5F, 0.0F, 1.0F);
-            if (ringAppear <= 0.0F) {
-                continue;
-            }
+        if (shatterT <= 0.0F) {
+            // Phase 1: Stress vignette + spreading symmetric cracks
+            fillScreenQuad(mat, vc, w, h, 210, 180, 255, (int) (35 * crackReach));
+            drawCracks(mat, vc, cx, cy, vx, vy, crackReach);
+        } else {
+            // Phase 2: Pitch-black void behind flying, tumbling glass shards
+            int voidAlpha = (int) Mth.clamp(shatterT * 520.0F, 0.0F, 255.0F);
+            fillScreenQuad(mat, vc, w, h, 0, 0, 0, voidAlpha);
+
+            float shardFade = 1.0F - Mth.clamp((shatterT - 0.72F) / 0.28F, 0.0F, 1.0F);
+
+            // Inner ring of triangular shards around center
             for (int i = 0; i < RAYS; i++) {
                 int next = (i + 1) % RAYS;
-                float x1 = ringX[ring][i];
-                float y1 = ringY[ring][i];
-                float x2 = ringX[ring][next];
-                float y2 = ringY[ring][next];
-                if (x1 == 0 && y1 == 0) {
-                    continue;
-                }
-                if (x2 == 0 && y2 == 0) {
-                    continue;
-                }
-
-                // Draw shifting translucent glass shard polygons during shatter
-                if (shatterT > 0.01F && ring > 0) {
-                    float ix1 = ringX[ring - 1][i];
-                    float iy1 = ringY[ring - 1][i];
-                    float ix2 = ringX[ring - 1][next];
-                    float iy2 = ringY[ring - 1][next];
-                    float sep = shatterT * ((i % 2 == 0) ? 10.0F : -6.0F);
-                    int shardAlpha = (int) (95 * shatterT);
-                    vc.addVertex(mat, ix1 + sep, iy1 + sep, 0).setColor(235, 215, 255, shardAlpha);
-                    vc.addVertex(mat, x1 + sep, y1 + sep, 0).setColor(200, 165, 255, shardAlpha);
-                    vc.addVertex(mat, x2 + sep, y2 + sep, 0).setColor(255, 255, 255, shardAlpha);
-                    vc.addVertex(mat, ix2 + sep, iy2 + sep, 0).setColor(220, 190, 255, shardAlpha);
-                }
-
-                int alpha = (int) (210 * ringAppear);
-                drawLineQuad(mat, vc, x1, y1, x2, y2, 1.3F, 255, 255, 255, alpha);
+                drawFlyingShard(
+                        mat, vc, cx, cy,
+                        cx, cy, vx[0][i], vy[0][i], vx[0][next], vy[0][next],
+                        shatterT, i, 0, shardFade
+                );
             }
-        }
 
-        // Final bright flash as the screen shatters completely
-        if (shatterT > 0.75F) {
-            int flash = (int) (((shatterT - 0.75F) / 0.25F) * 180);
-            fillScreenQuad(mat, vc, w, h, 245, 230, 255, flash);
+            // Outer rings of quadrilateral glass shards
+            for (int ring = 1; ring < RINGS; ring++) {
+                for (int i = 0; i < RAYS; i++) {
+                    int next = (i + 1) % RAYS;
+                    drawFlyingShard(
+                            mat, vc, cx, cy,
+                            vx[ring - 1][i], vy[ring - 1][i],
+                            vx[ring][i], vy[ring][i],
+                            vx[ring][next], vy[ring][next],
+                            vx[ring - 1][next], vy[ring - 1][next],
+                            shatterT, i, ring, shardFade
+                    );
+                }
+            }
         }
 
         graphics.flush();
+    }
+
+    private static void drawCracks(Matrix4f mat, VertexConsumer vc, float cx, float cy,
+                                   float[][] vx, float[][] vy, float crackReach) {
+        for (int i = 0; i < RAYS; i++) {
+            float prevX = cx;
+            float prevY = cy;
+            for (int seg = 0; seg < RINGS; seg++) {
+                float startT = seg / (float) RINGS;
+                if (crackReach <= startT) {
+                    break;
+                }
+                float localT = Mth.clamp((crackReach - startT) * RINGS, 0.0F, 1.0F);
+                float nx = Mth.lerp(localT, prevX, vx[seg][i]);
+                float ny = Mth.lerp(localT, prevY, vy[seg][i]);
+
+                drawLineQuad(mat, vc, prevX, prevY, nx, ny, 1.8F, 255, 255, 255, 240);
+                drawLineQuad(mat, vc, prevX, prevY, nx, ny, 3.6F, 200, 158, 255, 115);
+
+                prevX = vx[seg][i];
+                prevY = vy[seg][i];
+            }
+        }
+
+        for (int ring = 0; ring < RINGS; ring++) {
+            float ringAppear = Mth.clamp((crackReach - (ring * 0.25F)) * 3.5F, 0.0F, 1.0F);
+            if (ringAppear <= 0.0F) {
+                continue;
+            }
+            int alpha = (int) (215 * ringAppear);
+            for (int i = 0; i < RAYS; i++) {
+                int next = (i + 1) % RAYS;
+                drawLineQuad(mat, vc, vx[ring][i], vy[ring][i], vx[ring][next], vy[ring][next],
+                        1.4F, 255, 255, 255, alpha);
+            }
+        }
+    }
+
+    private static void drawFlyingShard(Matrix4f mat, VertexConsumer vc, float cx, float cy,
+                                        float x1, float y1, float x2, float y2, float x3, float y3,
+                                        float t, int idx, int ring, float fade) {
+        drawFlyingShard(mat, vc, cx, cy, x1, y1, x2, y2, x3, y3, x1, y1, t, idx, ring, fade);
+    }
+
+    private static void drawFlyingShard(Matrix4f mat, VertexConsumer vc, float cx, float cy,
+                                        float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                                        float t, int idx, int ring, float fade) {
+        float midX = (x1 + x2 + x3 + x4) * 0.25F;
+        float midY = (y1 + y2 + y3 + y4) * 0.25F;
+        float dirX = midX - cx;
+        float dirY = midY - cy;
+        float dist = Math.max(1.0F, Mth.sqrt(dirX * dirX + dirY * dirY));
+
+        // Deterministic velocity, gravity, and spin per shard
+        float speed = 95.0F + ((idx * 37 + ring * 53) % 85);
+        float offsetX = (dirX / dist) * speed * t;
+        float offsetY = (dirY / dist) * speed * t + (210.0F * t * t);
+        float rot = ((idx % 2 == 0 ? 1 : -1) * (1.2F + ring * 0.5F)) * t;
+        float scale = 1.0F - 0.25F * t;
+
+        float[] sx = {x1, x2, x3, x4};
+        float[] sy = {y1, y2, y3, y4};
+        float cos = Mth.cos(rot);
+        float sin = Mth.sin(rot);
+
+        for (int k = 0; k < 4; k++) {
+            float rx = (sx[k] - midX) * scale;
+            float ry = (sy[k] - midY) * scale;
+            sx[k] = midX + offsetX + (rx * cos - ry * sin);
+            sy[k] = midY + offsetY + (rx * sin + ry * cos);
+        }
+
+        int fillAlpha = (int) (135 * fade);
+        int edgeAlpha = (int) (240 * fade);
+
+        // Translucent reflective glass shard fill
+        vc.addVertex(mat, sx[0], sy[0], 0).setColor(225, 205, 255, fillAlpha);
+        vc.addVertex(mat, sx[1], sy[1], 0).setColor(185, 145, 245, fillAlpha);
+        vc.addVertex(mat, sx[2], sy[2], 0).setColor(245, 235, 255, fillAlpha);
+        vc.addVertex(mat, sx[3], sy[3], 0).setColor(205, 175, 255, fillAlpha);
+
+        // Crisp white shard edges
+        drawLineQuad(mat, vc, sx[0], sy[0], sx[1], sy[1], 1.4F, 255, 255, 255, edgeAlpha);
+        drawLineQuad(mat, vc, sx[1], sy[1], sx[2], sy[2], 1.4F, 255, 255, 255, edgeAlpha);
+        drawLineQuad(mat, vc, sx[2], sy[2], sx[3], sy[3], 1.4F, 255, 255, 255, edgeAlpha);
+        drawLineQuad(mat, vc, sx[3], sy[3], sx[0], sy[0], 1.4F, 255, 255, 255, edgeAlpha);
     }
 
     private static void fillScreenQuad(Matrix4f mat, VertexConsumer vc, int w, int h, int r, int g, int b, int a) {
