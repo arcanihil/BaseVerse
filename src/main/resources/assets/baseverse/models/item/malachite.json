@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "layer0":  "baseverse:item/malachite"
+                 },
+    "parent":  "minecraft:item/generated"
+}

@@ -1,0 +1,18 @@
+﻿{
+    "key":  {
+                "#":  {
+                          "item":  "baseverse:ruby"
+                      }
+            },
+    "category":  "building",
+    "pattern":  [
+                    "###",
+                    "###",
+                    "###"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "baseverse:ruby_block"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

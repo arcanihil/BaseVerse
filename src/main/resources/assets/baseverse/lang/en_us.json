@@ -1,2 +1,15 @@
 {
+  "itemGroup.baseverse": "BaseVerse",
+
+  "item.baseverse.ruby": "Ruby",
+  "item.baseverse.malachite": "Malachite",
+  "item.baseverse.pyrite": "Pyrite",
+  "item.baseverse.amber": "Amber",
+  "item.baseverse.sapphire": "Sapphire",
+
+  "block.baseverse.ruby_block": "Block of Ruby",
+  "block.baseverse.malachite_block": "Block of Malachite",
+  "block.baseverse.pyrite_block": "Block of Pyrite",
+  "block.baseverse.amber_block": "Block of Amber",
+  "block.baseverse.sapphire_block": "Block of Sapphire"
 }

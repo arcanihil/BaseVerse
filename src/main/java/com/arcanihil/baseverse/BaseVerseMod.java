@@ -12,6 +12,9 @@ public class BaseVerseMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public BaseVerseMod(IEventBus modEventBus) {
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
     }
 

@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "layer0":  "baseverse:item/sapphire"
+                 },
+    "parent":  "minecraft:item/generated"
+}

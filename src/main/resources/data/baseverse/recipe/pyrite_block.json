@@ -1,0 +1,18 @@
+﻿{
+    "key":  {
+                "#":  {
+                          "item":  "baseverse:pyrite"
+                      }
+            },
+    "category":  "building",
+    "pattern":  [
+                    "###",
+                    "###",
+                    "###"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "baseverse:pyrite_block"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

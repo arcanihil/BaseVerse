@@ -1,0 +1,7 @@
+﻿{
+    "variants":  {
+                     "":  {
+                              "model":  "baseverse:block/amber_block"
+                          }
+                 }
+}
