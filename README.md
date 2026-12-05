@@ -1,25 +1,56 @@
+# BaseVerse
 
-Installation information
-=======
+Мод для **Minecraft 1.21.1** на базе **NeoForge**, добавляющий систему **9 Основ**, новые минералы, руды и уникальные блоки с особыми механиками.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+> Актуальную сборку `.jar` можно скачать во вкладке **[Releases](https://github.com/arcanihil/BaseVerse/releases)** (тег `latest` обновляется автоматически при каждом пуше в `main`).
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+---
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Материалы и добыча
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+| Материал | Способ получения | Связанная Основа |
+|---|---|---|
+| **Рубин** | Рубиновая руда в горах (`#minecraft:is_mountain`) | **Разрушение** |
+| **Изумруд** | Ванильный Minecraft | **Идеал** |
+| **Малахит** | Выпадает из медной руды с шансом **2%** | **Максимум** |
+| **Алмаз** | Ванильный Minecraft | **Созидание** |
+| **Осколок обсидиана** | Крафт из обсидиана (`1 обсидиан ↔ 9 осколков`) | **Грех** |
+| **Пирит** | Выпадает из железной руды с шансом **4%** | **Симметрия** |
+| **Янтарь** | Янтарная руда в биомах тайги (`#minecraft:is_taiga`, высота `10–50`) | **Святость** |
+| **Сапфир** | Сапфировая руда в горах (`#minecraft:is_mountain`) | **Ничто** |
+| **Аметист** | Ванильный Minecraft | **Первичность** |
+| **Империанит** | Крафт блока хранения; блок неразрушим как бедрок и пропускает свет как стекло | — |
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+При наведении на любой из этих предметов (или их блоки) в инвентаре отображается строка **`Основа: <Название>`**.
+
+---
+
+## Блоки 9 Основ
+
+1. **Основа: Разрушение** — излучает алый свет и выпускает 3D-молнии, разрушающие ближайшие блоки от ближних к дальним в радиусе **100 блоков** (включая бедрок и барьеры, кроме Империанита и других Основ).
+   - **Ядро Разрушения**: если окружить блок Разрушения такими же блоками со всех 6 сторон, структура объединяется в многоблочное Ядро с большими вращающимися кольцами и единой мощной молнией, разрушающей область **3×3×3** и убивающей существ вокруг (кроме игроков в Креативе и Наблюдателе).
+2. **Основа: Идеал** — неразрушимый блок, открывающий разные интерфейсы в зависимости от стороны нажатия ПКМ:
+   - **Север** — Верстак
+   - **Юг** — Печка
+   - **Восток** — Наковальня
+   - **Запад** — Стол кузнеца
+   - **Верх / Низ** — Эндер-сундук
+3. **Основа: Максимум** — блок прочнее бедрока, полностью неуязвимый к любым взрывам и сущностям.
+4. **Основа: Созидание** — бесконечно распространяется, создавая по 1 копии себя вокруг (не заменяет Первичность).
+5. **Основа: Грех** — накладывает все негативные эффекты на любого моба или игрока, стоящего на нём.
+6. **Основа: Симметрия** — при ПКМ открывает интерфейс настройки игровых правил (`gamerule`).
+7. **Основа: Святость** — накладывает все положительные эффекты на моба или игрока, стоящего на нём.
+8. **Основа: Ничто** — неразрушимый полупрозрачный блок без коллизии (можно проходить насквозь).
+9. **Основа: Первичность** — вязкая тёмно-фиолетовая жидкость (течёт в 2 раза медленнее лавы, бесконечно восполняет источники, убивает при касании, кроме игроков в Креативе/Наблюдателе, и создаёт новый источник на месте гибели).
+
+---
+
+## Сборка из исходников
+
+Требуется **JDK 21**.
+
+```bash
+./gradlew build
+```
+
+Готовый файл мода появится в `build/libs/baseverse-<version>.jar`.
