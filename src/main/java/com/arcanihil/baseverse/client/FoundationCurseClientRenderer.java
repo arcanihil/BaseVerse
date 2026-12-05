@@ -1,13 +1,16 @@
 package com.arcanihil.baseverse.client;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModBlocks;
 import com.arcanihil.baseverse.client.CurseClientHandler.ClientCurseState;
 import com.arcanihil.baseverse.foundation.Foundation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -15,6 +18,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
 import java.util.Random;
@@ -34,8 +38,11 @@ public class FoundationCurseClientRenderer {
         float progress = Mth.clamp((state.tick + event.getPartialTick()) / Math.max(1.0F, state.duration), 0.0F, 1.0F);
         float time = (player.level().getGameTime() % 24000L) + event.getPartialTick();
 
-        if (state.foundation == Foundation.DESTRUCTION) {
-            renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
+        switch (state.foundation) {
+            case DESTRUCTION -> renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
+            case IDEAL -> renderIdealTransformation(event.getPoseStack(), event.getMultiBufferSource(), progress, event.getPackedLight());
+            default -> {
+            }
         }
     }
 
@@ -99,6 +106,58 @@ public class FoundationCurseClientRenderer {
 
         poseStack.popPose();
         poseStack.popPose();
+    }
+
+    private static void renderIdealTransformation(PoseStack poseStack, MultiBufferSource buffer,
+                                                  float progress, int packedLight) {
+        // 1. Growing Foundation: Ideal block enveloping the player
+        float eased = progress * progress * (3.0F - 2.0F * progress);
+        float blockScale = Mth.lerp(eased, 0.20F, 1.15F);
+        float spin = (1.0F - eased) * (1.0F - eased) * 240.0F;
+
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.85, 0.0);
+        poseStack.mulPose(Axis.YP.rotationDegrees(spin));
+        poseStack.scale(blockScale, blockScale * 1.45F * (1.0F - eased * 0.25F), blockScale);
+        poseStack.translate(-0.5, -0.5, -0.5);
+
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                ModBlocks.FOUNDATION_IDEAL.get().defaultBlockState(),
+                poseStack,
+                buffer,
+                packedLight,
+                OverlayTexture.NO_OVERLAY,
+                ModelData.EMPTY,
+                null
+        );
+        poseStack.popPose();
+
+        // 2. Contracting emerald geometric frame locking around the player
+        VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.85, 0.0);
+        float half = Mth.lerp(eased, 1.40F, 0.60F);
+        Matrix4f mat = poseStack.last().pose();
+        drawCubeWireframe(mat, vc, Vec3.ZERO, half, 0.025F, 46, 224, 128, (int) (140 + 110 * eased));
+        poseStack.popPose();
+    }
+
+    private static void drawCubeWireframe(Matrix4f mat, VertexConsumer vc, Vec3 center, float half, float width,
+                                          int r, int g, int b, int alpha) {
+        Vec3[] c = new Vec3[]{
+                center.add(-half, -half, -half), center.add(half, -half, -half),
+                center.add(half, -half, half), center.add(-half, -half, half),
+                center.add(-half, half, -half), center.add(half, half, -half),
+                center.add(half, half, half), center.add(-half, half, half)
+        };
+        int[][] edges = {
+                {0, 1}, {1, 2}, {2, 3}, {3, 0},
+                {4, 5}, {5, 6}, {6, 7}, {7, 4},
+                {0, 4}, {1, 5}, {2, 6}, {3, 7}
+        };
+        for (int[] e : edges) {
+            drawBeam(mat, vc, c[e[0]], c[e[1]], width, r, g, b, alpha);
+        }
     }
 
     private static void drawRing(Matrix4f mat, VertexConsumer vc, float radius, float width, int sides,

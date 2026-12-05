@@ -35,6 +35,8 @@ import java.util.UUID;
 public class FoundationCurseManager {
     private static final DustColorTransitionOptions SCARLET_CRUMB =
             new DustColorTransitionOptions(new Vector3f(1.0F, 0.14F, 0.24F), new Vector3f(0.28F, 0.0F, 0.05F), 1.4F);
+    private static final DustColorTransitionOptions EMERALD_LIGHT =
+            new DustColorTransitionOptions(new Vector3f(0.18F, 0.80F, 0.44F), new Vector3f(0.71F, 0.99F, 0.82F), 1.3F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -113,13 +115,17 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_DESTRUCTION_ITEM.get())) {
                 return Foundation.DESTRUCTION;
             }
+            // Stage 2: Ideal
+            if (stack.is(ModItems.FOUNDATION_IDEAL_ITEM.get())) {
+                return Foundation.IDEAL;
+            }
         }
         return null;
     }
 
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
-            case DESTRUCTION -> 60;
+            case DESTRUCTION, IDEAL -> 60;
             default -> 60;
         };
     }
@@ -128,25 +134,46 @@ public class FoundationCurseManager {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
-        if (curse.foundation == Foundation.DESTRUCTION) {
-            int amp = curse.tick > 35 ? 5 : 2;
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, amp, true, false));
+        switch (curse.foundation) {
+            case DESTRUCTION -> {
+                int amp = curse.tick > 35 ? 5 : 2;
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, amp, true, false));
 
-            if (curse.tick == 1) {
-                level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.7F, 1.4F);
-            } else if (curse.tick == 20 || curse.tick == 40) {
-                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.9F, 0.7F);
-            } else if (curse.tick == 50) {
-                level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+                if (curse.tick == 1) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.7F, 1.4F);
+                } else if (curse.tick == 20 || curse.tick == 40) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.9F, 0.7F);
+                } else if (curse.tick == 50) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    int count = 2 + (curse.tick / 12);
+                    level.sendParticles(
+                            SCARLET_CRUMB,
+                            player.getX(), player.getY() + 0.9, player.getZ(),
+                            count, 0.35, 0.55, 0.35, 0.03
+                    );
+                }
             }
+            case IDEAL -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
 
-            if (curse.tick % 2 == 0) {
-                int count = 2 + (curse.tick / 12);
-                level.sendParticles(
-                        SCARLET_CRUMB,
-                        player.getX(), player.getY() + 0.9, player.getZ(),
-                        count, 0.35, 0.55, 0.35, 0.03
-                );
+                if (curse.tick == 1 || curse.tick == 20 || curse.tick == 40) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85F, 0.9F + curse.tick * 0.01F);
+                } else if (curse.tick == 50) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.7F, 1.4F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    level.sendParticles(
+                            EMERALD_LIGHT,
+                            player.getX(), player.getY() + 0.9, player.getZ(),
+                            4, 0.45, 0.65, 0.45, 0.02
+                    );
+                }
+            }
+            default -> {
             }
         }
     }
@@ -157,15 +184,29 @@ public class FoundationCurseManager {
         }
         BlockPos pos = player.blockPosition();
 
-        if (curse.foundation == Foundation.DESTRUCTION) {
-            consumeOneItem(player, ModItems.FOUNDATION_DESTRUCTION_ITEM.get());
+        switch (curse.foundation) {
+            case DESTRUCTION -> {
+                consumeOneItem(player, ModItems.FOUNDATION_DESTRUCTION_ITEM.get());
 
-            level.sendParticles(SCARLET_CRUMB, player.getX(), player.getY() + 0.9, player.getZ(), 45, 0.5, 0.7, 0.5, 0.12);
-            level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), 25, 0.4, 0.6, 0.4, 0.25);
-            level.playSound(null, pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.8F, 1.2F);
+                level.sendParticles(SCARLET_CRUMB, player.getX(), player.getY() + 0.9, player.getZ(), 45, 0.5, 0.7, 0.5, 0.12);
+                level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), 25, 0.4, 0.6, 0.4, 0.25);
+                level.playSound(null, pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.8F, 1.2F);
 
-            level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_DESTRUCTION.get().defaultBlockState());
-            player.kill();
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_DESTRUCTION.get().defaultBlockState());
+                player.kill();
+            }
+            case IDEAL -> {
+                consumeOneItem(player, ModItems.FOUNDATION_IDEAL_ITEM.get());
+
+                level.sendParticles(EMERALD_LIGHT, player.getX(), player.getY() + 0.6, player.getZ(), 40, 0.45, 0.55, 0.45, 0.08);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.6, player.getZ(), 18, 0.4, 0.5, 0.4, 0.08);
+                level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 1.25F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_IDEAL.get().defaultBlockState());
+                player.kill();
+            }
+            default -> {
+            }
         }
     }
 
