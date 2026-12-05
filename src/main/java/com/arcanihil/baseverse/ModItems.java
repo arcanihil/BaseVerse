@@ -1,7 +1,10 @@
 package com.arcanihil.baseverse;
 
+import com.arcanihil.baseverse.fluid.ModFluids;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -9,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Registry holder for all BaseVerse mineral items and block items.
+ * Registry holder for all BaseVerse items, block items, and buckets.
  */
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BaseVerseMod.MOD_ID);
@@ -34,6 +37,20 @@ public class ModItems {
     public static final DeferredItem<BlockItem> DEEPSLATE_RUBY_ORE_ITEM = registerBlockItem("deepslate_ruby_ore", ModBlocks.DEEPSLATE_RUBY_ORE);
     public static final DeferredItem<BlockItem> SAPPHIRE_ORE_ITEM = registerBlockItem("sapphire_ore", ModBlocks.SAPPHIRE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_SAPPHIRE_ORE_ITEM = registerBlockItem("deepslate_sapphire_ore", ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
+
+    // 9 Foundation BlockItems / Bucket
+    public static final DeferredItem<BlockItem> FOUNDATION_DESTRUCTION_ITEM = registerBlockItem("foundation_destruction", ModBlocks.FOUNDATION_DESTRUCTION);
+    public static final DeferredItem<BlockItem> FOUNDATION_IDEAL_ITEM = registerBlockItem("foundation_ideal", ModBlocks.FOUNDATION_IDEAL);
+    public static final DeferredItem<BlockItem> FOUNDATION_MAXIMUM_ITEM = registerBlockItem("foundation_maximum", ModBlocks.FOUNDATION_MAXIMUM);
+    public static final DeferredItem<BlockItem> FOUNDATION_CREATION_ITEM = registerBlockItem("foundation_creation", ModBlocks.FOUNDATION_CREATION);
+    public static final DeferredItem<BlockItem> FOUNDATION_SIN_ITEM = registerBlockItem("foundation_sin", ModBlocks.FOUNDATION_SIN);
+    public static final DeferredItem<BlockItem> FOUNDATION_SYMMETRY_ITEM = registerBlockItem("foundation_symmetry", ModBlocks.FOUNDATION_SYMMETRY);
+    public static final DeferredItem<BlockItem> FOUNDATION_HOLINESS_ITEM = registerBlockItem("foundation_holiness", ModBlocks.FOUNDATION_HOLINESS);
+    public static final DeferredItem<BlockItem> FOUNDATION_NOTHINGNESS_ITEM = registerBlockItem("foundation_nothingness", ModBlocks.FOUNDATION_NOTHINGNESS);
+    public static final DeferredItem<Item> PRIMORDIAL_BUCKET = ITEMS.register(
+            "primordial_bucket",
+            () -> new BucketItem(ModFluids.SOURCE_PRIMORDIAL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1))
+    );
 
     private static DeferredItem<Item> registerSimpleItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties());

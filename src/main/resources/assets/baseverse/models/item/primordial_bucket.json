@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "layer0":  "baseverse:item/primordial_bucket"
+                 },
+    "parent":  "minecraft:item/generated"
+}

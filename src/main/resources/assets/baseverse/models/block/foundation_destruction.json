@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/foundation_destruction"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

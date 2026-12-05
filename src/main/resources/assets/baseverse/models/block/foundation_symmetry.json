@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/foundation_symmetry"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

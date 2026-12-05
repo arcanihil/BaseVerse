@@ -20,7 +20,7 @@ public class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.baseverse"))
                     .icon(() -> ModItems.RUBY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        // Row 1: 9 core Foundation materials (in order)
+                        // Row 1: 9 core Foundation materials
                         output.accept(ModItems.RUBY.get());
                         output.accept(Items.EMERALD);
                         output.accept(ModItems.MALACHITE.get());
@@ -31,7 +31,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SAPPHIRE.get());
                         output.accept(Items.AMETHYST_SHARD);
 
-                        // Row 2: 9 corresponding blocks aligned directly underneath
+                        // Row 2: 9 corresponding mineral blocks
                         output.accept(ModItems.RUBY_BLOCK_ITEM.get());
                         output.accept(Items.EMERALD_BLOCK);
                         output.accept(ModItems.MALACHITE_BLOCK_ITEM.get());
@@ -42,7 +42,18 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SAPPHIRE_BLOCK_ITEM.get());
                         output.accept(Items.AMETHYST_BLOCK);
 
-                        // Row 3: Ores, followed by Imperianite at the end
+                        // Row 3: 9 Foundation blocks (including Primordial bucket)
+                        output.accept(ModItems.FOUNDATION_DESTRUCTION_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_IDEAL_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_MAXIMUM_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_CREATION_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_SIN_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_SYMMETRY_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_HOLINESS_ITEM.get());
+                        output.accept(ModItems.FOUNDATION_NOTHINGNESS_ITEM.get());
+                        output.accept(ModItems.PRIMORDIAL_BUCKET.get());
+
+                        // Row 4: Ores & Imperianite at the end
                         output.accept(ModItems.RUBY_ORE_ITEM.get());
                         output.accept(ModItems.DEEPSLATE_RUBY_ORE_ITEM.get());
                         output.accept(ModItems.AMBER_ORE_ITEM.get());

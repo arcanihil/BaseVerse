@@ -1,5 +1,6 @@
 package com.arcanihil.baseverse;
 
+import com.arcanihil.baseverse.fluid.ModFluids;
 import com.arcanihil.baseverse.foundation.ModDataComponents;
 import com.arcanihil.baseverse.loot.ModLootModifiers;
 import com.mojang.logging.LogUtils;
@@ -15,6 +16,7 @@ public class BaseVerseMod {
 
     public BaseVerseMod(IEventBus modEventBus) {
         ModBlocks.register(modEventBus);
+        ModFluids.register(modEventBus);
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModLootModifiers.register(modEventBus);

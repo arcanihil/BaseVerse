@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/foundation_holiness"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

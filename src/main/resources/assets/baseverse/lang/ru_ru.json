@@ -1,6 +1,8 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "gui.baseverse.symmetry.title": "Основа Симметрии — Игровые правила",
+
   "tooltip.baseverse.foundation": "Основа: %s",
   "foundation.baseverse.destruction": "Разрушение",
   "foundation.baseverse.ideal": "Идеал",
@@ -19,6 +21,7 @@
   "item.baseverse.sapphire": "Сапфир",
   "item.baseverse.obsidian_shard": "Осколок обсидиана",
   "item.baseverse.imperianite": "Империанит",
+  "item.baseverse.primordial_bucket": "Ведро первичности",
 
   "block.baseverse.ruby_block": "Рубиновый блок",
   "block.baseverse.malachite_block": "Малахитовый блок",
@@ -31,5 +34,15 @@
   "block.baseverse.ruby_ore": "Рубиновая руда",
   "block.baseverse.deepslate_ruby_ore": "Глубинносланцевая рубиновая руда",
   "block.baseverse.sapphire_ore": "Сапфировая руда",
-  "block.baseverse.deepslate_sapphire_ore": "Глубинносланцевая сапфировая руда"
+  "block.baseverse.deepslate_sapphire_ore": "Глубинносланцевая сапфировая руда",
+
+  "block.baseverse.foundation_destruction": "Основа: Разрушение",
+  "block.baseverse.foundation_ideal": "Основа: Идеал",
+  "block.baseverse.foundation_maximum": "Основа: Максимум",
+  "block.baseverse.foundation_creation": "Основа: Созидание",
+  "block.baseverse.foundation_sin": "Основа: Грех",
+  "block.baseverse.foundation_symmetry": "Основа: Симметрия",
+  "block.baseverse.foundation_holiness": "Основа: Святость",
+  "block.baseverse.foundation_nothingness": "Основа: Ничто",
+  "block.baseverse.foundation_primordial": "Основа: Первичность"
 }

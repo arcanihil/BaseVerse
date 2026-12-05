@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/foundation_maximum"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

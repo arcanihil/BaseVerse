@@ -1,6 +1,8 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "gui.baseverse.symmetry.title": "Foundation of Symmetry — Game Rules",
+
   "tooltip.baseverse.foundation": "Foundation: %s",
   "foundation.baseverse.destruction": "Destruction",
   "foundation.baseverse.ideal": "Ideal",
@@ -19,6 +21,7 @@
   "item.baseverse.sapphire": "Sapphire",
   "item.baseverse.obsidian_shard": "Obsidian Shard",
   "item.baseverse.imperianite": "Imperianite",
+  "item.baseverse.primordial_bucket": "Bucket of Primordial",
 
   "block.baseverse.ruby_block": "Block of Ruby",
   "block.baseverse.malachite_block": "Block of Malachite",
@@ -31,5 +34,15 @@
   "block.baseverse.ruby_ore": "Ruby Ore",
   "block.baseverse.deepslate_ruby_ore": "Deepslate Ruby Ore",
   "block.baseverse.sapphire_ore": "Sapphire Ore",
-  "block.baseverse.deepslate_sapphire_ore": "Deepslate Sapphire Ore"
+  "block.baseverse.deepslate_sapphire_ore": "Deepslate Sapphire Ore",
+
+  "block.baseverse.foundation_destruction": "Foundation: Destruction",
+  "block.baseverse.foundation_ideal": "Foundation: Ideal",
+  "block.baseverse.foundation_maximum": "Foundation: Maximum",
+  "block.baseverse.foundation_creation": "Foundation: Creation",
+  "block.baseverse.foundation_sin": "Foundation: Sin",
+  "block.baseverse.foundation_symmetry": "Foundation: Symmetry",
+  "block.baseverse.foundation_holiness": "Foundation: Holiness",
+  "block.baseverse.foundation_nothingness": "Foundation: Nothingness",
+  "block.baseverse.foundation_primordial": "Foundation: Primordial"
 }
