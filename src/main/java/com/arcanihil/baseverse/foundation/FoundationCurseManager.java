@@ -46,6 +46,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(0.08F, 0.08F, 0.12F), new Vector3f(0.32F, 0.14F, 0.48F), 1.5F);
     private static final DustColorTransitionOptions SYMMETRY_SHARD =
             new DustColorTransitionOptions(new Vector3f(0.78F, 0.62F, 1.0F), new Vector3f(1.0F, 1.0F, 1.0F), 1.3F);
+    private static final DustColorTransitionOptions HOLINESS_GOLD =
+            new DustColorTransitionOptions(new Vector3f(1.0F, 0.74F, 0.18F), new Vector3f(1.0F, 0.96F, 0.69F), 1.4F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -144,6 +146,10 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_SYMMETRY_ITEM.get())) {
                 return Foundation.SYMMETRY;
             }
+            // Stage 7: Holiness
+            if (stack.is(ModItems.FOUNDATION_HOLINESS_ITEM.get())) {
+                return Foundation.HOLINESS;
+            }
         }
         return null;
     }
@@ -151,7 +157,7 @@ public class FoundationCurseManager {
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
             case DESTRUCTION, IDEAL, SYMMETRY -> 60;
-            case SIN -> 65;
+            case SIN, HOLINESS -> 65;
             case CREATION -> 70;
             case MAXIMUM -> 80;
             default -> 60;
@@ -277,6 +283,20 @@ public class FoundationCurseManager {
                     level.sendParticles(SYMMETRY_SHARD, player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.4, 0.5, 0.4, 0.02);
                 }
             }
+            case HOLINESS -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
+
+                if (curse.tick == 1) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.3F);
+                } else if (curse.tick == 18 || curse.tick == 35 || curse.tick == 50) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F, 1.1F + curse.tick * 0.008F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    level.sendParticles(HOLINESS_GOLD, player.getX(), player.getY() + 0.9, player.getZ(), 5, 0.55, 0.7, 0.55, 0.02);
+                    level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.4, 0.5, 0.4, 0.01);
+                }
+            }
             default -> {
             }
         }
@@ -349,6 +369,16 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.9F, 1.2F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SYMMETRY.get().defaultBlockState());
+                player.kill();
+            }
+            case HOLINESS -> {
+                consumeOneItem(player, ModItems.FOUNDATION_HOLINESS_ITEM.get());
+
+                level.sendParticles(HOLINESS_GOLD, player.getX(), player.getY() + 0.9, player.getZ(), 50, 0.5, 0.6, 0.5, 0.12);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.9, player.getZ(), 24, 0.45, 0.6, 0.45, 0.10);
+                level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 1.4F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_HOLINESS.get().defaultBlockState());
                 player.kill();
             }
             default -> {

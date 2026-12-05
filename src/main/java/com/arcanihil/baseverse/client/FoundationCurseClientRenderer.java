@@ -87,6 +87,7 @@ public class FoundationCurseClientRenderer {
                 event.getPoseStack().popPose();
                 renderSinChains(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
             }
+            case HOLINESS -> renderHolinessShields(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
             default -> {
             }
         }
@@ -218,6 +219,88 @@ public class FoundationCurseClientRenderer {
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderHolinessShields(PoseStack poseStack, MultiBufferSource buffer,
+                                              float progress, float time, int packedLight) {
+        float compressT = Mth.clamp(progress / 0.85F, 0.0F, 1.0F);
+        float eased = compressT * compressT;
+        float radius = Mth.lerp(eased, 1.90F, 0.36F);
+        float spin = time * (2.5F + progress * 6.0F);
+
+        // 8 outer shields + 4 upper/lower angled shields compressing inward
+        for (int i = 0; i < 8; i++) {
+            float angle = (float) (i * Math.PI * 2.0 / 8.0) + (float) Math.toRadians(spin);
+            renderSingleHolyShield(poseStack, buffer, angle, 0.0F, radius, 0.95F);
+        }
+        for (int i = 0; i < 4; i++) {
+            float angle = (float) (i * Math.PI * 2.0 / 4.0) - (float) Math.toRadians(spin * 0.8F);
+            float pitch = (i % 2 == 0) ? 48.0F : -48.0F;
+            renderSingleHolyShield(poseStack, buffer, angle, pitch, radius * 0.95F, 0.85F);
+        }
+
+        // Compressing into Block of Holiness at the end
+        if (progress > 0.58F) {
+            float blockT = (progress - 0.58F) / 0.42F;
+            float scale = Mth.lerp(blockT * blockT, 0.12F, 1.12F);
+            poseStack.pushPose();
+            poseStack.translate(0.0, 0.9, 0.0);
+            poseStack.scale(scale, scale, scale);
+            poseStack.translate(-0.5, -0.5, -0.5);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                    ModBlocks.FOUNDATION_HOLINESS.get().defaultBlockState(),
+                    poseStack,
+                    buffer,
+                    packedLight,
+                    OverlayTexture.NO_OVERLAY,
+                    ModelData.EMPTY,
+                    null
+            );
+            poseStack.popPose();
+        }
+    }
+
+    private static void renderSingleHolyShield(PoseStack poseStack, MultiBufferSource buffer,
+                                               float yawRad, float pitchDeg, float radius, float scale) {
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.95, 0.0);
+        poseStack.mulPose(Axis.YP.rotation(-yawRad));
+        poseStack.mulPose(Axis.XP.rotationDegrees(pitchDeg));
+        poseStack.translate(0.0, 0.0, radius);
+        poseStack.scale(scale, scale, scale);
+
+        Matrix4f mat = poseStack.last().pose();
+        VertexConsumer fillVc = buffer.getBuffer(RenderType.debugQuads());
+        // Translucent golden-amber kite shield body
+        fillVc.addVertex(mat, -0.32F, 0.45F, 0.0F).setColor(255, 200, 50, 155);
+        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+        fillVc.addVertex(mat, 0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+        fillVc.addVertex(mat, 0.32F, 0.45F, 0.0F).setColor(255, 225, 110, 155);
+
+        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+        fillVc.addVertex(mat, 0.0F, -0.50F, 0.0F).setColor(255, 210, 75, 175);
+        fillVc.addVertex(mat, 0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+        fillVc.addVertex(mat, -0.26F, -0.22F, 0.0F).setColor(235, 165, 30, 155);
+
+        // Glowing golden-white rim & holy cross emblem
+        VertexConsumer lineVc = buffer.getBuffer(RenderType.lightning());
+        Vec3 tl = new Vec3(-0.32, 0.45, 0);
+        Vec3 tr = new Vec3(0.32, 0.45, 0);
+        Vec3 ml = new Vec3(-0.26, -0.22, 0);
+        Vec3 mr = new Vec3(0.26, -0.22, 0);
+        Vec3 tip = new Vec3(0.0, -0.50, 0);
+
+        drawBeam(mat, lineVc, tl, tr, 0.025F, 255, 240, 150, 235);
+        drawBeam(mat, lineVc, tr, mr, 0.025F, 255, 240, 150, 235);
+        drawBeam(mat, lineVc, mr, tip, 0.025F, 255, 240, 150, 235);
+        drawBeam(mat, lineVc, tip, ml, 0.025F, 255, 240, 150, 235);
+        drawBeam(mat, lineVc, ml, tl, 0.025F, 255, 240, 150, 235);
+
+        // Cross emblem
+        drawBeam(mat, lineVc, new Vec3(0, 0.30, 0.01), new Vec3(0, -0.28, 0.01), 0.020F, 255, 255, 220, 240);
+        drawBeam(mat, lineVc, new Vec3(-0.18, 0.10, 0.01), new Vec3(0.18, 0.10, 0.01), 0.020F, 255, 255, 220, 240);
+
+        poseStack.popPose();
     }
 
     private static void renderSinChains(PoseStack poseStack, MultiBufferSource buffer,
