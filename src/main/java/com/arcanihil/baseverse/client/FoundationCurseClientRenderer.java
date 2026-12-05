@@ -225,16 +225,26 @@ public class FoundationCurseClientRenderer {
         float reach = Mth.clamp(progress / 0.38F, 0.0F, 1.0F);
         float sinkT = Mth.clamp((progress - 0.42F) / 0.58F, 0.0F, 1.0F);
         float targetY = Mth.lerp(sinkT * sinkT, 1.05F, -0.25F);
+        float portalScale = Mth.clamp(progress / 0.22F, 0.05F, 1.0F);
 
         int chainCount = 6;
+        // 1. Filled pitch-black portal disc on the ground
+        VertexConsumer portalVc = buffer.getBuffer(RenderType.debugQuads());
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.02, 0.0);
+        drawFilledDisc(poseStack.last().pose(), portalVc, 1.45F * portalScale, 24, 4, 2, 8, 242);
+        drawFilledDisc(poseStack.last().pose(), portalVc, 1.05F * portalScale, 24, 18, 4, 28, 250);
+        poseStack.popPose();
+
+        // 2. Swirling hellish crimson-violet portal rim
         VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
         Matrix4f mat = poseStack.last().pose();
 
-        // Dark abyssal ring on the ground
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.04, 0.0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(time * 2.5F));
-        drawRing(poseStack.last().pose(), vc, 1.25F, 0.035F, 18, 92, 42, 134, 210);
+        poseStack.translate(0.0, 0.035, 0.0);
+        poseStack.mulPose(Axis.YP.rotationDegrees(time * 3.0F));
+        drawRing(poseStack.last().pose(), vc, 1.46F * portalScale, 0.055F, 24, 130, 32, 180, 230);
+        drawRing(poseStack.last().pose(), vc, 1.18F * portalScale, 0.032F, 20, 185, 28, 62, 185);
         poseStack.popPose();
 
         // 6 chains rising out of the ground, latching onto the player and dragging them under
@@ -364,6 +374,23 @@ public class FoundationCurseClientRenderer {
         };
         for (int[] e : edges) {
             drawBeam(mat, vc, c[e[0]], c[e[1]], width, r, g, b, alpha);
+        }
+    }
+
+    private static void drawFilledDisc(Matrix4f mat, VertexConsumer vc, float radius, int sides,
+                                       int r, int g, int b, int a) {
+        for (int i = 0; i < sides; i++) {
+            float a1 = (float) (i * Math.PI * 2.0 / sides);
+            float a2 = (float) ((i + 1) * Math.PI * 2.0 / sides);
+            float x1 = (float) (Math.cos(a1) * radius);
+            float z1 = (float) (Math.sin(a1) * radius);
+            float x2 = (float) (Math.cos(a2) * radius);
+            float z2 = (float) (Math.sin(a2) * radius);
+
+            vc.addVertex(mat, 0.0F, 0.0F, 0.0F).setColor(r, g, b, a);
+            vc.addVertex(mat, x2, 0.0F, z2).setColor(r, g, b, a);
+            vc.addVertex(mat, x1, 0.0F, z1).setColor(r, g, b, a);
+            vc.addVertex(mat, 0.0F, 0.0F, 0.0F).setColor(r, g, b, a);
         }
     }
 
