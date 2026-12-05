@@ -1,0 +1,27 @@
+﻿{
+    "feature":  "baseverse:ore_amber",
+    "placement":  [
+                      {
+                          "count":  100,
+                          "type":  "minecraft:count"
+                      },
+                      {
+                          "type":  "minecraft:in_square"
+                      },
+                      {
+                          "height":  {
+                                         "min_inclusive":  {
+                                                               "absolute":  10
+                                                           },
+                                         "type":  "minecraft:triangle",
+                                         "max_inclusive":  {
+                                                               "absolute":  50
+                                                           }
+                                     },
+                          "type":  "minecraft:height_range"
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

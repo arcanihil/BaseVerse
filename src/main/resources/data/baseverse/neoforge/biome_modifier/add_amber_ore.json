@@ -1,0 +1,6 @@
+﻿{
+    "step":  "underground_ores",
+    "features":  "baseverse:ore_amber",
+    "type":  "neoforge:add_features",
+    "biomes":  "#minecraft:is_taiga"
+}

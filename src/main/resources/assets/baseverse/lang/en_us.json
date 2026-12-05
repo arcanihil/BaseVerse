@@ -14,5 +14,11 @@
   "block.baseverse.pyrite_block": "Block of Pyrite",
   "block.baseverse.amber_block": "Block of Amber",
   "block.baseverse.sapphire_block": "Block of Sapphire",
-  "block.baseverse.imperianite_block": "Block of Imperianite"
+  "block.baseverse.imperianite_block": "Block of Imperianite",
+
+  "block.baseverse.amber_ore": "Amber Ore",
+  "block.baseverse.ruby_ore": "Ruby Ore",
+  "block.baseverse.deepslate_ruby_ore": "Deepslate Ruby Ore",
+  "block.baseverse.sapphire_ore": "Sapphire Ore",
+  "block.baseverse.deepslate_sapphire_ore": "Deepslate Sapphire Ore"
 }

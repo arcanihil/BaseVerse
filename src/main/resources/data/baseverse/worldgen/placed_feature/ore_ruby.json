@@ -1,0 +1,27 @@
+﻿{
+    "feature":  "baseverse:ore_ruby",
+    "placement":  [
+                      {
+                          "count":  100,
+                          "type":  "minecraft:count"
+                      },
+                      {
+                          "type":  "minecraft:in_square"
+                      },
+                      {
+                          "height":  {
+                                         "min_inclusive":  {
+                                                               "absolute":  -16
+                                                           },
+                                         "type":  "minecraft:triangle",
+                                         "max_inclusive":  {
+                                                               "absolute":  320
+                                                           }
+                                     },
+                          "type":  "minecraft:height_range"
+                      },
+                      {
+                          "type":  "minecraft:biome"
+                      }
+                  ]
+}

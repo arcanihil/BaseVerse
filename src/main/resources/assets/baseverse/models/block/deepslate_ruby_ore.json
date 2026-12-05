@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/deepslate_ruby_ore"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}

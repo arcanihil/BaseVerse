@@ -14,5 +14,11 @@
   "block.baseverse.pyrite_block": "Пиритовый блок",
   "block.baseverse.amber_block": "Янтарный блок",
   "block.baseverse.sapphire_block": "Сапфировый блок",
-  "block.baseverse.imperianite_block": "Блок империанита"
+  "block.baseverse.imperianite_block": "Блок империанита",
+
+  "block.baseverse.amber_ore": "Янтарная руда",
+  "block.baseverse.ruby_ore": "Рубиновая руда",
+  "block.baseverse.deepslate_ruby_ore": "Глубинносланцевая рубиновая руда",
+  "block.baseverse.sapphire_ore": "Сапфировая руда",
+  "block.baseverse.deepslate_sapphire_ore": "Глубинносланцевая сапфировая руда"
 }

@@ -6,6 +6,10 @@
                    "baseverse:pyrite_block",
                    "baseverse:amber_block",
                    "baseverse:sapphire_block",
-                   "baseverse:imperianite_block"
+                   "baseverse:amber_ore",
+                   "baseverse:ruby_ore",
+                   "baseverse:deepslate_ruby_ore",
+                   "baseverse:sapphire_ore",
+                   "baseverse:deepslate_sapphire_ore"
                ]
 }

@@ -29,6 +29,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> SAPPHIRE_BLOCK_ITEM = registerBlockItem("sapphire_block", ModBlocks.SAPPHIRE_BLOCK);
     public static final DeferredItem<BlockItem> IMPERIANITE_BLOCK_ITEM = registerBlockItem("imperianite_block", ModBlocks.IMPERIANITE_BLOCK);
 
+    public static final DeferredItem<BlockItem> AMBER_ORE_ITEM = registerBlockItem("amber_ore", ModBlocks.AMBER_ORE);
+    public static final DeferredItem<BlockItem> RUBY_ORE_ITEM = registerBlockItem("ruby_ore", ModBlocks.RUBY_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_RUBY_ORE_ITEM = registerBlockItem("deepslate_ruby_ore", ModBlocks.DEEPSLATE_RUBY_ORE);
+    public static final DeferredItem<BlockItem> SAPPHIRE_ORE_ITEM = registerBlockItem("sapphire_ore", ModBlocks.SAPPHIRE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_SAPPHIRE_ORE_ITEM = registerBlockItem("deepslate_sapphire_ore", ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
+
     private static DeferredItem<Item> registerSimpleItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties());
     }

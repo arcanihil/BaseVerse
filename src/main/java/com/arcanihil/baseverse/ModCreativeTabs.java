@@ -43,6 +43,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SAPPHIRE_BLOCK_ITEM.get());
                         output.accept(Items.AMETHYST_BLOCK);
                         output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
+
+                        // Ores
+                        output.accept(ModItems.RUBY_ORE_ITEM.get());
+                        output.accept(ModItems.DEEPSLATE_RUBY_ORE_ITEM.get());
+                        output.accept(ModItems.AMBER_ORE_ITEM.get());
+                        output.accept(ModItems.SAPPHIRE_ORE_ITEM.get());
+                        output.accept(ModItems.DEEPSLATE_SAPPHIRE_ORE_ITEM.get());
                     })
                     .build());
 

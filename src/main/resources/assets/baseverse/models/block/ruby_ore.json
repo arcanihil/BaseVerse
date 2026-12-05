@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "all":  "baseverse:block/ruby_ore"
+                 },
+    "parent":  "minecraft:block/cube_all"
+}
