@@ -174,54 +174,52 @@ public class FoundationDestructionBlockEntity extends BlockEntity {
 
     @Nullable
     private BlockPos findNearestTarget(ServerLevel level, BlockPos origin, RandomSource random) {
-        for (int r = 1; r <= RADIUS; r++) {
-            if (r <= 6) {
-                List<BlockPos> matches = new ArrayList<>();
-                int rSq = r * r;
-                int prevSq = (r - 1) * (r - 1);
-                for (int dx = -r; dx <= r; dx++) {
-                    for (int dy = -r; dy <= r; dy++) {
-                        for (int dz = -r; dz <= r; dz++) {
-                            int distSq = dx * dx + dy * dy + dz * dz;
-                            if (distSq > rSq || distSq <= prevSq) {
-                                continue;
-                            }
-                            BlockPos candidate = origin.offset(dx, dy, dz);
-                            if (level.isLoaded(candidate) && isDestructible(level.getBlockState(candidate))) {
-                                matches.add(candidate);
-                            }
+        // Exact shell scan up to r = 14 so no nearby blocks are ever skipped
+        int exactLimit = Math.min(14, RADIUS);
+        for (int r = 1; r <= exactLimit; r++) {
+            List<BlockPos> matches = new ArrayList<>();
+            int rSq = r * r;
+            int prevSq = (r - 1) * (r - 1);
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dy = -r; dy <= r; dy++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        int distSq = dx * dx + dy * dy + dz * dz;
+                        if (distSq > rSq || distSq <= prevSq) {
+                            continue;
+                        }
+                        BlockPos candidate = origin.offset(dx, dy, dz);
+                        if (level.isLoaded(candidate) && isDestructible(level.getBlockState(candidate))) {
+                            matches.add(candidate);
                         }
                     }
                 }
-                if (!matches.isEmpty()) {
-                    searchRadius = r;
-                    return matches.get(random.nextInt(matches.size()));
-                }
-            } else {
-                int effectiveR = Math.max(r, searchRadius);
-                if (effectiveR > RADIUS) {
-                    searchRadius = 1;
-                    return null;
-                }
-                for (int attempt = 0; attempt < 48; attempt++) {
-                    double theta = random.nextDouble() * Math.PI * 2.0;
-                    double phi = Math.acos(2.0 * random.nextDouble() - 1.0);
-                    int dx = (int) Math.round(effectiveR * Math.sin(phi) * Math.cos(theta));
-                    int dy = (int) Math.round(effectiveR * Math.cos(phi));
-                    int dz = (int) Math.round(effectiveR * Math.sin(phi) * Math.sin(theta));
-                    if (dx == 0 && dy == 0 && dz == 0) {
-                        continue;
-                    }
-                    BlockPos candidate = origin.offset(dx, dy, dz);
-                    if (level.isLoaded(candidate) && isDestructible(level.getBlockState(candidate))) {
-                        searchRadius = effectiveR;
-                        return candidate;
-                    }
-                }
-                searchRadius = effectiveR + 1;
+            }
+            if (!matches.isEmpty()) {
+                searchRadius = exactLimit + 1;
+                return matches.get(random.nextInt(matches.size()));
             }
         }
-        searchRadius = 1;
+
+        // Spherical shell sampling from r = 15..RADIUS
+        int startR = Math.max(exactLimit + 1, searchRadius);
+        for (int r = startR; r <= RADIUS; r++) {
+            for (int attempt = 0; attempt < 64; attempt++) {
+                double theta = random.nextDouble() * Math.PI * 2.0;
+                double phi = Math.acos(2.0 * random.nextDouble() - 1.0);
+                int dx = (int) Math.round(r * Math.sin(phi) * Math.cos(theta));
+                int dy = (int) Math.round(r * Math.cos(phi));
+                int dz = (int) Math.round(r * Math.sin(phi) * Math.sin(theta));
+                if (dx == 0 && dy == 0 && dz == 0) {
+                    continue;
+                }
+                BlockPos candidate = origin.offset(dx, dy, dz);
+                if (level.isLoaded(candidate) && isDestructible(level.getBlockState(candidate))) {
+                    searchRadius = r;
+                    return candidate;
+                }
+            }
+        }
+        searchRadius = exactLimit + 1;
         return null;
     }
 
