@@ -3,6 +3,11 @@
 
   "gui.baseverse.symmetry.title": "Foundation of Symmetry — Game Rules",
 
+  "command.baseverse.creation.stopped": "Creation spread has been stopped.",
+  "command.baseverse.creation.started": "Creation spread has been resumed.",
+  "command.baseverse.creation.status.on": "Creation spread is currently ENABLED.",
+  "command.baseverse.creation.status.off": "Creation spread is currently STOPPED.",
+
   "tooltip.baseverse.foundation": "Foundation: %s",
   "foundation.baseverse.destruction": "Destruction",
   "foundation.baseverse.ideal": "Ideal",

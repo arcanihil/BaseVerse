@@ -74,6 +74,7 @@ public class FoundationCurseClientRenderer {
         switch (state.foundation) {
             case DESTRUCTION -> renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
             case IDEAL -> renderIdealTransformation(event.getPoseStack(), event.getMultiBufferSource(), progress, event.getPackedLight());
+            case CREATION -> renderCreationEncasing(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
             default -> {
             }
         }
@@ -205,6 +206,46 @@ public class FoundationCurseClientRenderer {
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderCreationEncasing(PoseStack poseStack, MultiBufferSource buffer,
+                                               float progress, float time, int packedLight) {
+        // White crystalline blocks growing from feet upward to encase the player
+        float cover = Mth.clamp(progress / 0.55F, 0.0F, 1.0F);
+        float lowerScale = Mth.clamp(cover * 1.4F, 0.05F, 1.02F);
+        float upperScale = Mth.clamp((cover - 0.35F) * 1.55F, 0.0F, 1.02F);
+
+        renderCrystalShellBlock(poseStack, buffer, 0.5, lowerScale, packedLight);
+        if (upperScale > 0.02F) {
+            renderCrystalShellBlock(poseStack, buffer, 1.45, upperScale, packedLight);
+        }
+
+        // Expanding white crystal lattice rings around the player
+        VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.95, 0.0);
+        float ringR = 0.75F + progress * 0.9F;
+        poseStack.mulPose(Axis.YP.rotationDegrees(time * 4.0F));
+        drawRing(poseStack.last().pose(), vc, ringR, 0.024F, 16, 255, 255, 255, 210);
+        poseStack.popPose();
+    }
+
+    private static void renderCrystalShellBlock(PoseStack poseStack, MultiBufferSource buffer,
+                                                double centerY, float scale, int packedLight) {
+        poseStack.pushPose();
+        poseStack.translate(0.0, centerY, 0.0);
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(-0.5, -0.5, -0.5);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                ModBlocks.FOUNDATION_CREATION.get().defaultBlockState(),
+                poseStack,
+                buffer,
+                packedLight,
+                OverlayTexture.NO_OVERLAY,
+                ModelData.EMPTY,
+                null
+        );
+        poseStack.popPose();
     }
 
     private static void renderIdealTransformation(PoseStack poseStack, MultiBufferSource buffer,

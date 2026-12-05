@@ -3,6 +3,11 @@
 
   "gui.baseverse.symmetry.title": "Основа Симметрии — Игровые правила",
 
+  "command.baseverse.creation.stopped": "Распространение Созидания остановлено.",
+  "command.baseverse.creation.started": "Распространение Созидания возобновлено.",
+  "command.baseverse.creation.status.on": "Распространение Созидания сейчас ВКЛЮЧЕНО.",
+  "command.baseverse.creation.status.off": "Распространение Созидания сейчас ОСТАНОВЛЕНО.",
+
   "tooltip.baseverse.foundation": "Основа: %s",
   "foundation.baseverse.destruction": "Разрушение",
   "foundation.baseverse.ideal": "Идеал",

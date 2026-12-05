@@ -3,6 +3,7 @@ package com.arcanihil.baseverse.foundation;
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.ModBlocks;
 import com.arcanihil.baseverse.ModItems;
+import com.arcanihil.baseverse.block.foundation.FoundationCreationBlock;
 import com.arcanihil.baseverse.network.CursePayloads.CurseSyncPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustColorTransitionOptions;
@@ -39,6 +40,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(0.18F, 0.80F, 0.44F), new Vector3f(0.71F, 0.99F, 0.82F), 1.3F);
     private static final DustColorTransitionOptions MAXIMUM_AURA =
             new DustColorTransitionOptions(new Vector3f(0.04F, 0.48F, 0.24F), new Vector3f(0.25F, 0.85F, 0.50F), 1.6F);
+    private static final DustColorTransitionOptions CREATION_CRYSTAL =
+            new DustColorTransitionOptions(new Vector3f(1.0F, 1.0F, 1.0F), new Vector3f(0.80F, 0.88F, 0.96F), 1.4F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -125,6 +128,10 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_MAXIMUM_ITEM.get())) {
                 return Foundation.MAXIMUM;
             }
+            // Stage 4: Creation
+            if (stack.is(ModItems.FOUNDATION_CREATION_ITEM.get())) {
+                return Foundation.CREATION;
+            }
         }
         return null;
     }
@@ -132,6 +139,7 @@ public class FoundationCurseManager {
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
             case DESTRUCTION, IDEAL -> 60;
+            case CREATION -> 70;
             case MAXIMUM -> 80;
             default -> 60;
         };
@@ -197,6 +205,34 @@ public class FoundationCurseManager {
                     level.sendParticles(MAXIMUM_AURA, player.getX(), player.getY() + 1.0, player.getZ(), count, spread, spread, spread, 0.04);
                 }
             }
+            case CREATION -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
+
+                if (curse.tick == 1 || curse.tick == 20 || curse.tick == 40) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 0.9F, 1.1F + curse.tick * 0.01F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    level.sendParticles(CREATION_CRYSTAL, player.getX(), player.getY() + 0.9, player.getZ(), 5, 0.45, 0.7, 0.45, 0.02);
+                }
+
+                // After covering the player, Creation begins spreading around them
+                if (curse.tick >= 36 && curse.tick % 6 == 0 && FoundationCreationBlock.isSpreadEnabled()) {
+                    BlockPos origin = player.blockPosition();
+                    for (int attempt = 0; attempt < 8; attempt++) {
+                        BlockPos candidate = origin.offset(
+                                level.random.nextIntBetweenInclusive(-2, 2),
+                                level.random.nextIntBetweenInclusive(0, 2),
+                                level.random.nextIntBetweenInclusive(-2, 2)
+                        );
+                        if (!candidate.equals(origin) && FoundationCreationBlock.canSpreadTo(level, candidate)) {
+                            level.setBlockAndUpdate(candidate, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
+                            level.playSound(null, candidate, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);
+                            break;
+                        }
+                    }
+                }
+            }
             default -> {
             }
         }
@@ -238,6 +274,20 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 0.6F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_MAXIMUM.get().defaultBlockState());
+                player.kill();
+            }
+            case CREATION -> {
+                consumeOneItem(player, ModItems.FOUNDATION_CREATION_ITEM.get());
+
+                level.sendParticles(CREATION_CRYSTAL, player.getX(), player.getY() + 0.9, player.getZ(), 50, 0.6, 0.8, 0.6, 0.12);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.9, player.getZ(), 24, 0.5, 0.7, 0.5, 0.10);
+                level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
+
+                if (FoundationCreationBlock.canSpreadTo(level, pos) || level.getBlockState(pos).isAir()) {
+                    level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
+                } else {
+                    level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
+                }
                 player.kill();
             }
             default -> {

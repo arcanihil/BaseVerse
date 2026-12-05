@@ -20,20 +20,33 @@ import java.util.List;
  */
 public class FoundationCreationBlock extends Block {
     private static final int TICK_INTERVAL = 20;
+    private static volatile boolean spreadEnabled = true;
 
     public FoundationCreationBlock(Properties properties) {
         super(properties);
     }
 
+    public static boolean isSpreadEnabled() {
+        return spreadEnabled;
+    }
+
+    public static void setSpreadEnabled(boolean enabled) {
+        spreadEnabled = enabled;
+    }
+
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide && spreadEnabled) {
             level.scheduleTick(pos, this, TICK_INTERVAL);
         }
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!spreadEnabled) {
+            return;
+        }
+
         List<BlockPos> candidates = new ArrayList<>(6);
         for (Direction dir : Direction.values()) {
             BlockPos target = pos.relative(dir);
@@ -54,7 +67,7 @@ public class FoundationCreationBlock extends Block {
         }
     }
 
-    private static boolean canSpreadTo(ServerLevel level, BlockPos target) {
+    public static boolean canSpreadTo(ServerLevel level, BlockPos target) {
         BlockState state = level.getBlockState(target);
         if (!state.canBeReplaced()) {
             return false;
