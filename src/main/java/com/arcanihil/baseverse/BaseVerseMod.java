@@ -3,24 +3,19 @@ package com.arcanihil.baseverse;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 
 @Mod(BaseVerseMod.MOD_ID)
 public class BaseVerseMod {
     public static final String MOD_ID = "baseverse";
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public BaseVerseMod(IEventBus modEventBus) {
-        // Регистрируем предметы и блоки
-        ITEMS.register(modEventBus);
-        ModBlocks.BLOCKS.register(modEventBus);
+        modEventBus.addListener(this::commonSetup);
+    }
 
-        ModItems.init();
-        ModBlocks.init();
-
-        LOGGER.info("BaseVerse загружен! Привет из мира модов!");
+    private void commonSetup(FMLCommonSetupEvent event) {
+        LOGGER.info("BaseVerse initialized");
     }
 }
