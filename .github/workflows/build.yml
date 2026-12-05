@@ -45,7 +45,8 @@ jobs:
           tag_name: latest
           name: Latest Build
           files: build/libs/*.jar
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
 
       - name: Create Tagged Release
         if: startsWith(github.ref, 'refs/tags/v')
