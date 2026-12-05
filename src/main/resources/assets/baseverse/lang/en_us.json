@@ -1,6 +1,17 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "tooltip.baseverse.foundation": "Foundation: %s",
+  "foundation.baseverse.destruction": "Destruction",
+  "foundation.baseverse.ideal": "Ideal",
+  "foundation.baseverse.maximum": "Maximum",
+  "foundation.baseverse.creation": "Creation",
+  "foundation.baseverse.sin": "Sin",
+  "foundation.baseverse.symmetry": "Symmetry",
+  "foundation.baseverse.holiness": "Holiness",
+  "foundation.baseverse.nothingness": "Nothingness",
+  "foundation.baseverse.primordial": "Primordial",
+
   "item.baseverse.ruby": "Ruby",
   "item.baseverse.malachite": "Malachite",
   "item.baseverse.pyrite": "Pyrite",

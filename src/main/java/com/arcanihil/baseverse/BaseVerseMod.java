@@ -1,5 +1,6 @@
 package com.arcanihil.baseverse;
 
+import com.arcanihil.baseverse.foundation.ModDataComponents;
 import com.arcanihil.baseverse.loot.ModLootModifiers;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +18,7 @@ public class BaseVerseMod {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModLootModifiers.register(modEventBus);
+        ModDataComponents.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
     }
 

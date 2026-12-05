@@ -1,6 +1,17 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "tooltip.baseverse.foundation": "Основа: %s",
+  "foundation.baseverse.destruction": "Разрушение",
+  "foundation.baseverse.ideal": "Идеал",
+  "foundation.baseverse.maximum": "Максимум",
+  "foundation.baseverse.creation": "Созидания",
+  "foundation.baseverse.sin": "Грех",
+  "foundation.baseverse.symmetry": "Симметрия",
+  "foundation.baseverse.holiness": "Святость",
+  "foundation.baseverse.nothingness": "Ничто",
+  "foundation.baseverse.primordial": "Первичность",
+
   "item.baseverse.ruby": "Рубин",
   "item.baseverse.malachite": "Малахит",
   "item.baseverse.pyrite": "Пирит",

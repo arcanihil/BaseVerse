@@ -1,0 +1,25 @@
+package com.arcanihil.baseverse.foundation;
+
+import com.arcanihil.baseverse.BaseVerseMod;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Custom item data components for BaseVerse.
+ */
+public class ModDataComponents {
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, BaseVerseMod.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Foundation>> FOUNDATION =
+            DATA_COMPONENTS.registerComponentType("foundation", builder -> builder
+                    .persistent(Foundation.CODEC)
+                    .networkSynchronized(Foundation.STREAM_CODEC));
+
+    public static void register(IEventBus eventBus) {
+        DATA_COMPONENTS.register(eventBus);
+    }
+}
