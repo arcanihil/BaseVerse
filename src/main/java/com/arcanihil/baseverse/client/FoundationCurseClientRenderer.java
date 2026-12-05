@@ -10,9 +10,13 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,6 +25,9 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -28,6 +35,18 @@ import java.util.Random;
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class FoundationCurseClientRenderer {
+    private static final List<EntityType<?>> MORPH_MOBS = List.of(
+            EntityType.ZOMBIE,
+            EntityType.SKELETON,
+            EntityType.CREEPER,
+            EntityType.ENDERMAN,
+            EntityType.BLAZE,
+            EntityType.IRON_GOLEM,
+            EntityType.RAVAGER
+    );
+    private static final Map<EntityType<?>, Entity> ENTITY_CACHE = new HashMap<>();
+    private static Level cachedEntityLevel;
+
     @SubscribeEvent
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
         Player player = event.getEntity();
@@ -41,6 +60,7 @@ public class FoundationCurseClientRenderer {
         switch (state.foundation) {
             case DESTRUCTION -> renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
             case IDEAL -> renderIdealTransformation(event.getPoseStack(), event.getMultiBufferSource(), progress, event.getPackedLight());
+            case MAXIMUM -> renderMaximumTransformation(player, event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPartialTick(), event.getPackedLight());
             default -> {
             }
         }
@@ -106,6 +126,72 @@ public class FoundationCurseClientRenderer {
 
         poseStack.popPose();
         poseStack.popPose();
+    }
+
+    private static void renderMaximumTransformation(Player player, PoseStack poseStack, MultiBufferSource buffer,
+                                                    float progress, float time, float partialTick, int packedLight) {
+        Level level = player.level();
+        if (cachedEntityLevel != level) {
+            ENTITY_CACHE.clear();
+            cachedEntityLevel = level;
+        }
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+
+        if (progress < 0.625F) {
+            // Phase 1: Rapidly cycle through mob forms
+            int idx = ((int) (time / 4.0F)) % MORPH_MOBS.size();
+            EntityType<?> mobType = MORPH_MOBS.get(idx);
+            float scale = (mobType == EntityType.RAVAGER || mobType == EntityType.IRON_GOLEM) ? 0.68F : 0.95F;
+            renderDummyEntity(dispatcher, level, mobType, poseStack, buffer, packedLight, partialTick,
+                    0, 0, 0, player.yBodyRot, scale, time);
+        } else {
+            // Phase 2: Warden, Wither, and Ender Dragon simultaneously trying to fit inside the player
+            float phaseT = (progress - 0.625F) / 0.375F;
+            float pulse = 0.65F + 0.35F * Mth.sin(time * 1.9F) + phaseT * 0.25F;
+            float shake = 0.14F * (0.5F + phaseT);
+
+            renderDummyEntity(dispatcher, level, EntityType.WARDEN, poseStack, buffer, packedLight, partialTick,
+                    Mth.sin(time * 2.3F) * shake, 0.0, Mth.cos(time * 2.1F) * shake,
+                    player.yBodyRot, 0.68F * pulse, time);
+
+            renderDummyEntity(dispatcher, level, EntityType.WITHER, poseStack, buffer, packedLight, partialTick,
+                    Mth.cos(time * 2.7F) * shake, 0.25, Mth.sin(time * 2.5F) * shake,
+                    player.yBodyRot + 120.0F, 0.62F * pulse, time);
+
+            renderDummyEntity(dispatcher, level, EntityType.ENDER_DRAGON, poseStack, buffer, packedLight, partialTick,
+                    Mth.sin(time * 3.1F) * shake, 0.45, Mth.cos(time * 2.9F) * shake,
+                    player.yBodyRot + 240.0F, 0.26F * pulse, time);
+
+            // Dark-green pressure cage struggling to contain the 3 bosses
+            VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
+            poseStack.pushPose();
+            poseStack.translate(0.0, 1.0, 0.0);
+            poseStack.mulPose(Axis.YP.rotationDegrees(time * 7.0F));
+            drawCubeWireframe(poseStack.last().pose(), vc, Vec3.ZERO, 1.15F + 0.18F * Mth.sin(time * 2.4F),
+                    0.035F, 18, 175, 92, 210);
+            poseStack.popPose();
+        }
+    }
+
+    private static void renderDummyEntity(EntityRenderDispatcher dispatcher, Level level, EntityType<?> type,
+                                          PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTick,
+                                          double ox, double oy, double oz, float yaw, float scale, float time) {
+        Entity dummy = ENTITY_CACHE.computeIfAbsent(type, t -> t.create(level));
+        if (dummy == null) {
+            return;
+        }
+        dummy.tickCount = (int) time;
+        poseStack.pushPose();
+        try {
+            poseStack.translate(ox, oy, oz);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            poseStack.scale(scale, scale, scale);
+            dispatcher.render(dummy, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, buffer, packedLight);
+        } catch (Exception ignored) {
+            // Keep client safe if a boss renderer expects server-only state
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     private static void renderIdealTransformation(PoseStack poseStack, MultiBufferSource buffer,

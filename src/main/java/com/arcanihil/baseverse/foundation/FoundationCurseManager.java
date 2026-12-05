@@ -37,6 +37,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(1.0F, 0.14F, 0.24F), new Vector3f(0.28F, 0.0F, 0.05F), 1.4F);
     private static final DustColorTransitionOptions EMERALD_LIGHT =
             new DustColorTransitionOptions(new Vector3f(0.18F, 0.80F, 0.44F), new Vector3f(0.71F, 0.99F, 0.82F), 1.3F);
+    private static final DustColorTransitionOptions MAXIMUM_AURA =
+            new DustColorTransitionOptions(new Vector3f(0.04F, 0.48F, 0.24F), new Vector3f(0.25F, 0.85F, 0.50F), 1.6F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -119,6 +121,10 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_IDEAL_ITEM.get())) {
                 return Foundation.IDEAL;
             }
+            // Stage 3: Maximum
+            if (stack.is(ModItems.FOUNDATION_MAXIMUM_ITEM.get())) {
+                return Foundation.MAXIMUM;
+            }
         }
         return null;
     }
@@ -126,6 +132,7 @@ public class FoundationCurseManager {
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
             case DESTRUCTION, IDEAL -> 60;
+            case MAXIMUM -> 80;
             default -> 60;
         };
     }
@@ -173,6 +180,23 @@ public class FoundationCurseManager {
                     );
                 }
             }
+            case MAXIMUM -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
+
+                if (curse.tick < 50 && curse.tick % 6 == 1) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.65F, 0.8F + (curse.tick * 0.015F));
+                } else if (curse.tick == 50) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 0.6F, 1.0F);
+                    level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.45F, 1.2F);
+                    level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.55F, 1.1F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    int count = curse.tick >= 50 ? 10 : 4;
+                    double spread = curse.tick >= 50 ? 0.9 : 0.45;
+                    level.sendParticles(MAXIMUM_AURA, player.getX(), player.getY() + 1.0, player.getZ(), count, spread, spread, spread, 0.04);
+                }
+            }
             default -> {
             }
         }
@@ -203,6 +227,17 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 1.25F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_IDEAL.get().defaultBlockState());
+                player.kill();
+            }
+            case MAXIMUM -> {
+                consumeOneItem(player, ModItems.FOUNDATION_MAXIMUM_ITEM.get());
+
+                level.sendParticles(MAXIMUM_AURA, player.getX(), player.getY() + 1.0, player.getZ(), 55, 0.9, 1.0, 0.9, 0.16);
+                level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 1.0, player.getZ(), 3, 0.3, 0.3, 0.3, 0.0);
+                level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.55F, 0.9F);
+                level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 0.6F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_MAXIMUM.get().defaultBlockState());
                 player.kill();
             }
             default -> {
