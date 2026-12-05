@@ -38,16 +38,6 @@ jobs:
           name: baseverse-mod-jar
           path: build/libs/*.jar
 
-      - name: Update Latest Release (main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Latest Build
-          files: build/libs/*.jar
-          body_path: RELEASE_NOTES.md
-          generate_release_notes: false
-
       - name: Create Tagged Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
