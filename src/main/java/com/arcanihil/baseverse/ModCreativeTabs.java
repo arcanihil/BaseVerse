@@ -20,7 +20,7 @@ public class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.baseverse"))
                     .icon(() -> ModItems.RUBY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        // Gems, shards, and minerals
+                        // Row 1: 9 core Foundation materials (in order)
                         output.accept(ModItems.RUBY.get());
                         output.accept(Items.EMERALD);
                         output.accept(ModItems.MALACHITE.get());
@@ -30,9 +30,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.AMBER.get());
                         output.accept(ModItems.SAPPHIRE.get());
                         output.accept(Items.AMETHYST_SHARD);
-                        output.accept(ModItems.IMPERIANITE.get());
 
-                        // Corresponding blocks
+                        // Row 2: 9 corresponding blocks aligned directly underneath
                         output.accept(ModItems.RUBY_BLOCK_ITEM.get());
                         output.accept(Items.EMERALD_BLOCK);
                         output.accept(ModItems.MALACHITE_BLOCK_ITEM.get());
@@ -42,14 +41,15 @@ public class ModCreativeTabs {
                         output.accept(ModItems.AMBER_BLOCK_ITEM.get());
                         output.accept(ModItems.SAPPHIRE_BLOCK_ITEM.get());
                         output.accept(Items.AMETHYST_BLOCK);
-                        output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
 
-                        // Ores
+                        // Row 3: Ores, followed by Imperianite at the end
                         output.accept(ModItems.RUBY_ORE_ITEM.get());
                         output.accept(ModItems.DEEPSLATE_RUBY_ORE_ITEM.get());
                         output.accept(ModItems.AMBER_ORE_ITEM.get());
                         output.accept(ModItems.SAPPHIRE_ORE_ITEM.get());
                         output.accept(ModItems.DEEPSLATE_SAPPHIRE_ORE_ITEM.get());
+                        output.accept(ModItems.IMPERIANITE.get());
+                        output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
                     })
                     .build());
 
