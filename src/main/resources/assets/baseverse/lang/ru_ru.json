@@ -6,10 +6,13 @@
   "item.baseverse.pyrite": "Пирит",
   "item.baseverse.amber": "Янтарь",
   "item.baseverse.sapphire": "Сапфир",
+  "item.baseverse.obsidian_shard": "Осколок обсидиана",
+  "item.baseverse.imperianite": "Империанит",
 
   "block.baseverse.ruby_block": "Рубиновый блок",
   "block.baseverse.malachite_block": "Малахитовый блок",
   "block.baseverse.pyrite_block": "Пиритовый блок",
   "block.baseverse.amber_block": "Янтарный блок",
-  "block.baseverse.sapphire_block": "Сапфировый блок"
+  "block.baseverse.sapphire_block": "Сапфировый блок",
+  "block.baseverse.imperianite_block": "Блок империанита"
 }

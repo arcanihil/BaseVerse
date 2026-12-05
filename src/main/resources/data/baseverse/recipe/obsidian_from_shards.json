@@ -1,0 +1,18 @@
+﻿{
+    "key":  {
+                "#":  {
+                          "item":  "baseverse:obsidian_shard"
+                      }
+            },
+    "category":  "building",
+    "pattern":  [
+                    "###",
+                    "###",
+                    "###"
+                ],
+    "result":  {
+                   "count":  1,
+                   "id":  "minecraft:obsidian"
+               },
+    "type":  "minecraft:crafting_shaped"
+}

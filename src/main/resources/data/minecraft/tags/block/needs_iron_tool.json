@@ -5,6 +5,7 @@
                    "baseverse:malachite_block",
                    "baseverse:pyrite_block",
                    "baseverse:amber_block",
-                   "baseverse:sapphire_block"
+                   "baseverse:sapphire_block",
+                   "baseverse:imperianite_block"
                ]
 }

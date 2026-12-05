@@ -1,0 +1,7 @@
+﻿{
+    "variants":  {
+                     "":  {
+                              "model":  "baseverse:block/imperianite_block"
+                          }
+                 }
+}

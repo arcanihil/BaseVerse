@@ -1,0 +1,13 @@
+﻿{
+    "ingredients":  [
+                        {
+                            "item":  "minecraft:obsidian"
+                        }
+                    ],
+    "category":  "misc",
+    "result":  {
+                   "count":  9,
+                   "id":  "baseverse:obsidian_shard"
+               },
+    "type":  "minecraft:crafting_shapeless"
+}

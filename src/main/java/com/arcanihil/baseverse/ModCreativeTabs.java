@@ -3,6 +3,7 @@ package com.arcanihil.baseverse;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,17 +20,29 @@ public class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.baseverse"))
                     .icon(() -> ModItems.RUBY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
+                        // Gems, shards, and minerals
                         output.accept(ModItems.RUBY.get());
+                        output.accept(Items.EMERALD);
                         output.accept(ModItems.MALACHITE.get());
+                        output.accept(Items.DIAMOND);
+                        output.accept(ModItems.OBSIDIAN_SHARD.get());
                         output.accept(ModItems.PYRITE.get());
                         output.accept(ModItems.AMBER.get());
                         output.accept(ModItems.SAPPHIRE.get());
+                        output.accept(Items.AMETHYST_SHARD);
+                        output.accept(ModItems.IMPERIANITE.get());
 
+                        // Corresponding blocks
                         output.accept(ModItems.RUBY_BLOCK_ITEM.get());
+                        output.accept(Items.EMERALD_BLOCK);
                         output.accept(ModItems.MALACHITE_BLOCK_ITEM.get());
+                        output.accept(Items.DIAMOND_BLOCK);
+                        output.accept(Items.OBSIDIAN);
                         output.accept(ModItems.PYRITE_BLOCK_ITEM.get());
                         output.accept(ModItems.AMBER_BLOCK_ITEM.get());
                         output.accept(ModItems.SAPPHIRE_BLOCK_ITEM.get());
+                        output.accept(Items.AMETHYST_BLOCK);
+                        output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
                     })
                     .build());
 

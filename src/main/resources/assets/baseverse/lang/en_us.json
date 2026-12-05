@@ -6,10 +6,13 @@
   "item.baseverse.pyrite": "Pyrite",
   "item.baseverse.amber": "Amber",
   "item.baseverse.sapphire": "Sapphire",
+  "item.baseverse.obsidian_shard": "Obsidian Shard",
+  "item.baseverse.imperianite": "Imperianite",
 
   "block.baseverse.ruby_block": "Block of Ruby",
   "block.baseverse.malachite_block": "Block of Malachite",
   "block.baseverse.pyrite_block": "Block of Pyrite",
   "block.baseverse.amber_block": "Block of Amber",
-  "block.baseverse.sapphire_block": "Block of Sapphire"
+  "block.baseverse.sapphire_block": "Block of Sapphire",
+  "block.baseverse.imperianite_block": "Block of Imperianite"
 }

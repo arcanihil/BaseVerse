@@ -1,0 +1,6 @@
+﻿{
+    "textures":  {
+                     "layer0":  "baseverse:item/imperianite"
+                 },
+    "parent":  "minecraft:item/generated"
+}

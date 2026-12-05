@@ -19,12 +19,15 @@ public class ModItems {
     public static final DeferredItem<Item> PYRITE = registerSimpleItem("pyrite");
     public static final DeferredItem<Item> AMBER = registerSimpleItem("amber");
     public static final DeferredItem<Item> SAPPHIRE = registerSimpleItem("sapphire");
+    public static final DeferredItem<Item> OBSIDIAN_SHARD = registerSimpleItem("obsidian_shard");
+    public static final DeferredItem<Item> IMPERIANITE = registerSimpleItem("imperianite");
 
     public static final DeferredItem<BlockItem> RUBY_BLOCK_ITEM = registerBlockItem("ruby_block", ModBlocks.RUBY_BLOCK);
     public static final DeferredItem<BlockItem> MALACHITE_BLOCK_ITEM = registerBlockItem("malachite_block", ModBlocks.MALACHITE_BLOCK);
     public static final DeferredItem<BlockItem> PYRITE_BLOCK_ITEM = registerBlockItem("pyrite_block", ModBlocks.PYRITE_BLOCK);
     public static final DeferredItem<BlockItem> AMBER_BLOCK_ITEM = registerBlockItem("amber_block", ModBlocks.AMBER_BLOCK);
     public static final DeferredItem<BlockItem> SAPPHIRE_BLOCK_ITEM = registerBlockItem("sapphire_block", ModBlocks.SAPPHIRE_BLOCK);
+    public static final DeferredItem<BlockItem> IMPERIANITE_BLOCK_ITEM = registerBlockItem("imperianite_block", ModBlocks.IMPERIANITE_BLOCK);
 
     private static DeferredItem<Item> registerSimpleItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties());
