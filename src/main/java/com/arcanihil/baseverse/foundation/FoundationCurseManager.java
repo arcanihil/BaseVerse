@@ -1,0 +1,182 @@
+package com.arcanihil.baseverse.foundation;
+
+import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModBlocks;
+import com.arcanihil.baseverse.ModItems;
+import com.arcanihil.baseverse.network.CursePayloads.CurseSyncPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustColorTransitionOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Manages lethal Foundation curses when a Survival/Adventure player holds a Foundation block in their inventory.
+ */
+@EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
+public class FoundationCurseManager {
+    private static final DustColorTransitionOptions SCARLET_CRUMB =
+            new DustColorTransitionOptions(new Vector3f(1.0F, 0.14F, 0.24F), new Vector3f(0.28F, 0.0F, 0.05F), 1.4F);
+
+    private static final class ActiveCurse {
+        final Foundation foundation;
+        int tick;
+        final int duration;
+
+        ActiveCurse(Foundation foundation, int duration) {
+            this.foundation = foundation;
+            this.duration = duration;
+        }
+    }
+
+    private static final Map<UUID, ActiveCurse> ACTIVE_CURSES = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        UUID uuid = player.getUUID();
+
+        if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+            clearCurse(player);
+            return;
+        }
+
+        ActiveCurse curse = ACTIVE_CURSES.get(uuid);
+        if (curse == null) {
+            Foundation found = findImplementedFoundationInInventory(player);
+            if (found != null) {
+                curse = new ActiveCurse(found, getDurationFor(found));
+                ACTIVE_CURSES.put(uuid, curse);
+                sync(player, curse);
+            }
+            return;
+        }
+
+        curse.tick++;
+        tickCurse(player, curse);
+
+        if (curse.tick >= curse.duration) {
+            finishCurse(player, curse);
+            clearCurse(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        ACTIVE_CURSES.remove(event.getEntity().getUUID());
+    }
+
+    private static void clearCurse(ServerPlayer player) {
+        if (ACTIVE_CURSES.remove(player.getUUID()) != null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                    player, new CurseSyncPayload(player.getId(), -1, 0, 0)
+            );
+        }
+    }
+
+    private static void sync(ServerPlayer player, ActiveCurse curse) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                player,
+                new CurseSyncPayload(player.getId(), curse.foundation.getOrdinalId(), curse.tick, curse.duration)
+        );
+    }
+
+    @Nullable
+    private static Foundation findImplementedFoundationInInventory(ServerPlayer player) {
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            // Stage 1: Destruction
+            if (stack.is(ModItems.FOUNDATION_DESTRUCTION_ITEM.get())) {
+                return Foundation.DESTRUCTION;
+            }
+        }
+        return null;
+    }
+
+    private static int getDurationFor(Foundation foundation) {
+        return switch (foundation) {
+            case DESTRUCTION -> 60;
+            default -> 60;
+        };
+    }
+
+    private static void tickCurse(ServerPlayer player, ActiveCurse curse) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (curse.foundation == Foundation.DESTRUCTION) {
+            int amp = curse.tick > 35 ? 5 : 2;
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, amp, true, false));
+
+            if (curse.tick == 1) {
+                level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.7F, 1.4F);
+            } else if (curse.tick == 20 || curse.tick == 40) {
+                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.9F, 0.7F);
+            } else if (curse.tick == 50) {
+                level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+            }
+
+            if (curse.tick % 2 == 0) {
+                int count = 2 + (curse.tick / 12);
+                level.sendParticles(
+                        SCARLET_CRUMB,
+                        player.getX(), player.getY() + 0.9, player.getZ(),
+                        count, 0.35, 0.55, 0.35, 0.03
+                );
+            }
+        }
+    }
+
+    private static void finishCurse(ServerPlayer player, ActiveCurse curse) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        BlockPos pos = player.blockPosition();
+
+        if (curse.foundation == Foundation.DESTRUCTION) {
+            consumeOneItem(player, ModItems.FOUNDATION_DESTRUCTION_ITEM.get());
+
+            level.sendParticles(SCARLET_CRUMB, player.getX(), player.getY() + 0.9, player.getZ(), 45, 0.5, 0.7, 0.5, 0.12);
+            level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), 25, 0.4, 0.6, 0.4, 0.25);
+            level.playSound(null, pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.8F, 1.2F);
+
+            level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_DESTRUCTION.get().defaultBlockState());
+            player.kill();
+        }
+    }
+
+    private static void consumeOneItem(ServerPlayer player, Item item) {
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.is(item)) {
+                stack.shrink(1);
+                return;
+            }
+        }
+    }
+}
