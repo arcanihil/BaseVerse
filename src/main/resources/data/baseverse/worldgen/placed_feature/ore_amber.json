@@ -13,7 +13,7 @@
                                          "min_inclusive":  {
                                                                "absolute":  10
                                                            },
-                                         "type":  "minecraft:triangle",
+                                         "type":  "minecraft:trapezoid",
                                          "max_inclusive":  {
                                                                "absolute":  50
                                                            }
