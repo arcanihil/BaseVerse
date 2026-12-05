@@ -48,6 +48,20 @@ public class FoundationCurseClientRenderer {
     private static Level cachedEntityLevel;
 
     @SubscribeEvent
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        Player player = event.getEntity();
+        ClientCurseState state = CurseClientHandler.get(player.getId());
+        if (state == null || state.foundation != Foundation.MAXIMUM) {
+            return;
+        }
+        event.setCanceled(true);
+        float progress = Mth.clamp((state.tick + event.getPartialTick()) / Math.max(1.0F, state.duration), 0.0F, 1.0F);
+        float time = (player.level().getGameTime() % 24000L) + event.getPartialTick();
+        renderMaximumTransformation(player, event.getPoseStack(), event.getMultiBufferSource(),
+                progress, time, event.getPartialTick(), event.getPackedLight());
+    }
+
+    @SubscribeEvent
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
         Player player = event.getEntity();
         ClientCurseState state = CurseClientHandler.get(player.getId());
@@ -60,7 +74,6 @@ public class FoundationCurseClientRenderer {
         switch (state.foundation) {
             case DESTRUCTION -> renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
             case IDEAL -> renderIdealTransformation(event.getPoseStack(), event.getMultiBufferSource(), progress, event.getPackedLight());
-            case MAXIMUM -> renderMaximumTransformation(player, event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPartialTick(), event.getPackedLight());
             default -> {
             }
         }
