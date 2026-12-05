@@ -83,6 +83,29 @@ public class FoundationCurseClientRenderer {
             float fallT = Mth.clamp((progress - 0.35F) / 0.65F, 0.0F, 1.0F);
             event.getPoseStack().translate(0.0, -(fallT * fallT * 2.4F), 0.0);
             event.getPoseStack().mulPose(Axis.XP.rotationDegrees(fallT * 28.0F));
+        } else if (state.foundation == Foundation.PRIMORDIAL) {
+            event.getPoseStack().pushPose();
+            if (progress < 0.33F) {
+                // Phase 1: Legs give out, player drops down and tilts forward
+                float kneelT = progress / 0.33F;
+                event.getPoseStack().translate(0.0, -0.45F * kneelT, 0.0);
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(22.0F * kneelT));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.9F) * 5.0F * kneelT));
+            } else if (progress < 0.66F) {
+                // Phase 2: Blinded, staggering side to side while sinking
+                float blindT = (progress - 0.33F) / 0.33F;
+                event.getPoseStack().translate(0.0, Mth.lerp(blindT, -0.45F, -0.78F), 0.0);
+                event.getPoseStack().mulPose(Axis.YP.rotationDegrees(Mth.sin(time * 0.35F) * 28.0F));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.55F) * 16.0F));
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(22.0F * (1.0F - blindT)));
+            } else {
+                // Phase 3: Struggling and drowning into the rising viscous Primordial ooze
+                float drownT = (progress - 0.66F) / 0.34F;
+                float struggle = Mth.sin(time * 0.85F) * 0.09F * (1.0F - drownT);
+                event.getPoseStack().translate(0.0, Mth.lerp(drownT * drownT, -0.78F, -1.85F) + struggle, 0.0);
+                event.getPoseStack().mulPose(Axis.XP.rotationDegrees(-35.0F * drownT));
+                event.getPoseStack().mulPose(Axis.ZP.rotationDegrees(Mth.sin(time * 0.7F) * 18.0F * (1.0F - drownT)));
+            }
         }
     }
 
@@ -111,6 +134,10 @@ public class FoundationCurseClientRenderer {
             case NOTHINGNESS -> {
                 event.getPoseStack().popPose();
                 renderNothingnessVoid(event.getPoseStack(), event.getMultiBufferSource(), progress, time);
+            }
+            case PRIMORDIAL -> {
+                event.getPoseStack().popPose();
+                renderPrimordialPool(event.getPoseStack(), event.getMultiBufferSource(), progress, time);
             }
             default -> {
             }
@@ -243,6 +270,30 @@ public class FoundationCurseClientRenderer {
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderPrimordialPool(PoseStack poseStack, MultiBufferSource buffer,
+                                             float progress, float time) {
+        float poolT = Mth.clamp(progress / 0.75F, 0.08F, 1.0F);
+        float radius = Mth.lerp(poolT, 0.45F, 1.85F);
+        float surfaceY = progress < 0.33F ? 0.04F : Mth.lerp((progress - 0.33F) / 0.67F, 0.06F, 0.95F);
+
+        // Rising thick dark-purple Primordial ooze surface
+        VertexConsumer oozeVc = buffer.getBuffer(RenderType.debugQuads());
+        poseStack.pushPose();
+        poseStack.translate(0.0, surfaceY, 0.0);
+        drawFilledDisc(poseStack.last().pose(), oozeVc, radius, 24, 58, 16, 94, 238);
+        drawFilledDisc(poseStack.last().pose(), oozeVc, radius * 0.72F, 20, 92, 28, 145, 248);
+        poseStack.popPose();
+
+        // Swirling viscous ripples on the surface
+        VertexConsumer lineVc = buffer.getBuffer(RenderType.lightning());
+        poseStack.pushPose();
+        poseStack.translate(0.0, surfaceY + 0.015, 0.0);
+        poseStack.mulPose(Axis.YP.rotationDegrees(time * 2.5F));
+        drawRing(poseStack.last().pose(), lineVc, radius * 0.96F, 0.045F, 24, 145, 56, 215, 210);
+        drawRing(poseStack.last().pose(), lineVc, radius * 0.55F + 0.08F * Mth.sin(time * 0.4F), 0.032F, 20, 195, 115, 250, 180);
+        poseStack.popPose();
     }
 
     private static void renderNothingnessVoid(PoseStack poseStack, MultiBufferSource buffer,
