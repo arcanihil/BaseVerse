@@ -1,7 +1,6 @@
 package com.arcanihil.baseverse.foundation;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,15 +14,15 @@ import java.util.function.IntFunction;
  * Represents the fundamental BaseVerse attribute ("Основа") bound to core materials.
  */
 public enum Foundation implements StringRepresentable {
-    DESTRUCTION(0, "destruction", ChatFormatting.RED),
-    IDEAL(1, "ideal", ChatFormatting.GREEN),
-    MAXIMUM(2, "maximum", ChatFormatting.DARK_GREEN),
-    CREATION(3, "creation", ChatFormatting.AQUA),
-    SIN(4, "sin", ChatFormatting.DARK_PURPLE),
-    SYMMETRY(5, "symmetry", ChatFormatting.YELLOW),
-    HOLINESS(6, "holiness", ChatFormatting.GOLD),
-    NOTHINGNESS(7, "nothingness", ChatFormatting.BLUE),
-    PRIMORDIAL(8, "primordial", ChatFormatting.LIGHT_PURPLE);
+    DESTRUCTION(0, "destruction", 0xFF243B), // Алый
+    IDEAL(1, "ideal", 0x2ECC71),             // Изумрудный
+    MAXIMUM(2, "maximum", 0x0B7A3E),         // Тёмно-зелёный
+    CREATION(3, "creation", 0xFFFFFF),       // Белый
+    SIN(4, "sin", 0x1A1A22),                 // Чёрный
+    SYMMETRY(5, "symmetry", 0xC89EFF),       // Сиреневый
+    HOLINESS(6, "holiness", 0xFFBD2E),       // Золотой
+    NOTHINGNESS(7, "nothingness", 0x5CE6CC), // Аквамариновый
+    PRIMORDIAL(8, "primordial", 0x7A28B8);   // Тёмно-фиолетовый
 
     public static final StringRepresentable.EnumCodec<Foundation> CODEC = StringRepresentable.fromEnum(Foundation::values);
     private static final IntFunction<Foundation> BY_ID = ByIdMap.continuous(Foundation::getOrdinalId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
@@ -31,24 +30,24 @@ public enum Foundation implements StringRepresentable {
 
     private final int ordinalId;
     private final String id;
-    private final ChatFormatting color;
+    private final int rgbColor;
 
-    Foundation(int ordinalId, String id, ChatFormatting color) {
+    Foundation(int ordinalId, String id, int rgbColor) {
         this.ordinalId = ordinalId;
         this.id = id;
-        this.color = color;
+        this.rgbColor = rgbColor;
     }
 
     public int getOrdinalId() {
         return ordinalId;
     }
 
-    public ChatFormatting getColor() {
-        return color;
+    public int getRgbColor() {
+        return rgbColor;
     }
 
     public MutableComponent getDisplayName() {
-        return Component.translatable("foundation.baseverse." + id).withStyle(color);
+        return Component.translatable("foundation.baseverse." + id).withColor(rgbColor);
     }
 
     @Override
