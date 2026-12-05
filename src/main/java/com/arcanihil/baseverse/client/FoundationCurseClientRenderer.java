@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -51,14 +52,21 @@ public class FoundationCurseClientRenderer {
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         ClientCurseState state = CurseClientHandler.get(player.getId());
-        if (state == null || state.foundation != Foundation.MAXIMUM) {
+        if (state == null) {
             return;
         }
-        event.setCanceled(true);
         float progress = Mth.clamp((state.tick + event.getPartialTick()) / Math.max(1.0F, state.duration), 0.0F, 1.0F);
         float time = (player.level().getGameTime() % 24000L) + event.getPartialTick();
-        renderMaximumTransformation(player, event.getPoseStack(), event.getMultiBufferSource(),
-                progress, time, event.getPartialTick(), event.getPackedLight());
+
+        if (state.foundation == Foundation.MAXIMUM) {
+            event.setCanceled(true);
+            renderMaximumTransformation(player, event.getPoseStack(), event.getMultiBufferSource(),
+                    progress, time, event.getPartialTick(), event.getPackedLight());
+        } else if (state.foundation == Foundation.SIN) {
+            event.getPoseStack().pushPose();
+            float sinkT = Mth.clamp((progress - 0.42F) / 0.58F, 0.0F, 1.0F);
+            event.getPoseStack().translate(0.0, -(sinkT * sinkT * 1.55F), 0.0);
+        }
     }
 
     @SubscribeEvent
@@ -75,6 +83,10 @@ public class FoundationCurseClientRenderer {
             case DESTRUCTION -> renderDestructionCracks(event.getPoseStack(), event.getMultiBufferSource(), progress, time, player.getId());
             case IDEAL -> renderIdealTransformation(event.getPoseStack(), event.getMultiBufferSource(), progress, event.getPackedLight());
             case CREATION -> renderCreationEncasing(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            case SIN -> {
+                event.getPoseStack().popPose();
+                renderSinChains(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            }
             default -> {
             }
         }
@@ -205,6 +217,61 @@ public class FoundationCurseClientRenderer {
             // Keep client safe if a boss renderer expects server-only state
         } finally {
             poseStack.popPose();
+        }
+    }
+
+    private static void renderSinChains(PoseStack poseStack, MultiBufferSource buffer,
+                                        float progress, float time, int packedLight) {
+        float reach = Mth.clamp(progress / 0.38F, 0.0F, 1.0F);
+        float sinkT = Mth.clamp((progress - 0.42F) / 0.58F, 0.0F, 1.0F);
+        float targetY = Mth.lerp(sinkT * sinkT, 1.05F, -0.25F);
+
+        int chainCount = 6;
+        VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
+        Matrix4f mat = poseStack.last().pose();
+
+        // Dark abyssal ring on the ground
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.04, 0.0);
+        poseStack.mulPose(Axis.YP.rotationDegrees(time * 2.5F));
+        drawRing(poseStack.last().pose(), vc, 1.25F, 0.035F, 18, 92, 42, 134, 210);
+        poseStack.popPose();
+
+        // 6 chains rising out of the ground, latching onto the player and dragging them under
+        for (int i = 0; i < chainCount; i++) {
+            double angle = (i * Math.PI * 2.0 / chainCount) + 0.35;
+            Vec3 groundAnchor = new Vec3(Math.cos(angle) * 1.35, -0.15, Math.sin(angle) * 1.35);
+            Vec3 playerGrab = new Vec3(Math.cos(angle) * 0.28, targetY + ((i % 2 == 0) ? 0.2 : -0.15), Math.sin(angle) * 0.28);
+            Vec3 currentTip = groundAnchor.lerp(playerGrab, reach);
+
+            // Render actual 3D chain blocks along the vector
+            int links = 4;
+            for (int l = 0; l < links; l++) {
+                double lt = (l + 0.5) / links;
+                if (lt > reach) {
+                    break;
+                }
+                Vec3 linkPos = groundAnchor.lerp(playerGrab, lt);
+                poseStack.pushPose();
+                poseStack.translate(linkPos.x, linkPos.y, linkPos.z);
+                poseStack.mulPose(Axis.YP.rotation((float) -angle));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(42.0F));
+                poseStack.scale(0.85F, 0.85F, 0.85F);
+                poseStack.translate(-0.5, -0.5, -0.5);
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                        Blocks.CHAIN.defaultBlockState(),
+                        poseStack,
+                        buffer,
+                        packedLight,
+                        OverlayTexture.NO_OVERLAY,
+                        ModelData.EMPTY,
+                        null
+                );
+                poseStack.popPose();
+            }
+
+            // Dark-violet shackle glow along each chain
+            drawBeam(mat, vc, groundAnchor, currentTip, 0.032F, 72, 28, 108, 185);
         }
     }
 

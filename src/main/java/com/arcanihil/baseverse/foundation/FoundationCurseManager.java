@@ -42,6 +42,8 @@ public class FoundationCurseManager {
             new DustColorTransitionOptions(new Vector3f(0.04F, 0.48F, 0.24F), new Vector3f(0.25F, 0.85F, 0.50F), 1.6F);
     private static final DustColorTransitionOptions CREATION_CRYSTAL =
             new DustColorTransitionOptions(new Vector3f(1.0F, 1.0F, 1.0F), new Vector3f(0.80F, 0.88F, 0.96F), 1.4F);
+    private static final DustColorTransitionOptions SIN_ABYSS =
+            new DustColorTransitionOptions(new Vector3f(0.08F, 0.08F, 0.12F), new Vector3f(0.32F, 0.14F, 0.48F), 1.5F);
 
     private static final class ActiveCurse {
         final Foundation foundation;
@@ -132,6 +134,10 @@ public class FoundationCurseManager {
             if (stack.is(ModItems.FOUNDATION_CREATION_ITEM.get())) {
                 return Foundation.CREATION;
             }
+            // Stage 5: Sin
+            if (stack.is(ModItems.FOUNDATION_SIN_ITEM.get())) {
+                return Foundation.SIN;
+            }
         }
         return null;
     }
@@ -139,6 +145,7 @@ public class FoundationCurseManager {
     private static int getDurationFor(Foundation foundation) {
         return switch (foundation) {
             case DESTRUCTION, IDEAL -> 60;
+            case SIN -> 65;
             case CREATION -> 70;
             case MAXIMUM -> 80;
             default -> 60;
@@ -233,6 +240,24 @@ public class FoundationCurseManager {
                     }
                 }
             }
+            case SIN -> {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, true, false));
+                if (!player.onGround()) {
+                    player.setDeltaMovement(0, -0.35, 0);
+                    player.hurtMarked = true;
+                }
+
+                if (curse.tick == 1 || curse.tick == 15 || curse.tick == 28) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
+                } else if (curse.tick == 35 || curse.tick == 50) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 1.0F, 0.6F);
+                }
+
+                if (curse.tick % 2 == 0) {
+                    level.sendParticles(SIN_ABYSS, player.getX(), player.getY() + 0.5, player.getZ(), 6, 0.45, 0.4, 0.45, 0.02);
+                    level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.2, player.getZ(), 3, 0.35, 0.2, 0.35, 0.01);
+                }
+            }
             default -> {
             }
         }
@@ -283,11 +308,18 @@ public class FoundationCurseManager {
                 level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.9, player.getZ(), 24, 0.5, 0.7, 0.5, 0.10);
                 level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
 
-                if (FoundationCreationBlock.canSpreadTo(level, pos) || level.getBlockState(pos).isAir()) {
-                    level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
-                } else {
-                    level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
-                }
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
+                player.kill();
+            }
+            case SIN -> {
+                consumeOneItem(player, ModItems.FOUNDATION_SIN_ITEM.get());
+
+                level.sendParticles(SIN_ABYSS, player.getX(), player.getY() + 0.5, player.getZ(), 45, 0.5, 0.5, 0.5, 0.10);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 0.3, player.getZ(), 18, 0.4, 0.3, 0.4, 0.05);
+                level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.55F);
+                level.playSound(null, pos, SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
+
+                level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SIN.get().defaultBlockState());
                 player.kill();
             }
             default -> {
