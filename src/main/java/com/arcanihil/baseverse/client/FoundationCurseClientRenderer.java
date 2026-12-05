@@ -78,6 +78,11 @@ public class FoundationCurseClientRenderer {
                 event.getPoseStack().translate(0.0, 0.45 * squish, 0.0);
                 event.getPoseStack().scale(sxz, sy, sxz);
             }
+        } else if (state.foundation == Foundation.NOTHINGNESS) {
+            event.getPoseStack().pushPose();
+            float fallT = Mth.clamp((progress - 0.35F) / 0.65F, 0.0F, 1.0F);
+            event.getPoseStack().translate(0.0, -(fallT * fallT * 2.4F), 0.0);
+            event.getPoseStack().mulPose(Axis.XP.rotationDegrees(fallT * 28.0F));
         }
     }
 
@@ -102,6 +107,10 @@ public class FoundationCurseClientRenderer {
             case HOLINESS -> {
                 event.getPoseStack().popPose();
                 renderHolinessShields(event.getPoseStack(), event.getMultiBufferSource(), progress, time, event.getPackedLight());
+            }
+            case NOTHINGNESS -> {
+                event.getPoseStack().popPose();
+                renderNothingnessVoid(event.getPoseStack(), event.getMultiBufferSource(), progress, time);
             }
             default -> {
             }
@@ -234,6 +243,36 @@ public class FoundationCurseClientRenderer {
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderNothingnessVoid(PoseStack poseStack, MultiBufferSource buffer,
+                                              float progress, float time) {
+        float openT = Mth.clamp(progress / 0.45F, 0.08F, 1.0F);
+        float eased = openT * (2.0F - openT);
+        float radius = Mth.lerp(eased, 0.15F, 1.85F);
+
+        // 1. Expanding pitch-black void opening under the player's feet
+        VertexConsumer voidVc = buffer.getBuffer(RenderType.debugQuads());
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.025, 0.0);
+        drawFilledDisc(poseStack.last().pose(), voidVc, radius, 24, 2, 4, 8, 252);
+        poseStack.popPose();
+
+        // 2. Aquamarine parting rift edge & radial fracture lines
+        VertexConsumer lineVc = buffer.getBuffer(RenderType.lightning());
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.035, 0.0);
+        Matrix4f mat = poseStack.last().pose();
+        drawRing(mat, lineVc, radius, 0.045F, 24, 92, 230, 204, 235);
+        drawRing(mat, lineVc, radius * 0.72F, 0.025F, 20, 175, 255, 240, 170);
+
+        for (int i = 0; i < 8; i++) {
+            double ang = (i * Math.PI * 2.0 / 8.0) + time * 0.02;
+            Vec3 inner = new Vec3(Math.cos(ang) * radius * 0.85, 0, Math.sin(ang) * radius * 0.85);
+            Vec3 outer = new Vec3(Math.cos(ang) * (radius + 0.55F * eased), 0, Math.sin(ang) * (radius + 0.55F * eased));
+            drawBeam(mat, lineVc, inner, outer, 0.024F, 92, 230, 204, 200);
+        }
+        poseStack.popPose();
     }
 
     private static void renderHolinessShields(PoseStack poseStack, MultiBufferSource buffer,
