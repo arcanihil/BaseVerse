@@ -74,8 +74,8 @@ public class PerksScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
 
         // Cosmic-arcane outer panel gradient & neon-runic frame
         g.fillGradient(left, top, left + GUI_W, top + GUI_H, 0xF0070914, 0xF0110B22);
@@ -92,12 +92,17 @@ public class PerksScreen extends Screen {
         g.drawString(this.font, this.title, left + 12, top + 6, 0xFFE9D5FF, true);
 
         LifeStatsData data = LifeStatsHudOverlay.getClientData();
-        Component ptsText = Component.translatable("screen.baseverse.perks.points", data.skillPoints());
+        AspectStat stat = getActiveStat(data);
+        Component ptsText = Component.translatable("screen.baseverse.perks.points", stat.points());
         int ptsX = left + GUI_W - 12 - this.font.width(ptsText);
-        g.drawString(this.font, ptsText, ptsX, top + 6, data.skillPoints() > 0 ? 0xFFFDE047 : 0xFF94A3B8, true);
+        g.drawString(this.font, ptsText, ptsX, top + 6, stat.points() > 0 ? 0xFFFDE047 : 0xFF94A3B8, true);
+    }
 
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
 
+        LifeStatsData data = LifeStatsHudOverlay.getClientData();
         AspectStat stat = getActiveStat(data);
         float maxLimit = getActiveMaxLimit(data);
         int accent = getActiveAccent();
@@ -161,7 +166,7 @@ public class PerksScreen extends Screen {
                 hovered = node;
             }
 
-            boolean canBuy = canPurchase(node, stat, data.skillPoints());
+            boolean canBuy = canPurchase(node, stat, stat.points());
 
             // Outer aura halo for unlocked or purchasable nodes
             if (node.rank() > 0 || canBuy) {
@@ -205,7 +210,7 @@ public class PerksScreen extends Screen {
         g.disableScissor();
 
         if (hovered != null) {
-            renderNodeTooltip(g, hovered, stat, data.skillPoints(), mouseX, mouseY);
+            renderNodeTooltip(g, hovered, stat, stat.points(), mouseX, mouseY);
         }
     }
 
@@ -333,7 +338,7 @@ public class PerksScreen extends Screen {
                 int nx = originX + node.x() - NODE_SIZE / 2;
                 int ny = originY + node.y() - NODE_SIZE / 2;
                 if (mouseX >= nx && mouseX <= nx + NODE_SIZE && mouseY >= ny && mouseY <= ny + NODE_SIZE) {
-                    if (canPurchase(node, stat, data.skillPoints())) {
+                    if (canPurchase(node, stat, stat.points())) {
                         PacketDistributor.sendToServer(new UpgradeBodyPerkPayload(node.id()));
                         if (this.minecraft != null) {
                             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.15F));

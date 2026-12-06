@@ -135,8 +135,8 @@ public class EnchantmentChoiceScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
 
         g.fillGradient(left, top, left + GUI_W, top + GUI_H, 0xF0070914, 0xF0110B22);
         g.renderOutline(left - 1, top - 1, GUI_W + 2, GUI_H + 2, 0xFF040508);
@@ -176,7 +176,10 @@ public class EnchantmentChoiceScreen extends Screen {
             int rw = this.font.width(rarity);
             g.drawString(this.font, rarity, lx + lw - rw - 6, ry + 5, getRarityColor(opt.weight()), false);
         }
+    }
 
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
 
         EnchantmentOption opt = getSelectedOption();

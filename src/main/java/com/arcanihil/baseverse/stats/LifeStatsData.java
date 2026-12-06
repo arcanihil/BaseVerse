@@ -8,23 +8,23 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Tracks all 4 parts of life (Magical Essence, Soul, Body, Mind),
- * unspent skill points (earned every 5th level), and skill tree nodes for each aspect.
+ * each with its own level, XP, exhaustion, lockout state, and per-tree skill points.
  */
 public record LifeStatsData(
         AspectStat magic,
         AspectStat soul,
         AspectStat body,
         AspectStat mind,
-        int skillPoints,
         SkillTreeData tree
 ) {
-    public record AspectStat(boolean unlocked, int level, int xp, float exhaustion, boolean exhausted) {
+    public record AspectStat(boolean unlocked, int level, int xp, float exhaustion, boolean exhausted, int points) {
         public static final Codec<AspectStat> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.BOOL.fieldOf("unlocked").forGetter(AspectStat::unlocked),
                 Codec.INT.fieldOf("level").forGetter(AspectStat::level),
                 Codec.INT.fieldOf("xp").forGetter(AspectStat::xp),
                 Codec.FLOAT.fieldOf("exhaustion").forGetter(AspectStat::exhaustion),
-                Codec.BOOL.optionalFieldOf("exhausted", false).forGetter(AspectStat::exhausted)
+                Codec.BOOL.optionalFieldOf("exhausted", false).forGetter(AspectStat::exhausted),
+                Codec.INT.optionalFieldOf("points", 0).forGetter(AspectStat::points)
         ).apply(inst, AspectStat::new));
 
         public static final StreamCodec<ByteBuf, AspectStat> STREAM_CODEC = StreamCodec.composite(
@@ -33,6 +33,7 @@ public record LifeStatsData(
                 ByteBufCodecs.VAR_INT, AspectStat::xp,
                 ByteBufCodecs.FLOAT, AspectStat::exhaustion,
                 ByteBufCodecs.BOOL, AspectStat::exhausted,
+                ByteBufCodecs.VAR_INT, AspectStat::points,
                 AspectStat::new
         );
 
@@ -53,7 +54,7 @@ public record LifeStatsData(
         }
 
         public AspectStat unlock() {
-            return unlocked ? this : new AspectStat(true, 1, 0, exhaustion, exhausted);
+            return unlocked ? this : new AspectStat(true, 1, 0, exhaustion, exhausted, points + 1);
         }
 
         public AspectStat addXp(int amount) {
@@ -66,18 +67,23 @@ public record LifeStatsData(
                 newXp -= Math.max(100, newLvl * 100);
                 newLvl++;
             }
-            return new AspectStat(true, newLvl, newXp, exhaustion, exhausted);
+            int gained = Math.max(0, newLvl - level);
+            return new AspectStat(true, newLvl, newXp, exhaustion, exhausted, points + gained);
         }
 
         public AspectStat addEarlyMethodXp(int baseXp) {
             return addXp(calculateEarlyMethodXp(baseXp));
         }
 
+        public AspectStat spendPoint() {
+            return new AspectStat(unlocked, level, xp, exhaustion, exhausted, Math.max(0, points - 1));
+        }
+
         public AspectStat addExhaustion(float baseAmount, float maxLimit) {
             float scaled = baseAmount * exhaustionMultiplier();
             float next = Math.max(0.0F, Math.min(maxLimit, exhaustion + scaled));
             boolean nextExhausted = exhausted || next >= maxLimit;
-            return new AspectStat(unlocked, level, xp, next, nextExhausted);
+            return new AspectStat(unlocked, level, xp, next, nextExhausted, points);
         }
 
         public AspectStat recoverExhaustion(float amount) {
@@ -86,7 +92,7 @@ public record LifeStatsData(
             }
             float next = Math.max(0.0F, exhaustion - amount);
             boolean nextExhausted = exhausted && next > 0.0F;
-            return new AspectStat(unlocked, level, xp, next, nextExhausted);
+            return new AspectStat(unlocked, level, xp, next, nextExhausted, points);
         }
     }
 
@@ -166,11 +172,10 @@ public record LifeStatsData(
     }
 
     public static final LifeStatsData DEFAULT = new LifeStatsData(
-            new AspectStat(false, 0, 0, 0.0F, false),
-            new AspectStat(false, 0, 0, 0.0F, false),
-            new AspectStat(true, 1, 0, 0.0F, false),
-            new AspectStat(true, 1, 0, 0.0F, false),
-            0,
+            new AspectStat(false, 0, 0, 0.0F, false, 0),
+            new AspectStat(false, 0, 0, 0.0F, false, 0),
+            new AspectStat(true, 1, 0, 0.0F, false, 0),
+            new AspectStat(true, 1, 0, 0.0F, false, 0),
             SkillTreeData.DEFAULT
     );
 
@@ -179,7 +184,6 @@ public record LifeStatsData(
             AspectStat.CODEC.fieldOf("soul").forGetter(LifeStatsData::soul),
             AspectStat.CODEC.fieldOf("body").forGetter(LifeStatsData::body),
             AspectStat.CODEC.fieldOf("mind").forGetter(LifeStatsData::mind),
-            Codec.INT.optionalFieldOf("skillPoints", 0).forGetter(LifeStatsData::skillPoints),
             SkillTreeData.CODEC.optionalFieldOf("tree", SkillTreeData.DEFAULT).forGetter(LifeStatsData::tree)
     ).apply(inst, LifeStatsData::new));
 
@@ -188,7 +192,6 @@ public record LifeStatsData(
             AspectStat.STREAM_CODEC, LifeStatsData::soul,
             AspectStat.STREAM_CODEC, LifeStatsData::body,
             AspectStat.STREAM_CODEC, LifeStatsData::mind,
-            ByteBufCodecs.VAR_INT, LifeStatsData::skillPoints,
             SkillTreeData.STREAM_CODEC, LifeStatsData::tree,
             LifeStatsData::new
     );
@@ -209,34 +212,23 @@ public record LifeStatsData(
         return tree.mindLimit() ? 101.0F : 100.0F;
     }
 
-    public static int earnedPointsBetween(int oldLevel, int newLevel) {
-        if (newLevel <= oldLevel) {
-            return 0;
-        }
-        return newLevel - oldLevel;
-    }
-
     public LifeStatsData withMagic(AspectStat nextMagic) {
-        int bonus = earnedPointsBetween(magic.level(), nextMagic.level());
-        return new LifeStatsData(nextMagic, soul, body, mind, skillPoints + bonus, tree);
+        return new LifeStatsData(nextMagic, soul, body, mind, tree);
     }
 
     public LifeStatsData withSoul(AspectStat nextSoul) {
-        int bonus = earnedPointsBetween(soul.level(), nextSoul.level());
-        return new LifeStatsData(magic, nextSoul, body, mind, skillPoints + bonus, tree);
+        return new LifeStatsData(magic, nextSoul, body, mind, tree);
     }
 
     public LifeStatsData withBody(AspectStat nextBody) {
-        int bonus = earnedPointsBetween(body.level(), nextBody.level());
-        return new LifeStatsData(magic, soul, nextBody, mind, skillPoints + bonus, tree);
+        return new LifeStatsData(magic, soul, nextBody, mind, tree);
     }
 
     public LifeStatsData withMind(AspectStat nextMind) {
-        int bonus = earnedPointsBetween(mind.level(), nextMind.level());
-        return new LifeStatsData(magic, soul, body, nextMind, skillPoints + bonus, tree);
+        return new LifeStatsData(magic, soul, body, nextMind, tree);
     }
 
-    public LifeStatsData withTreePurchase(int cost, SkillTreeData nextTree) {
-        return new LifeStatsData(magic, soul, body, mind, Math.max(0, skillPoints - cost), nextTree);
+    public LifeStatsData withTree(SkillTreeData nextTree) {
+        return new LifeStatsData(magic, soul, body, mind, nextTree);
     }
 }
