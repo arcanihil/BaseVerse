@@ -1,6 +1,119 @@
 {
-  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "baseverse:item/book_of_etsil"
+    "cover": "baseverse:item/book_of_etsil_cover",
+    "pages": "baseverse:item/book_of_etsil_pages",
+    "particle": "baseverse:item/book_of_etsil_cover"
+  },
+  "elements": [
+    {
+      "name": "back_cover",
+      "from": [3, 1, 5.5],
+      "to": [13, 15, 6.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#cover" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#cover" },
+        "west":  { "uv": [0, 0, 2, 16], "texture": "#cover" },
+        "east":  { "uv": [14, 0, 16, 16], "texture": "#cover" },
+        "up":    { "uv": [0, 0, 16, 2], "texture": "#cover" },
+        "down":  { "uv": [0, 14, 16, 16], "texture": "#cover" }
+      }
+    },
+    {
+      "name": "pages",
+      "from": [3.5, 1.5, 6.5],
+      "to": [12.5, 14.5, 9.5],
+      "faces": {
+        "west": { "uv": [0, 0, 6, 16], "texture": "#pages" },
+        "east": { "uv": [0, 0, 6, 16], "texture": "#pages" },
+        "up":   { "uv": [0, 0, 16, 6], "texture": "#pages" },
+        "down": { "uv": [0, 0, 16, 6], "texture": "#pages" }
+      }
+    },
+    {
+      "name": "spine",
+      "from": [2.5, 1, 5.5],
+      "to": [3.5, 15, 10.5],
+      "faces": {
+        "north": { "uv": [0, 0, 2, 16], "texture": "#cover" },
+        "south": { "uv": [0, 0, 2, 16], "texture": "#cover" },
+        "west":  { "uv": [0, 0, 6, 16], "texture": "#cover" },
+        "up":    { "uv": [0, 0, 2, 6], "texture": "#cover" },
+        "down":  { "uv": [0, 10, 2, 16], "texture": "#cover" }
+      }
+    },
+    {
+      "name": "front_cover",
+      "from": [3, 1, 9.5],
+      "to": [13, 15, 10.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#cover" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#cover" },
+        "west":  { "uv": [0, 0, 2, 16], "texture": "#cover" },
+        "east":  { "uv": [14, 0, 16, 16], "texture": "#cover" },
+        "up":    { "uv": [0, 0, 16, 2], "texture": "#cover" },
+        "down":  { "uv": [0, 14, 16, 16], "texture": "#cover" }
+      }
+    },
+    {
+      "name": "clasp_top",
+      "from": [12.5, 11, 6.5],
+      "to": [13.5, 12.5, 9.5],
+      "faces": {
+        "north": { "uv": [0, 0, 2, 2], "texture": "#cover" },
+        "south": { "uv": [0, 0, 2, 2], "texture": "#cover" },
+        "east":  { "uv": [0, 0, 4, 2], "texture": "#cover" },
+        "up":    { "uv": [0, 0, 2, 4], "texture": "#cover" },
+        "down":  { "uv": [0, 0, 2, 4], "texture": "#cover" }
+      }
+    },
+    {
+      "name": "clasp_bottom",
+      "from": [12.5, 3.5, 6.5],
+      "to": [13.5, 5, 9.5],
+      "faces": {
+        "north": { "uv": [0, 0, 2, 2], "texture": "#cover" },
+        "south": { "uv": [0, 0, 2, 2], "texture": "#cover" },
+        "east":  { "uv": [0, 0, 4, 2], "texture": "#cover" },
+        "up":    { "uv": [0, 0, 2, 4], "texture": "#cover" },
+        "down":  { "uv": [0, 0, 2, 4], "texture": "#cover" }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [65, 15, 0],
+      "translation": [0, 2.5, 1],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [65, -15, 0],
+      "translation": [0, 2.5, 1],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "firstperson_righthand": {
+      "rotation": [12, -25, 6],
+      "translation": [1.5, 2.5, 0],
+      "scale": [0.72, 0.72, 0.72]
+    },
+    "firstperson_lefthand": {
+      "rotation": [12, 25, -6],
+      "translation": [1.5, 2.5, 0],
+      "scale": [0.72, 0.72, 0.72]
+    },
+    "gui": {
+      "rotation": [24, -155, -10],
+      "translation": [0, 0, 0],
+      "scale": [0.95, 0.95, 0.95]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.95, 0.95, 0.95]
+    }
   }
 }
