@@ -16,7 +16,7 @@ Follow these steps after completing any code, resource, or lore change in `d:\Ba
    - Increment `PATCH` by `+1` (`0.2.0` -> `0.2.1` -> `0.2.2`).
    - If the user asks to bump `MINOR`, increment `MINOR` by `+1` and reset `PATCH` to `0`.
 3. Update `mod_version=<new_version>` in `d:\BaseVerse\gradle.properties`.
-4. Update `d:\BaseVerse\RELEASE_NOTES.md` with concise Russian release notes under `## BaseVerse v<new_version>`.
+4. Overwrite `d:\BaseVerse\RELEASE_NOTES.md` so it contains **only** the concise Russian release notes for the current release under `## BaseVerse v<new_version>` (do NOT keep previous versions in `RELEASE_NOTES.md`, because GitHub Actions uses the entire file as the release body).
 5. Build the mod:
    ```powershell
    $env:JAVA_HOME = "C:\Users\Arcanihil\.jdks\jdk-21.0.6+7"; .\gradlew.bat build --no-daemon
