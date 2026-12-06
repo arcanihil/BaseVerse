@@ -1,21 +1,16 @@
 {
-    "name":  "Magical Essence",
+    "name":  "Basis of Magica",
     "sortnum":  0,
     "advancement":  "baseverse:path/magical",
     "icon":  "minecraft:enchanted_book",
     "pages":  [
                   {
-                      "text":  "$(5)Magical Essence$() is one of the 4 parts of life alongside $(l)flesh, soul, and mind$().$(br2)It allows you to interact with magic. Just as the body must be trained to lift weights and the mind to hold knowledge, Magical Essence must be trained too.",
+                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto the road of pure sorcery and reality manipulation by thought.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "Your first contact begins by touching magic directly.$(br2)Take an $(l)Enchanted Book$(), place it on a $(5)Magic Table$() (RMB), and concentrate your will upon it (hold RMB with an empty hand) to see what happens next.",
+                      "text":  "Magic communes directly with the Forces.$(br2)Rituals, spells, and relics will unlock here.",
                       "type":  "patchouli:text"
-                  },
-                  {
-                      "recipe":  "baseverse:magic_table",
-                      "type":  "patchouli:crafting",
-                      "text":  "Crafted from Birch Planks and Sticks. It can also train an already awakened Essence."
                   }
               ],
     "category":  "baseverse:magic_basis"
