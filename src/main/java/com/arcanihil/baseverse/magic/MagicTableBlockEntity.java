@@ -4,6 +4,7 @@ import com.arcanihil.baseverse.block.foundation.ModBlockEntities;
 import com.arcanihil.baseverse.network.LifeStatsPayloads.EnchantmentOption;
 import com.arcanihil.baseverse.network.LifeStatsPayloads.OpenEnchantmentChoicePayload;
 import com.arcanihil.baseverse.path.ModAttachments;
+import com.arcanihil.baseverse.path.StudyPath;
 import com.arcanihil.baseverse.stats.LifeStatsData;
 import com.arcanihil.baseverse.stats.LifeStatsManager;
 import net.minecraft.core.BlockPos;
@@ -85,6 +86,11 @@ public class MagicTableBlockEntity extends BlockEntity {
         }
 
         LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
+        if (!current.magic().unlocked() && player.getData(ModAttachments.STUDY_PATH.get()) != StudyPath.MAGICAL) {
+            serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35F, 0.85F);
+            player.displayClientMessage(Component.translatable("message.baseverse.magic_requires_magical_path"), true);
+            return;
+        }
         if (current.magic().exhausted()) {
             serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35F, 0.9F);
             player.displayClientMessage(Component.translatable("message.baseverse.magic_exhausted_locked"), true);
