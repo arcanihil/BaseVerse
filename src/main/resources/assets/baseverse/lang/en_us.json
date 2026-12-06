@@ -87,5 +87,12 @@
   "block.baseverse.foundation_symmetry": "Foundation: Symmetry",
   "block.baseverse.foundation_holiness": "Foundation: Holiness",
   "block.baseverse.foundation_nothingness": "Foundation: Nothingness",
-  "block.baseverse.foundation_primordial": "Foundation: Primordial"
+  "block.baseverse.foundation_primordial": "Foundation: Primordial",
+
+  "hud.baseverse.exhaustion_title": "EXHAUSTION",
+  "hud.baseverse.stat.magic": "Mag. Essence",
+  "hud.baseverse.stat.soul": "Soul",
+  "hud.baseverse.stat.body": "Body",
+  "hud.baseverse.stat.mind": "Mind",
+  "hud.baseverse.stat_level": "Lv. %s"
 }

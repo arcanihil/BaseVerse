@@ -1,9 +1,9 @@
 package com.arcanihil.baseverse.path;
 
 import com.arcanihil.baseverse.BaseVerseMod;
-import com.arcanihil.baseverse.magic.MagicEssenceData;
-import com.arcanihil.baseverse.network.MagicPayloads.SyncMagicEssencePayload;
+import com.arcanihil.baseverse.network.LifeStatsPayloads.SyncLifeStatsPayload;
 import com.arcanihil.baseverse.network.PathPayloads.SyncPathPayload;
+import com.arcanihil.baseverse.stats.LifeStatsData;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.chat.Component;
@@ -71,8 +71,8 @@ public class PathManager {
     public static void syncToClient(ServerPlayer player) {
         StudyPath path = getPath(player);
         PacketDistributor.sendToPlayer(player, new SyncPathPayload(path.getOrdinalId()));
-        MagicEssenceData essence = player.getData(ModAttachments.MAGIC_ESSENCE.get());
-        PacketDistributor.sendToPlayer(player, new SyncMagicEssencePayload(essence));
+        LifeStatsData stats = player.getData(ModAttachments.LIFE_STATS.get());
+        PacketDistributor.sendToPlayer(player, new SyncLifeStatsPayload(stats));
     }
 
     private static void grantPathAdvancement(ServerPlayer player, StudyPath path) {

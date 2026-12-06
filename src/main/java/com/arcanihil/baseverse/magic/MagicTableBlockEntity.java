@@ -1,12 +1,16 @@
 package com.arcanihil.baseverse.magic;
 
 import com.arcanihil.baseverse.block.foundation.ModBlockEntities;
-import com.arcanihil.baseverse.network.MagicPayloads.SyncMagicEssencePayload;
 import com.arcanihil.baseverse.path.ModAttachments;
+import com.arcanihil.baseverse.stats.LifeStatsData;
+import com.arcanihil.baseverse.stats.LifeStatsManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -16,14 +20,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
+
+import java.util.List;
 
 /**
  * Stores an Enchanted Book placed on the Magic Table and tracks will-concentration
@@ -100,15 +109,21 @@ public class MagicTableBlockEntity extends BlockEntity {
     }
 
     private void completeAwakeningOrTraining(ServerPlayer player, ServerLevel serverLevel) {
-        this.book = ItemStack.EMPTY;
+        if (serverLevel.random.nextFloat() < 0.60F) {
+            this.book = new ItemStack(Items.BOOK);
+        } else {
+            this.book = createRandomEnchantedBook(serverLevel);
+        }
         this.concentration = 0;
         sync();
 
-        MagicEssenceData current = player.getData(ModAttachments.MAGIC_ESSENCE.get());
-        boolean wasAwakened = current.awakened();
-        MagicEssenceData updated = wasAwakened ? current.addExperience(35) : current.awaken();
-        player.setData(ModAttachments.MAGIC_ESSENCE.get(), updated);
-        PacketDistributor.sendToPlayer(player, new SyncMagicEssencePayload(updated));
+        LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
+        boolean wasAwakened = current.magic().unlocked();
+        LifeStatsData.AspectStat updatedMagic = wasAwakened
+                ? current.magic().addXp(35).addExhaustion(20.0F)
+                : current.magic().unlock().addExhaustion(15.0F);
+        LifeStatsData updated = current.withMagic(updatedMagic);
+        LifeStatsManager.sync(player, updated);
 
         double cx = worldPosition.getX() + 0.5;
         double cy = worldPosition.getY() + 1.2;
@@ -121,8 +136,20 @@ public class MagicTableBlockEntity extends BlockEntity {
             player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_awakened"));
         } else {
             serverLevel.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.9F, 1.2F);
-            player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_trained", 35, updated.level()));
+            player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_trained", 35, updatedMagic.level()));
         }
+    }
+
+    private ItemStack createRandomEnchantedBook(ServerLevel serverLevel) {
+        Registry<Enchantment> registry = serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        List<Holder.Reference<Enchantment>> enchantments = registry.holders().toList();
+        if (enchantments.isEmpty()) {
+            return new ItemStack(Items.BOOK);
+        }
+        Holder.Reference<Enchantment> chosen = enchantments.get(serverLevel.random.nextInt(enchantments.size()));
+        int maxLevel = Math.max(1, chosen.value().getMaxLevel());
+        int level = serverLevel.random.nextIntBetweenInclusive(1, maxLevel);
+        return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(chosen, level));
     }
 
     private void sync() {
