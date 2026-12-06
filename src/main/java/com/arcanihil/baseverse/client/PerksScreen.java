@@ -264,6 +264,9 @@ public class PerksScreen extends Screen {
         }
         if (node.id().endsWith("_limit")) {
             g.drawString(this.font, "+%", cx - 6, cy - 3, color, true);
+        } else if (node.id().equals("magic_mindful")) {
+            g.drawString(this.font, "*", cx - 2, cy - 2, color, true);
+            g.renderOutline(cx - 5, cy - 5, 10, 10, accent);
         } else if (node.id().equals("body_sprint")) {
             g.drawString(this.font, ">", cx - 2, cy - 3, color, true);
             g.fill(cx - 5, cy + 2, cx + 4, cy + 3, accent);
@@ -390,10 +393,11 @@ public class PerksScreen extends Screen {
                     new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", t.bodyHealth(), 3, t.bodyCombat() > 0, false)
             );
             case MAGIC -> List.of(
-                    new TreeNode("magic_limit", null, 0, -45, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", t.magicLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("magic_future_1", "magic_limit", -75, 22, "", "", 0, 1, false, true),
-                    new TreeNode("magic_future_2", "magic_limit", 0, 26, "", "", 0, 1, false, true),
-                    new TreeNode("magic_future_3", "magic_limit", 75, 22, "", "", 0, 1, false, true)
+                    new TreeNode("magic_limit", null, 0, -52, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", t.magicLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("magic_mindful", "magic_limit", 0, 2, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false),
+                    new TreeNode("magic_future_1", "magic_mindful", -75, 58, "", "", 0, 1, false, true),
+                    new TreeNode("magic_future_2", "magic_mindful", 0, 62, "", "", 0, 1, false, true),
+                    new TreeNode("magic_future_3", "magic_mindful", 75, 58, "", "", 0, 1, false, true)
             );
             case SOUL -> List.of(
                     new TreeNode("soul_limit", null, 0, -45, "perk.baseverse.soul.limit", "perk.baseverse.limit.desc", t.soulLimit() ? 1 : 0, 1, true, false),

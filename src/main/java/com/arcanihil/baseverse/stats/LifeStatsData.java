@@ -92,6 +92,7 @@ public record LifeStatsData(
 
     public record SkillTreeData(
             boolean magicLimit,
+            boolean magicMindful,
             boolean soulLimit,
             boolean bodyLimit,
             boolean mindLimit,
@@ -103,12 +104,13 @@ public record LifeStatsData(
             boolean bodyDash
     ) {
         public static final SkillTreeData DEFAULT = new SkillTreeData(
-                false, false, false, false,
+                false, false, false, false, false,
                 0, 0, 0, 0, 0, false
         );
 
         public static final Codec<SkillTreeData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.BOOL.optionalFieldOf("magicLimit", false).forGetter(SkillTreeData::magicLimit),
+                Codec.BOOL.optionalFieldOf("magicMindful", false).forGetter(SkillTreeData::magicMindful),
                 Codec.BOOL.optionalFieldOf("soulLimit", false).forGetter(SkillTreeData::soulLimit),
                 Codec.BOOL.optionalFieldOf("bodyLimit", false).forGetter(SkillTreeData::bodyLimit),
                 Codec.BOOL.optionalFieldOf("mindLimit", false).forGetter(SkillTreeData::mindLimit),
@@ -128,6 +130,7 @@ public record LifeStatsData(
                         buf.readBoolean(),
                         buf.readBoolean(),
                         buf.readBoolean(),
+                        buf.readBoolean(),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
@@ -140,6 +143,7 @@ public record LifeStatsData(
             @Override
             public void encode(ByteBuf buf, SkillTreeData val) {
                 buf.writeBoolean(val.magicLimit());
+                buf.writeBoolean(val.magicMindful());
                 buf.writeBoolean(val.soulLimit());
                 buf.writeBoolean(val.bodyLimit());
                 buf.writeBoolean(val.mindLimit());

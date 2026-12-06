@@ -219,34 +219,37 @@ public class LifeStatsManager {
         SkillTreeData t = data.tree();
         SkillTreeData next = switch (perkId) {
             case "magic_limit" -> (data.magic().unlocked() && !t.magicLimit())
-                    ? new SkillTreeData(true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(true, t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    : null;
+            case "magic_mindful" -> (t.magicLimit() && !t.magicMindful())
+                    ? new SkillTreeData(t.magicLimit(), true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "soul_limit" -> (data.soul().unlocked() && !t.soulLimit())
-                    ? new SkillTreeData(t.magicLimit(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_limit" -> (data.body().unlocked() && !t.bodyLimit())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "mind_limit" -> (data.mind().unlocked() && !t.mindLimit())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_sprint" -> (t.bodyLimit() && t.bodySprint() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_jump" -> (t.bodyLimit() && t.bodyJump() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_mining" -> (t.bodyLimit() && t.bodyMining() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_combat" -> (t.bodyLimit() && t.bodyCombat() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_health" -> (t.bodyCombat() > 0 && t.bodyHealth() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash())
                     : null;
             case "body_dash" -> (t.bodySprint() > 0 && !t.bodyDash())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true)
+                    ? new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true)
                     : null;
             default -> null;
         };

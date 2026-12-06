@@ -1,6 +1,8 @@
 package com.arcanihil.baseverse.magic;
 
 import com.arcanihil.baseverse.block.foundation.ModBlockEntities;
+import com.arcanihil.baseverse.network.LifeStatsPayloads.EnchantmentOption;
+import com.arcanihil.baseverse.network.LifeStatsPayloads.OpenEnchantmentChoicePayload;
 import com.arcanihil.baseverse.path.ModAttachments;
 import com.arcanihil.baseverse.stats.LifeStatsData;
 import com.arcanihil.baseverse.stats.LifeStatsManager;
@@ -16,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,14 +34,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import java.util.Comparator;
 import java.util.List;
 
 /**
  * Stores an Enchanted Book placed on the Magic Table and tracks will-concentration
- * progress to awaken or train a player's Magical Essence ("Магическая Сущность").
+ * progress to awaken, train, or mindfully re-enchant books.
  */
 public class MagicTableBlockEntity extends BlockEntity {
     public static final int MAX_CONCENTRATION = 36;
@@ -88,7 +93,6 @@ public class MagicTableBlockEntity extends BlockEntity {
 
         concentration = Math.min(MAX_CONCENTRATION, concentration + 6);
 
-        // Spiral arcane particles from the book toward the player
         double sx = worldPosition.getX() + 0.5;
         double sy = worldPosition.getY() + 1.15;
         double sz = worldPosition.getZ() + 0.5;
@@ -112,14 +116,27 @@ public class MagicTableBlockEntity extends BlockEntity {
         serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.75F, pitch);
 
         if (concentration >= MAX_CONCENTRATION) {
-            completeAwakeningOrTraining(player, serverLevel);
+            if (current.magic().unlocked() && current.tree().magicMindful()) {
+                sync();
+                PacketDistributor.sendToPlayer(player, new OpenEnchantmentChoicePayload(
+                        worldPosition,
+                        current.magic().level(),
+                        buildEnchantmentOptions(serverLevel)
+                ));
+            } else {
+                completeAwakeningOrTraining(player, serverLevel);
+            }
         } else {
             sync();
         }
     }
 
     private void completeAwakeningOrTraining(ServerPlayer player, ServerLevel serverLevel) {
-        if (serverLevel.random.nextFloat() < 0.60F) {
+        LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
+        boolean wasAwakened = current.magic().unlocked();
+        float stripChance = EnchantmentOdds.calculateRandomStripChance(wasAwakened ? current.magic().level() : 1);
+
+        if (serverLevel.random.nextFloat() < stripChance) {
             this.book = new ItemStack(Items.BOOK);
         } else {
             this.book = createRandomEnchantedBook(serverLevel);
@@ -127,8 +144,45 @@ public class MagicTableBlockEntity extends BlockEntity {
         this.concentration = 0;
         sync();
 
+        grantMagicProgress(player, serverLevel, current, wasAwakened);
+    }
+
+    public void applyChosenEnchantment(ServerPlayer player, ResourceLocation enchantmentId, int chosenLevel) {
+        if (book.isEmpty() || !book.is(Items.ENCHANTED_BOOK) || concentration < MAX_CONCENTRATION || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
         LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
-        boolean wasAwakened = current.magic().unlocked();
+        if (!current.magic().unlocked() || !current.tree().magicMindful() || current.magic().exhausted()) {
+            return;
+        }
+
+        Registry<Enchantment> registry = serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        Holder.Reference<Enchantment> chosen = registry.getHolder(enchantmentId).orElse(null);
+        if (chosen == null) {
+            return;
+        }
+
+        int maxLevel = Math.max(1, chosen.value().getMaxLevel());
+        int clampedLevel = Math.max(1, Math.min(maxLevel, chosenLevel));
+        float stripChance = EnchantmentOdds.calculateChosenStripChance(
+                current.magic().level(),
+                chosen.value().getWeight(),
+                clampedLevel
+        );
+
+        if (serverLevel.random.nextFloat() < stripChance) {
+            this.book = new ItemStack(Items.BOOK);
+            player.displayClientMessage(Component.translatable("message.baseverse.book_enchantment_lost"), true);
+        } else {
+            this.book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(chosen, clampedLevel));
+        }
+        this.concentration = 0;
+        sync();
+
+        grantMagicProgress(player, serverLevel, current, true);
+    }
+
+    private void grantMagicProgress(ServerPlayer player, ServerLevel serverLevel, LifeStatsData current, boolean wasAwakened) {
         int gainedXp = wasAwakened ? current.magic().calculateEarlyMethodXp(35) : 0;
         LifeStatsData.AspectStat updatedMagic = wasAwakened
                 ? current.magic().addXp(gainedXp).addExhaustion(25.0F, current.magicMaxExhaustion())
@@ -154,6 +208,19 @@ public class MagicTableBlockEntity extends BlockEntity {
             serverLevel.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.9F, 1.2F);
             player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_trained", gainedXp, updatedMagic.level()));
         }
+    }
+
+    private List<EnchantmentOption> buildEnchantmentOptions(ServerLevel serverLevel) {
+        Registry<Enchantment> registry = serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        return registry.holders()
+                .map(holder -> new EnchantmentOption(
+                        holder.key().location(),
+                        holder.value().description(),
+                        Math.max(1, holder.value().getMaxLevel()),
+                        holder.value().getWeight()
+                ))
+                .sorted(Comparator.comparing(opt -> opt.name().getString()))
+                .toList();
     }
 
     private ItemStack createRandomEnchantedBook(ServerLevel serverLevel) {
@@ -187,19 +254,20 @@ public class MagicTableBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        book = tag.contains("Book") ? ItemStack.parseOptional(registries, tag.getCompound("Book")) : ItemStack.EMPTY;
-        concentration = tag.getInt("Concentration");
+        this.book = tag.contains("Book") ? ItemStack.parseOptional(registries, tag.getCompound("Book")) : ItemStack.EMPTY;
+        this.concentration = tag.getInt("Concentration");
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        return saveWithoutMetadata(registries);
     }
 
     @Override
     public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    public static void clientTick(Level level, BlockPos pos, BlockState state, MagicTableBlockEntity be) {
     }
 }
