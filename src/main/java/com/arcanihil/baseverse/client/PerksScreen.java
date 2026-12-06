@@ -267,8 +267,11 @@ public class PerksScreen extends Screen {
             g.drawString(this.font, "?", cx - 2, cy - 3, color, false);
             return;
         }
-        if (node.id().endsWith("_limit") || node.id().startsWith("magic_res_") || node.id().contains("_res")) {
+        if (node.id().endsWith("_limit")) {
             g.drawString(this.font, "+%", cx - 6, cy - 3, color, true);
+        } else if (node.id().endsWith("_res1") || node.id().endsWith("_res2") || node.id().endsWith("_res3")) {
+            String bonus = "+" + node.id().charAt(node.id().length() - 1);
+            g.drawString(this.font, bonus, cx - 6, cy - 3, color, true);
         } else if (node.id().equals("magic_mindful")) {
             g.drawString(this.font, "*", cx - 2, cy - 2, color, true);
             g.renderOutline(cx - 5, cy - 5, 10, 10, accent);
@@ -322,9 +325,14 @@ public class PerksScreen extends Screen {
                         : Component.translatable(node.nameKey(), Component.translatable(node.argKey()), node.rank(), node.maxRank()))
                     : Component.translatable(node.nameKey(), node.rank(), node.maxRank());
             lines.add(nameComp);
-            lines.add(node.argKey() != null
-                    ? Component.translatable(node.descKey(), Component.translatable(node.argKey()))
-                    : Component.translatable(node.descKey()));
+            if (node.id().endsWith("_res1") || node.id().endsWith("_res2") || node.id().endsWith("_res3")) {
+                String pct = String.valueOf(node.id().charAt(node.id().length() - 1));
+                lines.add(Component.translatable(node.descKey(), pct));
+            } else {
+                lines.add(node.argKey() != null
+                        ? Component.translatable(node.descKey(), Component.translatable(node.argKey()))
+                        : Component.translatable(node.descKey()));
+            }
             if (node.rank() >= node.maxRank()) {
                 lines.add(Component.translatable("screen.baseverse.perks.tooltip.maxed"));
             } else if (!stat.unlocked()) {
@@ -492,7 +500,7 @@ public class PerksScreen extends Screen {
                 if (tierIdx < resIds.length) {
                     String resId = "ms_" + s + "_" + resIds[tierIdx];
                     boolean hasRes = t.magicNodeRank(resId) > 0;
-                    list.add(new TreeNode(resId, tierId, bx, ty + 78, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, null, t.magicNodeRank(resId), 1, hasTier, false));
+                    list.add(new TreeNode(resId, tierId, bx, ty + 78, "perk.baseverse.magic.endurance", "perk.baseverse.magic.endurance.desc", null, null, t.magicNodeRank(resId), 1, hasTier, false));
                     prevId = resId;
                     prevUnlocked = hasRes;
                 }
