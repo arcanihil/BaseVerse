@@ -317,7 +317,9 @@ public class PerksScreen extends Screen {
             lines.add(Component.translatable("perk.baseverse.placeholder.desc"));
         } else {
             Component nameComp = node.argKey() != null
-                    ? Component.translatable(node.nameKey(), Component.translatable(node.argKey()), node.rank(), node.maxRank())
+                    ? (node.arg2Key() != null
+                        ? Component.translatable(node.nameKey(), Component.translatable(node.argKey()), Component.translatable(node.arg2Key()), node.rank(), node.maxRank())
+                        : Component.translatable(node.nameKey(), Component.translatable(node.argKey()), node.rank(), node.maxRank()))
                     : Component.translatable(node.nameKey(), node.rank(), node.maxRank());
             lines.add(nameComp);
             lines.add(node.argKey() != null
@@ -384,8 +386,8 @@ public class PerksScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.dragging && button == 0) {
-            this.panX = Math.max(-620.0, Math.min(620.0, this.panX + dragX));
-            this.panY = Math.max(-260.0, Math.min(260.0, this.panY + dragY));
+            this.panX = Math.max(-1050.0, Math.min(1050.0, this.panX + dragX));
+            this.panY = Math.max(-380.0, Math.min(380.0, this.panY + dragY));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -403,75 +405,99 @@ public class PerksScreen extends Screen {
         SkillTreeData t = data.tree();
         return switch (activeTab) {
             case BODY -> List.of(
-                    new TreeNode("body_limit", null, 0, -56, "perk.baseverse.body.limit", "perk.baseverse.limit.desc", null, t.bodyLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("body_limit", null, 0, -56, "perk.baseverse.body.limit", "perk.baseverse.limit.desc", null, null, t.bodyLimit() ? 1 : 0, 1, true, false),
                     // 4 main branches: Бег, Прыжок, Добыча, Бой
-                    new TreeNode("body_sprint", "body_limit", -117, 2, "perk.baseverse.body.sprint", "perk.baseverse.body.sprint.desc", null, t.bodySprint(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_dash", "body_sprint", -117, 58, "perk.baseverse.body.dash", "perk.baseverse.body.dash.desc", null, t.bodyDash() ? 1 : 0, 1, t.bodySprint() > 0, false),
+                    new TreeNode("body_sprint", "body_limit", -117, 2, "perk.baseverse.body.sprint", "perk.baseverse.body.sprint.desc", null, null, t.bodySprint(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_dash", "body_sprint", -117, 58, "perk.baseverse.body.dash", "perk.baseverse.body.dash.desc", null, null, t.bodyDash() ? 1 : 0, 1, t.bodySprint() > 0, false),
 
-                    new TreeNode("body_jump", "body_limit", -39, 2, "perk.baseverse.body.jump", "perk.baseverse.body.jump.desc", null, t.bodyJump(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_jump_next", "body_jump", -39, 58, "", "", null, 0, 1, false, true),
+                    new TreeNode("body_jump", "body_limit", -39, 2, "perk.baseverse.body.jump", "perk.baseverse.body.jump.desc", null, null, t.bodyJump(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_jump_next", "body_jump", -39, 58, "", "", null, null, 0, 1, false, true),
 
-                    new TreeNode("body_mining", "body_limit", 39, 2, "perk.baseverse.body.mining", "perk.baseverse.body.mining.desc", null, t.bodyMining(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_mining_next", "body_mining", 39, 58, "", "", null, 0, 1, false, true),
+                    new TreeNode("body_mining", "body_limit", 39, 2, "perk.baseverse.body.mining", "perk.baseverse.body.mining.desc", null, null, t.bodyMining(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_mining_next", "body_mining", 39, 58, "", "", null, null, 0, 1, false, true),
 
-                    new TreeNode("body_combat", "body_limit", 117, 2, "perk.baseverse.body.combat", "perk.baseverse.body.combat.desc", null, t.bodyCombat(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", null, t.bodyHealth(), 3, t.bodyCombat() > 0, false)
+                    new TreeNode("body_combat", "body_limit", 117, 2, "perk.baseverse.body.combat", "perk.baseverse.body.combat.desc", null, null, t.bodyCombat(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", null, null, t.bodyHealth(), 3, t.bodyCombat() > 0, false)
             );
             case MAGIC -> buildMagicNodes(t);
             case SOUL -> List.of(
-                    new TreeNode("soul_limit", null, 0, -45, "perk.baseverse.soul.limit", "perk.baseverse.limit.desc", null, t.soulLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("soul_future_1", "soul_limit", -55, 22, "", "", null, 0, 1, false, true),
-                    new TreeNode("soul_future_2", "soul_limit", 55, 22, "", "", null, 0, 1, false, true)
+                    new TreeNode("soul_limit", null, 0, -45, "perk.baseverse.soul.limit", "perk.baseverse.limit.desc", null, null, t.soulLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("soul_future_1", "soul_limit", -55, 22, "", "", null, null, 0, 1, false, true),
+                    new TreeNode("soul_future_2", "soul_limit", 55, 22, "", "", null, null, 0, 1, false, true)
             );
             case MIND -> List.of(
-                    new TreeNode("mind_limit", null, 0, -45, "perk.baseverse.mind.limit", "perk.baseverse.limit.desc", null, t.mindLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("mind_future_1", "mind_limit", -55, 22, "", "", null, 0, 1, false, true),
-                    new TreeNode("mind_future_2", "mind_limit", 55, 22, "", "", null, 0, 1, false, true)
+                    new TreeNode("mind_limit", null, 0, -45, "perk.baseverse.mind.limit", "perk.baseverse.limit.desc", null, null, t.mindLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("mind_future_1", "mind_limit", -55, 22, "", "", null, null, 0, 1, false, true),
+                    new TreeNode("mind_future_2", "mind_limit", 55, 22, "", "", null, null, 0, 1, false, true)
             );
         };
     }
 
     private List<TreeNode> buildMagicNodes(SkillTreeData t) {
         List<TreeNode> list = new ArrayList<>();
-        list.add(new TreeNode("magic_limit", null, 0, -96, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", null, t.magicLimit() ? 1 : 0, 1, true, false));
-        list.add(new TreeNode("magic_mindful", "magic_limit", 0, -52, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", null, t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false));
+        list.add(new TreeNode("magic_limit", null, 0, -108, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", null, null, t.magicLimit() ? 1 : 0, 1, true, false));
+        list.add(new TreeNode("magic_mindful", "magic_limit", 0, -64, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", null, null, t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false));
 
+        int colStep = 216;
         // 8 reservoir limit-boost nodes between the 9 school columns
         for (int i = 0; i < 8; i++) {
-            int rx = (i - 3) * 116 - 58;
+            int rx = (i - 3) * colStep - colStep / 2;
             String resId = "magic_res_" + i;
-            list.add(new TreeNode(resId, "magic_mindful", rx, -22, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, t.magicNodeRank(resId), 1, t.magicMindful(), false));
+            list.add(new TreeNode(resId, "magic_mindful", rx, -30, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, null, t.magicNodeRank(resId), 1, t.magicMindful(), false));
         }
 
-        // 9 school branches down: Низшая -> Учёная -> Основная -> Экстремальная + 5 form unlocks
+        String[] tiers = {"low", "scholar", "core", "extreme"};
+        String[] tierKeys = {"tier.baseverse.low", "tier.baseverse.scholar", "tier.baseverse.core", "tier.baseverse.extreme"};
+        String[] tierNameKeys = {"perk.baseverse.school.low", "perk.baseverse.school.scholar", "perk.baseverse.school.core", "perk.baseverse.school.extreme"};
+        String[] discs = {"verbal", "nonverbal", "circles", "rituals", "invention"};
+        String[] discNameKeys = {
+                "perk.baseverse.form.verbal",
+                "perk.baseverse.form.nonverbal",
+                "perk.baseverse.form.circles",
+                "perk.baseverse.form.rituals",
+                "perk.baseverse.form.invention"
+        };
+        int[] discOffsetsX = {-84, -52, -20, 20, 52};
+
         List<String> schools = LifeStatsData.MAGIC_SCHOOLS;
         for (int i = 0; i < schools.size(); i++) {
             String s = schools.get(i);
             String sKey = "school.baseverse." + s;
-            int bx = (i - 4) * 116;
+            int bx = (i - 4) * colStep;
 
-            String lowId = "ms_" + s + "_low";
-            String scholarId = "ms_" + s + "_scholar";
-            String coreId = "ms_" + s + "_core";
-            String extremeId = "ms_" + s + "_extreme";
+            String prevTierId = "magic_mindful";
+            boolean prevUnlocked = t.magicMindful();
 
-            boolean hasLow = t.magicNodeRank(lowId) > 0;
-            boolean hasScholar = t.magicNodeRank(scholarId) > 0;
-            boolean hasCore = t.magicNodeRank(coreId) > 0;
-            boolean hasExtreme = t.magicNodeRank(extremeId) > 0;
+            for (int tierIdx = 0; tierIdx < tiers.length; tierIdx++) {
+                String tier = tiers[tierIdx];
+                String tierId = "ms_" + s + "_" + tier;
+                int ty = 4 + tierIdx * 92;
+                boolean hasTier = t.magicNodeRank(tierId) > 0;
 
-            list.add(new TreeNode(lowId, "magic_mindful", bx, 4, "perk.baseverse.school.low", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(lowId), 1, t.magicMindful(), false));
-            list.add(new TreeNode("ms_" + s + "_verbal", lowId, bx - 38, 4, "perk.baseverse.form.verbal", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_verbal"), 1, hasLow, false));
+                list.add(new TreeNode(tierId, prevTierId, bx, ty, tierNameKeys[tierIdx], "perk.baseverse.school.tier.desc", sKey, null, t.magicNodeRank(tierId), 1, prevUnlocked, false));
 
-            list.add(new TreeNode(scholarId, lowId, bx, 58, "perk.baseverse.school.scholar", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(scholarId), 1, hasLow, false));
-            list.add(new TreeNode("ms_" + s + "_nonverbal", scholarId, bx - 38, 58, "perk.baseverse.form.nonverbal", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_nonverbal"), 1, hasScholar, false));
+                // All 5 disciplines branch from each tier
+                for (int d = 0; d < discs.length; d++) {
+                    String discId = tierId + "_" + discs[d];
+                    list.add(new TreeNode(
+                            discId,
+                            tierId,
+                            bx + discOffsetsX[d],
+                            ty + 36,
+                            discNameKeys[d],
+                            "perk.baseverse.form.desc",
+                            sKey,
+                            tierKeys[tierIdx],
+                            t.magicNodeRank(discId),
+                            1,
+                            hasTier,
+                            false
+                    ));
+                }
 
-            list.add(new TreeNode(coreId, scholarId, bx, 112, "perk.baseverse.school.core", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(coreId), 1, hasScholar, false));
-            list.add(new TreeNode("ms_" + s + "_circles", coreId, bx - 38, 112, "perk.baseverse.form.circles", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_circles"), 1, hasCore, false));
-            list.add(new TreeNode("ms_" + s + "_rituals", coreId, bx + 38, 112, "perk.baseverse.form.rituals", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_rituals"), 1, hasCore, false));
-
-            list.add(new TreeNode(extremeId, coreId, bx, 166, "perk.baseverse.school.extreme", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(extremeId), 1, hasCore, false));
-            list.add(new TreeNode("ms_" + s + "_invention", extremeId, bx - 38, 166, "perk.baseverse.form.invention", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_invention"), 1, hasExtreme, false));
+                prevTierId = tierId;
+                prevUnlocked = hasTier;
+            }
         }
         return list;
     }
@@ -534,6 +560,7 @@ public class PerksScreen extends Screen {
             String nameKey,
             String descKey,
             String argKey,
+            String arg2Key,
             int rank,
             int maxRank,
             boolean parentUnlocked,

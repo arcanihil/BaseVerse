@@ -310,28 +310,32 @@ public class LifeStatsManager {
         if (!perkId.startsWith("ms_")) {
             return null;
         }
-        String rest = perkId.substring(3);
-        int sep = rest.indexOf('_');
-        if (sep <= 0) {
+        String[] parts = perkId.substring(3).split("_");
+        if (parts.length < 2 || parts.length > 3) {
             return null;
         }
-        String school = rest.substring(0, sep);
-        String suffix = rest.substring(sep + 1);
+        String school = parts[0];
+        String tier = parts[1];
         if (!LifeStatsData.MAGIC_SCHOOLS.contains(school)) {
             return null;
         }
 
-        boolean parentUnlocked = switch (suffix) {
-            case "low" -> true;
-            case "scholar" -> t.magicNodeRank("ms_" + school + "_low") > 0;
-            case "core" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
-            case "extreme" -> t.magicNodeRank("ms_" + school + "_core") > 0;
-            case "verbal" -> t.magicNodeRank("ms_" + school + "_low") > 0;
-            case "nonverbal" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
-            case "circles", "rituals" -> t.magicNodeRank("ms_" + school + "_core") > 0;
-            case "invention" -> t.magicNodeRank("ms_" + school + "_extreme") > 0;
-            default -> false;
-        };
+        boolean parentUnlocked;
+        if (parts.length == 2) {
+            parentUnlocked = switch (tier) {
+                case "low" -> true;
+                case "scholar" -> t.magicNodeRank("ms_" + school + "_low") > 0;
+                case "core" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
+                case "extreme" -> t.magicNodeRank("ms_" + school + "_core") > 0;
+                default -> false;
+            };
+        } else {
+            String disc = parts[2];
+            boolean validTier = tier.equals("low") || tier.equals("scholar") || tier.equals("core") || tier.equals("extreme");
+            boolean validDisc = disc.equals("verbal") || disc.equals("nonverbal") || disc.equals("circles")
+                    || disc.equals("rituals") || disc.equals("invention");
+            parentUnlocked = validTier && validDisc && t.magicNodeRank("ms_" + school + "_" + tier) > 0;
+        }
 
         if (!parentUnlocked) {
             return null;
