@@ -1,0 +1,13 @@
+{
+    "name":  "Антимагия (Начало)",
+    "sortnum":  5,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:foundation_destruction",
+    "category":  "baseverse:magic_basis",
+    "pages":  [
+                  {
+                      "text":  "",
+                      "type":  "patchouli:text"
+                  }
+              ]
+}

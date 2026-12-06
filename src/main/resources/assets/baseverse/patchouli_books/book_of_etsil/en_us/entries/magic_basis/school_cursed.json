@@ -1,0 +1,13 @@
+{
+    "name":  "Cursed Magic (Beginning)",
+    "sortnum":  7,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:foundation_sin",
+    "category":  "baseverse:magic_basis",
+    "pages":  [
+                  {
+                      "text":  "",
+                      "type":  "patchouli:text"
+                  }
+              ]
+}

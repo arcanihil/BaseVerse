@@ -1,0 +1,17 @@
+{
+    "name": "Magic: Basics",
+    "sortnum": 2,
+    "advancement": "baseverse:path/magical",
+    "icon": "minecraft:writable_book",
+    "category": "baseverse:magic_basis",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Magic is divided into many categories, but there are $(5)Primary Schools$():$(br)• $(l)High$() (Creation)$(br)• $(l)Ancient$() (Primordial)$(br)• $(l)Antimagic$() (Destruction)$(br)• $(l)Prayer$() (Holiness)$(br)• $(l)Cursed$() (Sin)$(br)• $(l)Palace$() (Ideal)$(br)• $(l)Forbidden$() (Nothingness)$(br)• $(l)Overwhelming$() (Maximum)$(br)• $(l)World-Governing$() (Symmetry)"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Each school can be studied separately or combined. In the future, your magic will grow stronger.$(br2)Magic is also divided by form:$(br)• $(l)Verbal$()$(br)• $(l)Non-Verbal$()$(br)• $(l)Magic Circles$()$(br)• $(l)Rituals$()$(br)• $(l)Magical Invention$()"
+        }
+    ]
+}

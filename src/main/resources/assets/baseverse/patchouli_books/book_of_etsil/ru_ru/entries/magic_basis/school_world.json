@@ -1,0 +1,13 @@
+{
+    "name":  "Мироуправленческая (Начало)",
+    "sortnum":  11,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:foundation_symmetry",
+    "category":  "baseverse:magic_basis",
+    "pages":  [
+                  {
+                      "text":  "",
+                      "type":  "patchouli:text"
+                  }
+              ]
+}
