@@ -48,10 +48,10 @@ public class LifeStatsHudOverlay {
 
         GuiGraphics g = event.getGuiGraphics();
 
-        // Outer card background & double frame
-        g.fill(PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H, 0xC80A0C12);
+        // Outer cosmic-arcane card background & double frame
+        g.fillGradient(PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H, 0xD2070914, 0xD2120B22);
         g.renderOutline(PANEL_X - 1, PANEL_Y - 1, PANEL_W + 2, PANEL_H + 2, 0xFF040508);
-        g.renderOutline(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, 0xFF2D3348);
+        g.renderOutline(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, 0xFF3B2D66);
 
         // Corner rivets
         drawCornerRivet(g, PANEL_X + 2, PANEL_Y + 2);
@@ -81,7 +81,7 @@ public class LifeStatsHudOverlay {
     }
 
     private static void drawCornerRivet(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 2, y + 2, 0xFF9F7AEA);
+        g.fill(x, y, x + 2, y + 2, 0xFF22D3EE);
         g.fill(x, y, x + 1, y + 1, 0xFFE9D5FF);
     }
 

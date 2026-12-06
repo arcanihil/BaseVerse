@@ -33,13 +33,17 @@ import java.util.UUID;
 
 /**
  * Handles Body XP/exhaustion from sprinting, jumping, mining, and killing mobs,
- * awards skill points every 5th level, applies skill tree attributes, and executes Body Dash.
+ * awards skill points every 5th level, applies Sprint/Jump/Mining/Combat attributes, and executes Body Dash.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
 public class LifeStatsManager {
-    private static final ResourceLocation STRENGTH_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_strength");
-    private static final ResourceLocation HEALTH_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_health");
+    private static final ResourceLocation SPRINT_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_sprint");
+    private static final ResourceLocation JUMP_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_jump");
+    private static final ResourceLocation FALL_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_safe_fall");
     private static final ResourceLocation MINING_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_mining");
+    private static final ResourceLocation COMBAT_DMG_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_combat_dmg");
+    private static final ResourceLocation COMBAT_SPD_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_combat_spd");
+    private static final ResourceLocation HEALTH_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_health");
 
     private static final Map<UUID, Long> DASH_COOLDOWN = new HashMap<>();
 
@@ -101,7 +105,7 @@ public class LifeStatsManager {
         if (wasBodyExhausted) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, true, false));
-            float rec = (player.onGround() ? 1.0F : 0.4F) * tree.recoveryFactor();
+            float rec = player.onGround() ? 1.0F : 0.4F;
             body = body.recoverExhaustion(rec);
             updated = updated.withBody(body);
             changed = true;
@@ -109,14 +113,14 @@ public class LifeStatsManager {
                 player.displayClientMessage(Component.translatable("message.baseverse.body_recovered"), true);
             }
         } else if (player.isSprinting()) {
-            body = body.addEarlyMethodXp(4).addExhaustion(1.5F * tree.staminaCostFactor(), data.bodyMaxExhaustion());
+            body = body.addEarlyMethodXp(4).addExhaustion(1.5F * tree.sprintCostFactor(), data.bodyMaxExhaustion());
             updated = updated.withBody(body);
             changed = true;
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
             }
         } else if (player.onGround() && body.exhaustion() > 0.0F) {
-            body = body.recoverExhaustion(1.0F * tree.recoveryFactor());
+            body = body.recoverExhaustion(1.0F);
             updated = updated.withBody(body);
             changed = true;
         }
@@ -161,7 +165,7 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 2.4F * data.tree().staminaCostFactor();
+        float cost = 2.4F * data.tree().jumpCostFactor();
         AspectStat body = data.body().addEarlyMethodXp(6).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
@@ -181,8 +185,7 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 0.6F * data.tree().staminaCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(cost, data.bodyMaxExhaustion());
+        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(0.6F, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -201,8 +204,7 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 1.0F * data.tree().staminaCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(8).addExhaustion(cost, data.bodyMaxExhaustion());
+        AspectStat body = data.body().addEarlyMethodXp(8).addExhaustion(1.0F, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -217,31 +219,34 @@ public class LifeStatsManager {
         SkillTreeData t = data.tree();
         SkillTreeData next = switch (perkId) {
             case "magic_limit" -> (data.magic().unlocked() && !t.magicLimit())
-                    ? new SkillTreeData(true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    ? new SkillTreeData(true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "soul_limit" -> (data.soul().unlocked() && !t.soulLimit())
-                    ? new SkillTreeData(t.magicLimit(), true, t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_limit" -> (data.body().unlocked() && !t.bodyLimit())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), true, t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "mind_limit" -> (data.mind().unlocked() && !t.mindLimit())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), true, t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
-            case "body_stamina" -> (t.bodyLimit() && t.bodyStamina() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina() + 1, t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+            case "body_sprint" -> (t.bodyLimit() && t.bodySprint() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
-            case "body_health" -> (t.bodyLimit() && t.bodyHealth() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth() + 1, t.bodyMining(), t.bodyDash())
+            case "body_jump" -> (t.bodyLimit() && t.bodyJump() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
             case "body_mining" -> (t.bodyLimit() && t.bodyMining() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining() + 1, t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash())
                     : null;
-            case "body_strength" -> (t.bodyHealth() > 0 && t.bodyStrength() < 3)
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength() + 1, t.bodyHealth(), t.bodyMining(), t.bodyDash())
+            case "body_combat" -> (t.bodyLimit() && t.bodyCombat() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash())
                     : null;
-            case "body_dash" -> (t.bodyStamina() > 0 && !t.bodyDash())
-                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), true)
+            case "body_health" -> (t.bodyCombat() > 0 && t.bodyHealth() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash())
+                    : null;
+            case "body_dash" -> (t.bodySprint() > 0 && !t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true)
                     : null;
             default -> null;
         };
@@ -287,7 +292,7 @@ public class LifeStatsManager {
         }
 
         if (!player.isCreative() && !player.isSpectator()) {
-            float cost = 22.0F * data.tree().staminaCostFactor();
+            float cost = 22.0F * data.tree().sprintCostFactor();
             AspectStat body = data.body().addExhaustion(cost, data.bodyMaxExhaustion());
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
@@ -299,31 +304,33 @@ public class LifeStatsManager {
     public static void applyBodyAttributes(ServerPlayer player, LifeStatsData data) {
         SkillTreeData tree = data.tree();
 
-        AttributeInstance dmg = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (dmg != null) {
-            dmg.removeModifier(STRENGTH_MOD_ID);
-            if (tree.bodyStrength() > 0) {
-                dmg.addPermanentModifier(new AttributeModifier(STRENGTH_MOD_ID, tree.bodyStrength() * 1.0, AttributeModifier.Operation.ADD_VALUE));
-            }
-        }
+        updateAttr(player, Attributes.MOVEMENT_SPEED, SPRINT_MOD_ID, tree.bodySprint() * 0.04, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.JUMP_STRENGTH, JUMP_MOD_ID, tree.bodyJump() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.SAFE_FALL_DISTANCE, FALL_MOD_ID, tree.bodyJump() * 0.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.BLOCK_BREAK_SPEED, MINING_MOD_ID, tree.bodyMining() * 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.ATTACK_DAMAGE, COMBAT_DMG_MOD_ID, tree.bodyCombat() * 0.75, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ATTACK_SPEED, COMBAT_SPD_MOD_ID, tree.bodyCombat() * 0.04, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.MAX_HEALTH, HEALTH_MOD_ID, tree.bodyHealth() * 2.0, AttributeModifier.Operation.ADD_VALUE);
 
-        AttributeInstance hp = player.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) {
-            hp.removeModifier(HEALTH_MOD_ID);
-            if (tree.bodyHealth() > 0) {
-                hp.addPermanentModifier(new AttributeModifier(HEALTH_MOD_ID, tree.bodyHealth() * 2.0, AttributeModifier.Operation.ADD_VALUE));
-            }
-            if (player.getHealth() > player.getMaxHealth()) {
-                player.setHealth(player.getMaxHealth());
-            }
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
         }
+    }
 
-        AttributeInstance mine = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
-        if (mine != null) {
-            mine.removeModifier(MINING_MOD_ID);
-            if (tree.bodyMining() > 0) {
-                mine.addPermanentModifier(new AttributeModifier(MINING_MOD_ID, tree.bodyMining() * 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-            }
+    private static void updateAttr(
+            ServerPlayer player,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+            ResourceLocation id,
+            double amount,
+            AttributeModifier.Operation op
+    ) {
+        AttributeInstance inst = player.getAttribute(attr);
+        if (inst == null) {
+            return;
+        }
+        inst.removeModifier(id);
+        if (amount > 0.0) {
+            inst.addPermanentModifier(new AttributeModifier(id, amount, op));
         }
     }
 

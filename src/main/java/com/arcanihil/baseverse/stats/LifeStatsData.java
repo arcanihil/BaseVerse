@@ -95,15 +95,16 @@ public record LifeStatsData(
             boolean soulLimit,
             boolean bodyLimit,
             boolean mindLimit,
-            int bodyStamina,
-            int bodyStrength,
-            int bodyHealth,
+            int bodySprint,
+            int bodyJump,
             int bodyMining,
+            int bodyCombat,
+            int bodyHealth,
             boolean bodyDash
     ) {
         public static final SkillTreeData DEFAULT = new SkillTreeData(
                 false, false, false, false,
-                0, 0, 0, 0, false
+                0, 0, 0, 0, 0, false
         );
 
         public static final Codec<SkillTreeData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -111,10 +112,11 @@ public record LifeStatsData(
                 Codec.BOOL.optionalFieldOf("soulLimit", false).forGetter(SkillTreeData::soulLimit),
                 Codec.BOOL.optionalFieldOf("bodyLimit", false).forGetter(SkillTreeData::bodyLimit),
                 Codec.BOOL.optionalFieldOf("mindLimit", false).forGetter(SkillTreeData::mindLimit),
-                Codec.INT.optionalFieldOf("bodyStamina", 0).forGetter(SkillTreeData::bodyStamina),
-                Codec.INT.optionalFieldOf("bodyStrength", 0).forGetter(SkillTreeData::bodyStrength),
-                Codec.INT.optionalFieldOf("bodyHealth", 0).forGetter(SkillTreeData::bodyHealth),
+                Codec.INT.optionalFieldOf("bodySprint", 0).forGetter(SkillTreeData::bodySprint),
+                Codec.INT.optionalFieldOf("bodyJump", 0).forGetter(SkillTreeData::bodyJump),
                 Codec.INT.optionalFieldOf("bodyMining", 0).forGetter(SkillTreeData::bodyMining),
+                Codec.INT.optionalFieldOf("bodyCombat", 0).forGetter(SkillTreeData::bodyCombat),
+                Codec.INT.optionalFieldOf("bodyHealth", 0).forGetter(SkillTreeData::bodyHealth),
                 Codec.BOOL.optionalFieldOf("bodyDash", false).forGetter(SkillTreeData::bodyDash)
         ).apply(inst, SkillTreeData::new));
 
@@ -130,6 +132,7 @@ public record LifeStatsData(
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
                         buf.readBoolean()
                 );
             }
@@ -140,20 +143,21 @@ public record LifeStatsData(
                 buf.writeBoolean(val.soulLimit());
                 buf.writeBoolean(val.bodyLimit());
                 buf.writeBoolean(val.mindLimit());
-                ByteBufCodecs.VAR_INT.encode(buf, val.bodyStamina());
-                ByteBufCodecs.VAR_INT.encode(buf, val.bodyStrength());
-                ByteBufCodecs.VAR_INT.encode(buf, val.bodyHealth());
+                ByteBufCodecs.VAR_INT.encode(buf, val.bodySprint());
+                ByteBufCodecs.VAR_INT.encode(buf, val.bodyJump());
                 ByteBufCodecs.VAR_INT.encode(buf, val.bodyMining());
+                ByteBufCodecs.VAR_INT.encode(buf, val.bodyCombat());
+                ByteBufCodecs.VAR_INT.encode(buf, val.bodyHealth());
                 buf.writeBoolean(val.bodyDash());
             }
         };
 
-        public float staminaCostFactor() {
-            return Math.max(0.40F, 1.0F - bodyStamina * 0.15F);
+        public float sprintCostFactor() {
+            return Math.max(0.65F, 1.0F - bodySprint * 0.10F);
         }
 
-        public float recoveryFactor() {
-            return 1.0F + bodyStamina * 0.25F;
+        public float jumpCostFactor() {
+            return Math.max(0.65F, 1.0F - bodyJump * 0.10F);
         }
     }
 
