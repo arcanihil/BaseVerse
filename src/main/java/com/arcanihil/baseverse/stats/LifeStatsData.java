@@ -6,6 +6,10 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Tracks all 4 parts of life (Magical Essence, Soul, Body, Mind),
  * each with its own level, XP, exhaustion, lockout state, and per-tree skill points.
@@ -17,6 +21,11 @@ public record LifeStatsData(
         AspectStat mind,
         SkillTreeData tree
 ) {
+    public static final List<String> MAGIC_SCHOOLS = List.of(
+            "high", "ancient", "antimagic", "prayer", "cursed",
+            "palace", "forbidden", "overwhelming", "world"
+    );
+
     public record AspectStat(boolean unlocked, int level, int xp, float exhaustion, boolean exhausted, int points) {
         public static final Codec<AspectStat> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.BOOL.fieldOf("unlocked").forGetter(AspectStat::unlocked),
@@ -114,11 +123,12 @@ public record LifeStatsData(
             int bodyMining,
             int bodyCombat,
             int bodyHealth,
-            boolean bodyDash
+            boolean bodyDash,
+            Map<String, Integer> magicNodes
     ) {
         public static final SkillTreeData DEFAULT = new SkillTreeData(
                 false, false, false, false, false,
-                0, 0, 0, 0, 0, false
+                0, 0, 0, 0, 0, false, Map.of()
         );
 
         public static final Codec<SkillTreeData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -132,25 +142,32 @@ public record LifeStatsData(
                 Codec.INT.optionalFieldOf("bodyMining", 0).forGetter(SkillTreeData::bodyMining),
                 Codec.INT.optionalFieldOf("bodyCombat", 0).forGetter(SkillTreeData::bodyCombat),
                 Codec.INT.optionalFieldOf("bodyHealth", 0).forGetter(SkillTreeData::bodyHealth),
-                Codec.BOOL.optionalFieldOf("bodyDash", false).forGetter(SkillTreeData::bodyDash)
+                Codec.BOOL.optionalFieldOf("bodyDash", false).forGetter(SkillTreeData::bodyDash),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("magicNodes", Map.of()).forGetter(SkillTreeData::magicNodes)
         ).apply(inst, SkillTreeData::new));
 
         public static final StreamCodec<ByteBuf, SkillTreeData> STREAM_CODEC = new StreamCodec<>() {
             @Override
             public SkillTreeData decode(ByteBuf buf) {
-                return new SkillTreeData(
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        ByteBufCodecs.VAR_INT.decode(buf),
-                        buf.readBoolean()
-                );
+                boolean ml = buf.readBoolean();
+                boolean mm = buf.readBoolean();
+                boolean sl = buf.readBoolean();
+                boolean bl = buf.readBoolean();
+                boolean mil = buf.readBoolean();
+                int bs = ByteBufCodecs.VAR_INT.decode(buf);
+                int bj = ByteBufCodecs.VAR_INT.decode(buf);
+                int bm = ByteBufCodecs.VAR_INT.decode(buf);
+                int bc = ByteBufCodecs.VAR_INT.decode(buf);
+                int bh = ByteBufCodecs.VAR_INT.decode(buf);
+                boolean bd = buf.readBoolean();
+                int mapSize = ByteBufCodecs.VAR_INT.decode(buf);
+                Map<String, Integer> nodes = new HashMap<>(mapSize);
+                for (int i = 0; i < mapSize; i++) {
+                    String k = ByteBufCodecs.STRING_UTF8.decode(buf);
+                    int v = ByteBufCodecs.VAR_INT.decode(buf);
+                    nodes.put(k, v);
+                }
+                return new SkillTreeData(ml, mm, sl, bl, mil, bs, bj, bm, bc, bh, bd, Map.copyOf(nodes));
             }
 
             @Override
@@ -166,8 +183,48 @@ public record LifeStatsData(
                 ByteBufCodecs.VAR_INT.encode(buf, val.bodyCombat());
                 ByteBufCodecs.VAR_INT.encode(buf, val.bodyHealth());
                 buf.writeBoolean(val.bodyDash());
+                Map<String, Integer> nodes = val.magicNodes();
+                ByteBufCodecs.VAR_INT.encode(buf, nodes.size());
+                for (Map.Entry<String, Integer> e : nodes.entrySet()) {
+                    ByteBufCodecs.STRING_UTF8.encode(buf, e.getKey());
+                    ByteBufCodecs.VAR_INT.encode(buf, e.getValue());
+                }
             }
         };
+
+        public int magicNodeRank(String id) {
+            return magicNodes.getOrDefault(id, 0);
+        }
+
+        public SkillTreeData withMagicNodeUnlocked(String id) {
+            Map<String, Integer> copy = new HashMap<>(magicNodes);
+            copy.put(id, 1);
+            return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, Map.copyOf(copy));
+        }
+
+        public int schoolLevel(String school) {
+            int lvl = 0;
+            if (magicNodeRank("ms_" + school + "_low") > 0) lvl++;
+            if (magicNodeRank("ms_" + school + "_scholar") > 0) lvl++;
+            if (magicNodeRank("ms_" + school + "_core") > 0) lvl++;
+            if (magicNodeRank("ms_" + school + "_extreme") > 0) lvl++;
+            return lvl;
+        }
+
+        public float schoolExhaustionFactor(String school) {
+            return Math.max(0.45F, 1.0F - schoolLevel(school) * 0.12F);
+        }
+
+        public int bonusMagicLimit() {
+            int bonus = 0;
+            for (int i = 0; i < 8; i++) {
+                if (magicNodeRank("magic_res_" + i) > 0) {
+                    bonus++;
+                }
+            }
+            return bonus;
+        }
 
         public float sprintCostFactor() {
             return Math.max(0.65F, 1.0F - bodySprint * 0.10F);
@@ -204,7 +261,7 @@ public record LifeStatsData(
     );
 
     public float magicMaxExhaustion() {
-        return tree.magicLimit() ? 101.0F : 100.0F;
+        return 100.0F + (tree.magicLimit() ? 1.0F : 0.0F) + tree.bonusMagicLimit();
     }
 
     public float soulMaxExhaustion() {

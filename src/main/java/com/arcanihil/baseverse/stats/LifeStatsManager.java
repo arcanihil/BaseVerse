@@ -251,39 +251,39 @@ public class LifeStatsManager {
 
         LifeStatsData updated = switch (perkId) {
             case "magic_limit" -> (data.magic().unlocked() && data.magic().points() > 0 && !t.magicLimit())
-                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(true, t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(true, t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "magic_mindful" -> (data.magic().points() > 0 && t.magicLimit() && !t.magicMindful())
-                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "soul_limit" -> (data.soul().unlocked() && data.soul().points() > 0 && !t.soulLimit())
-                    ? data.withSoul(data.soul().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withSoul(data.soul().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_limit" -> (data.body().unlocked() && data.body().points() > 0 && !t.bodyLimit())
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "mind_limit" -> (data.mind().unlocked() && data.mind().points() > 0 && !t.mindLimit())
-                    ? data.withMind(data.mind().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withMind(data.mind().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_sprint" -> (data.body().points() > 0 && t.bodyLimit() && t.bodySprint() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_jump" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyJump() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_mining" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyMining() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_combat" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyCombat() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_health" -> (data.body().points() > 0 && t.bodyCombat() > 0 && t.bodyHealth() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash()))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash(), t.magicNodes()))
                     : null;
             case "body_dash" -> (data.body().points() > 0 && t.bodySprint() > 0 && !t.bodyDash())
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true))
+                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true, t.magicNodes()))
                     : null;
-            default -> null;
+            default -> tryUpgradeMagicNode(data, perkId);
         };
 
         if (updated == null) {
@@ -292,6 +292,51 @@ public class LifeStatsManager {
         sync(player, updated);
         applyBodyAttributes(player, updated);
         player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.25F);
+    }
+
+    private static LifeStatsData tryUpgradeMagicNode(LifeStatsData data, String perkId) {
+        if (data.magic().points() <= 0 || !data.tree().magicMindful()) {
+            return null;
+        }
+        SkillTreeData t = data.tree();
+        if (t.magicNodeRank(perkId) > 0) {
+            return null;
+        }
+
+        if (perkId.startsWith("magic_res_")) {
+            return data.withMagic(data.magic().spendPoint()).withTree(t.withMagicNodeUnlocked(perkId));
+        }
+
+        if (!perkId.startsWith("ms_")) {
+            return null;
+        }
+        String rest = perkId.substring(3);
+        int sep = rest.indexOf('_');
+        if (sep <= 0) {
+            return null;
+        }
+        String school = rest.substring(0, sep);
+        String suffix = rest.substring(sep + 1);
+        if (!LifeStatsData.MAGIC_SCHOOLS.contains(school)) {
+            return null;
+        }
+
+        boolean parentUnlocked = switch (suffix) {
+            case "low" -> true;
+            case "scholar" -> t.magicNodeRank("ms_" + school + "_low") > 0;
+            case "core" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
+            case "extreme" -> t.magicNodeRank("ms_" + school + "_core") > 0;
+            case "verbal" -> t.magicNodeRank("ms_" + school + "_low") > 0;
+            case "nonverbal" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
+            case "circles", "rituals" -> t.magicNodeRank("ms_" + school + "_core") > 0;
+            case "invention" -> t.magicNodeRank("ms_" + school + "_extreme") > 0;
+            default -> false;
+        };
+
+        if (!parentUnlocked) {
+            return null;
+        }
+        return data.withMagic(data.magic().spendPoint()).withTree(t.withMagicNodeUnlocked(perkId));
     }
 
     public static void tryActivateBodyDash(ServerPlayer player) {

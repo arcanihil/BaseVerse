@@ -267,11 +267,26 @@ public class PerksScreen extends Screen {
             g.drawString(this.font, "?", cx - 2, cy - 3, color, false);
             return;
         }
-        if (node.id().endsWith("_limit")) {
+        if (node.id().endsWith("_limit") || node.id().startsWith("magic_res_")) {
             g.drawString(this.font, "+%", cx - 6, cy - 3, color, true);
         } else if (node.id().equals("magic_mindful")) {
             g.drawString(this.font, "*", cx - 2, cy - 2, color, true);
             g.renderOutline(cx - 5, cy - 5, 10, 10, accent);
+        } else if (node.id().startsWith("ms_")) {
+            String glyph = switch (node.id().substring(node.id().lastIndexOf('_') + 1)) {
+                case "low" -> "I";
+                case "scholar" -> "II";
+                case "core" -> "III";
+                case "extreme" -> "IV";
+                case "verbal" -> "В";
+                case "nonverbal" -> "Н";
+                case "circles" -> "К";
+                case "rituals" -> "Р";
+                case "invention" -> "И";
+                default -> "?";
+            };
+            int gw = this.font.width(glyph);
+            g.drawString(this.font, glyph, cx - gw / 2, cy - 3, color, true);
         } else if (node.id().equals("body_sprint")) {
             g.drawString(this.font, ">", cx - 2, cy - 3, color, true);
             g.fill(cx - 5, cy + 2, cx + 4, cy + 3, accent);
@@ -301,8 +316,13 @@ public class PerksScreen extends Screen {
             lines.add(Component.translatable("perk.baseverse.placeholder.name"));
             lines.add(Component.translatable("perk.baseverse.placeholder.desc"));
         } else {
-            lines.add(Component.translatable(node.nameKey(), node.rank(), node.maxRank()));
-            lines.add(Component.translatable(node.descKey()));
+            Component nameComp = node.argKey() != null
+                    ? Component.translatable(node.nameKey(), Component.translatable(node.argKey()), node.rank(), node.maxRank())
+                    : Component.translatable(node.nameKey(), node.rank(), node.maxRank());
+            lines.add(nameComp);
+            lines.add(node.argKey() != null
+                    ? Component.translatable(node.descKey(), Component.translatable(node.argKey()))
+                    : Component.translatable(node.descKey()));
             if (node.rank() >= node.maxRank()) {
                 lines.add(Component.translatable("screen.baseverse.perks.tooltip.maxed"));
             } else if (!stat.unlocked()) {
@@ -364,8 +384,8 @@ public class PerksScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.dragging && button == 0) {
-            this.panX = Math.max(-200.0, Math.min(200.0, this.panX + dragX));
-            this.panY = Math.max(-150.0, Math.min(150.0, this.panY + dragY));
+            this.panX = Math.max(-620.0, Math.min(620.0, this.panX + dragX));
+            this.panY = Math.max(-260.0, Math.min(260.0, this.panY + dragY));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -383,38 +403,77 @@ public class PerksScreen extends Screen {
         SkillTreeData t = data.tree();
         return switch (activeTab) {
             case BODY -> List.of(
-                    new TreeNode("body_limit", null, 0, -56, "perk.baseverse.body.limit", "perk.baseverse.limit.desc", t.bodyLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("body_limit", null, 0, -56, "perk.baseverse.body.limit", "perk.baseverse.limit.desc", null, t.bodyLimit() ? 1 : 0, 1, true, false),
                     // 4 main branches: Бег, Прыжок, Добыча, Бой
-                    new TreeNode("body_sprint", "body_limit", -117, 2, "perk.baseverse.body.sprint", "perk.baseverse.body.sprint.desc", t.bodySprint(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_dash", "body_sprint", -117, 58, "perk.baseverse.body.dash", "perk.baseverse.body.dash.desc", t.bodyDash() ? 1 : 0, 1, t.bodySprint() > 0, false),
+                    new TreeNode("body_sprint", "body_limit", -117, 2, "perk.baseverse.body.sprint", "perk.baseverse.body.sprint.desc", null, t.bodySprint(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_dash", "body_sprint", -117, 58, "perk.baseverse.body.dash", "perk.baseverse.body.dash.desc", null, t.bodyDash() ? 1 : 0, 1, t.bodySprint() > 0, false),
 
-                    new TreeNode("body_jump", "body_limit", -39, 2, "perk.baseverse.body.jump", "perk.baseverse.body.jump.desc", t.bodyJump(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_jump_next", "body_jump", -39, 58, "", "", 0, 1, false, true),
+                    new TreeNode("body_jump", "body_limit", -39, 2, "perk.baseverse.body.jump", "perk.baseverse.body.jump.desc", null, t.bodyJump(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_jump_next", "body_jump", -39, 58, "", "", null, 0, 1, false, true),
 
-                    new TreeNode("body_mining", "body_limit", 39, 2, "perk.baseverse.body.mining", "perk.baseverse.body.mining.desc", t.bodyMining(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_mining_next", "body_mining", 39, 58, "", "", 0, 1, false, true),
+                    new TreeNode("body_mining", "body_limit", 39, 2, "perk.baseverse.body.mining", "perk.baseverse.body.mining.desc", null, t.bodyMining(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_mining_next", "body_mining", 39, 58, "", "", null, 0, 1, false, true),
 
-                    new TreeNode("body_combat", "body_limit", 117, 2, "perk.baseverse.body.combat", "perk.baseverse.body.combat.desc", t.bodyCombat(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", t.bodyHealth(), 3, t.bodyCombat() > 0, false)
+                    new TreeNode("body_combat", "body_limit", 117, 2, "perk.baseverse.body.combat", "perk.baseverse.body.combat.desc", null, t.bodyCombat(), 3, t.bodyLimit(), false),
+                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", null, t.bodyHealth(), 3, t.bodyCombat() > 0, false)
             );
-            case MAGIC -> List.of(
-                    new TreeNode("magic_limit", null, 0, -52, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", t.magicLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("magic_mindful", "magic_limit", 0, 2, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false),
-                    new TreeNode("magic_future_1", "magic_mindful", -75, 58, "", "", 0, 1, false, true),
-                    new TreeNode("magic_future_2", "magic_mindful", 0, 62, "", "", 0, 1, false, true),
-                    new TreeNode("magic_future_3", "magic_mindful", 75, 58, "", "", 0, 1, false, true)
-            );
+            case MAGIC -> buildMagicNodes(t);
             case SOUL -> List.of(
-                    new TreeNode("soul_limit", null, 0, -45, "perk.baseverse.soul.limit", "perk.baseverse.limit.desc", t.soulLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("soul_future_1", "soul_limit", -55, 22, "", "", 0, 1, false, true),
-                    new TreeNode("soul_future_2", "soul_limit", 55, 22, "", "", 0, 1, false, true)
+                    new TreeNode("soul_limit", null, 0, -45, "perk.baseverse.soul.limit", "perk.baseverse.limit.desc", null, t.soulLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("soul_future_1", "soul_limit", -55, 22, "", "", null, 0, 1, false, true),
+                    new TreeNode("soul_future_2", "soul_limit", 55, 22, "", "", null, 0, 1, false, true)
             );
             case MIND -> List.of(
-                    new TreeNode("mind_limit", null, 0, -45, "perk.baseverse.mind.limit", "perk.baseverse.limit.desc", t.mindLimit() ? 1 : 0, 1, true, false),
-                    new TreeNode("mind_future_1", "mind_limit", -55, 22, "", "", 0, 1, false, true),
-                    new TreeNode("mind_future_2", "mind_limit", 55, 22, "", "", 0, 1, false, true)
+                    new TreeNode("mind_limit", null, 0, -45, "perk.baseverse.mind.limit", "perk.baseverse.limit.desc", null, t.mindLimit() ? 1 : 0, 1, true, false),
+                    new TreeNode("mind_future_1", "mind_limit", -55, 22, "", "", null, 0, 1, false, true),
+                    new TreeNode("mind_future_2", "mind_limit", 55, 22, "", "", null, 0, 1, false, true)
             );
         };
+    }
+
+    private List<TreeNode> buildMagicNodes(SkillTreeData t) {
+        List<TreeNode> list = new ArrayList<>();
+        list.add(new TreeNode("magic_limit", null, 0, -96, "perk.baseverse.magic.limit", "perk.baseverse.limit.desc", null, t.magicLimit() ? 1 : 0, 1, true, false));
+        list.add(new TreeNode("magic_mindful", "magic_limit", 0, -52, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", null, t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false));
+
+        // 8 reservoir limit-boost nodes between the 9 school columns
+        for (int i = 0; i < 8; i++) {
+            int rx = (i - 3) * 116 - 58;
+            String resId = "magic_res_" + i;
+            list.add(new TreeNode(resId, "magic_mindful", rx, -22, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, t.magicNodeRank(resId), 1, t.magicMindful(), false));
+        }
+
+        // 9 school branches down: Низшая -> Учёная -> Основная -> Экстремальная + 5 form unlocks
+        List<String> schools = LifeStatsData.MAGIC_SCHOOLS;
+        for (int i = 0; i < schools.size(); i++) {
+            String s = schools.get(i);
+            String sKey = "school.baseverse." + s;
+            int bx = (i - 4) * 116;
+
+            String lowId = "ms_" + s + "_low";
+            String scholarId = "ms_" + s + "_scholar";
+            String coreId = "ms_" + s + "_core";
+            String extremeId = "ms_" + s + "_extreme";
+
+            boolean hasLow = t.magicNodeRank(lowId) > 0;
+            boolean hasScholar = t.magicNodeRank(scholarId) > 0;
+            boolean hasCore = t.magicNodeRank(coreId) > 0;
+            boolean hasExtreme = t.magicNodeRank(extremeId) > 0;
+
+            list.add(new TreeNode(lowId, "magic_mindful", bx, 4, "perk.baseverse.school.low", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(lowId), 1, t.magicMindful(), false));
+            list.add(new TreeNode("ms_" + s + "_verbal", lowId, bx - 38, 4, "perk.baseverse.form.verbal", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_verbal"), 1, hasLow, false));
+
+            list.add(new TreeNode(scholarId, lowId, bx, 58, "perk.baseverse.school.scholar", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(scholarId), 1, hasLow, false));
+            list.add(new TreeNode("ms_" + s + "_nonverbal", scholarId, bx - 38, 58, "perk.baseverse.form.nonverbal", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_nonverbal"), 1, hasScholar, false));
+
+            list.add(new TreeNode(coreId, scholarId, bx, 112, "perk.baseverse.school.core", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(coreId), 1, hasScholar, false));
+            list.add(new TreeNode("ms_" + s + "_circles", coreId, bx - 38, 112, "perk.baseverse.form.circles", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_circles"), 1, hasCore, false));
+            list.add(new TreeNode("ms_" + s + "_rituals", coreId, bx + 38, 112, "perk.baseverse.form.rituals", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_rituals"), 1, hasCore, false));
+
+            list.add(new TreeNode(extremeId, coreId, bx, 166, "perk.baseverse.school.extreme", "perk.baseverse.school.tier.desc", sKey, t.magicNodeRank(extremeId), 1, hasCore, false));
+            list.add(new TreeNode("ms_" + s + "_invention", extremeId, bx - 38, 166, "perk.baseverse.form.invention", "perk.baseverse.form.desc", sKey, t.magicNodeRank("ms_" + s + "_invention"), 1, hasExtreme, false));
+        }
+        return list;
     }
 
     private TreeNode findNode(List<TreeNode> nodes, String id) {
@@ -474,6 +533,7 @@ public class PerksScreen extends Screen {
             int y,
             String nameKey,
             String descKey,
+            String argKey,
             int rank,
             int maxRank,
             boolean parentUnlocked,

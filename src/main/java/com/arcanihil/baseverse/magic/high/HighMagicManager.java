@@ -125,9 +125,10 @@ public class HighMagicManager {
             return;
         }
 
+        float cost = 18.0F * stats.tree().schoolExhaustionFactor("high");
         LifeStatsData.AspectStat updatedMagic = stats.magic()
                 .addXp(15)
-                .addExhaustion(18.0F, stats.magicMaxExhaustion());
+                .addExhaustion(cost, stats.magicMaxExhaustion());
         LifeStatsManager.sync(player, stats.withMagic(updatedMagic));
         if (updatedMagic.exhausted()) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false));
