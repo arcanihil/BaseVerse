@@ -135,7 +135,7 @@
   "screen.baseverse.rarity.uncommon": "Uncommon",
   "screen.baseverse.rarity.rare": "Rare",
   "screen.baseverse.rarity.very_rare": "Very Rare",
-  "message.baseverse.book_enchantment_lost": "The book could not hold the power and lost its enchantment!"
+  "message.baseverse.book_enchantment_lost": "The book could not hold the power and lost its enchantment!",
   "perk.baseverse.mind.limit": "Mind Limit [%s/%s]",
   "perk.baseverse.placeholder.name": "Uncharted Branch",
   "perk.baseverse.placeholder.desc": "This perk will arrive in upcoming stages.",

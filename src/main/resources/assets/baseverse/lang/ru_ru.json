@@ -135,7 +135,7 @@
   "screen.baseverse.rarity.uncommon": "Необычн.",
   "screen.baseverse.rarity.rare": "Редкое",
   "screen.baseverse.rarity.very_rare": "Оч. редкое",
-  "message.baseverse.book_enchantment_lost": "Книга не выдержала силы и утратила чары!"
+  "message.baseverse.book_enchantment_lost": "Книга не выдержала силы и утратила чары!",
   "perk.baseverse.mind.limit": "Предел Разума [%s/%s]",
   "perk.baseverse.placeholder.name": "Неизведанная ветвь",
   "perk.baseverse.placeholder.desc": "Перк появится в следующих этапах развития.",
