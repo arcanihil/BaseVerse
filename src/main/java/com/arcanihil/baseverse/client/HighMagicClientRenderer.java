@@ -2,14 +2,19 @@ package com.arcanihil.baseverse.client;
 
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicCastPayload;
+import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicImpactPayload;
+import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicLaunchPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -17,6 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Matrix4f;
 
@@ -25,23 +31,28 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Renders cinematic 3D summoning circles, converging energy, and glowing Elemental Orbs
- * for Verbal High Magic spells.
+ * Renders cinematic 3D summoning circles, flying elemental spheres, and rotating Earth Dirt cubes.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class HighMagicClientRenderer {
     private static class ClientOrbAnim {
+        final int castId;
         final int casterId;
         final int element;
-        final Vec3 pos;
+        Vec3 pos;
+        Vec3 prevPos;
+        Vec3 velocity = Vec3.ZERO;
+        boolean launched = false;
         final int castTicks;
         final int totalTicks;
         int age = 0;
 
-        ClientOrbAnim(int casterId, int element, Vec3 pos, int castTicks, int totalTicks) {
+        ClientOrbAnim(int castId, int casterId, int element, Vec3 pos, int castTicks, int totalTicks) {
+            this.castId = castId;
             this.casterId = casterId;
             this.element = element;
             this.pos = pos;
+            this.prevPos = pos;
             this.castTicks = castTicks;
             this.totalTicks = totalTicks;
         }
@@ -51,12 +62,31 @@ public class HighMagicClientRenderer {
 
     public static void handleCastPacket(HighMagicCastPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> ACTIVE_ORBS.add(new ClientOrbAnim(
+                payload.castId(),
                 payload.casterId(),
                 payload.elementOrdinal(),
                 new Vec3(payload.x(), payload.y(), payload.z()),
                 payload.castTicks(),
                 payload.totalTicks()
         )));
+    }
+
+    public static void handleLaunchPacket(HighMagicLaunchPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            for (ClientOrbAnim anim : ACTIVE_ORBS) {
+                if (anim.castId == payload.castId()) {
+                    anim.pos = new Vec3(payload.x(), payload.y(), payload.z());
+                    anim.prevPos = anim.pos;
+                    anim.velocity = new Vec3(payload.vx(), payload.vy(), payload.vz());
+                    anim.launched = true;
+                    break;
+                }
+            }
+        });
+    }
+
+    public static void handleImpactPacket(HighMagicImpactPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ACTIVE_ORBS.removeIf(anim -> anim.castId == payload.castId()));
     }
 
     @SubscribeEvent
@@ -69,6 +99,10 @@ public class HighMagicClientRenderer {
         while (it.hasNext()) {
             ClientOrbAnim anim = it.next();
             anim.age++;
+            anim.prevPos = anim.pos;
+            if (anim.launched) {
+                anim.pos = anim.pos.add(anim.velocity);
+            }
             if (anim.age >= anim.totalTicks) {
                 it.remove();
             }
@@ -89,70 +123,93 @@ public class HighMagicClientRenderer {
         Vec3 cam = event.getCamera().getPosition();
         float pt = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
 
+        // Render Earth dirt cubes first (uses block renderer)
+        for (ClientOrbAnim anim : ACTIVE_ORBS) {
+            if (anim.element != 2) {
+                continue;
+            }
+            float t = anim.age + pt;
+            Vec3 renderPos = anim.prevPos.lerp(anim.pos, pt);
+            float scale = anim.launched ? 0.62F : (0.18F + 0.44F * Mth.clamp(t / anim.castTicks, 0.0F, 1.0F));
+
+            poseStack.pushPose();
+            poseStack.translate(renderPos.x - cam.x, renderPos.y - cam.y, renderPos.z - cam.z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(t * 7.5F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(t * 4.5F));
+            poseStack.scale(scale, scale, scale);
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
+            mc.getBlockRenderer().renderSingleBlock(
+                    Blocks.DIRT.defaultBlockState(),
+                    poseStack,
+                    buffers,
+                    LightTexture.FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY,
+                    ModelData.EMPTY,
+                    null
+            );
+            poseStack.popPose();
+        }
+        buffers.endBatch();
+
+        // Render glowing magic circles, spheres & orbital rings
+        VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
         for (ClientOrbAnim anim : ACTIVE_ORBS) {
             float t = anim.age + pt;
+            Vec3 renderPos = anim.prevPos.lerp(anim.pos, pt);
             float[] core = getCoreColor(anim.element);
             float[] aura = getAuraColor(anim.element);
 
             poseStack.pushPose();
-            poseStack.translate(anim.pos.x - cam.x, anim.pos.y - cam.y, anim.pos.z - cam.z);
+            poseStack.translate(renderPos.x - cam.x, renderPos.y - cam.y, renderPos.z - cam.z);
 
-            if (t < anim.castTicks) {
+            if (!anim.launched && t < anim.castTicks) {
                 float p = Mth.clamp(t / (float) anim.castTicks, 0.0F, 1.0F);
                 float ease = 1.0F - (1.0F - p) * (1.0F - p) * (1.0F - p);
 
-                // Outer & inner counter-rotating summoning rings
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.YP.rotationDegrees(t * 9.0F));
                 poseStack.mulPose(Axis.XP.rotationDegrees(72.0F));
-                drawGlowingRing(poseStack.last().pose(), consumer, 1.35F * ease, 0.06F, 24, aura[0], aura[1], aura[2], 0.75F * p);
+                drawGlowingRing(poseStack.last().pose(), consumer, 1.30F * ease, 0.06F, 24, aura[0], aura[1], aura[2], 0.75F * p);
                 poseStack.popPose();
 
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.YP.rotationDegrees(-t * 14.0F));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(58.0F));
-                drawGlowingRing(poseStack.last().pose(), consumer, 0.95F * ease, 0.045F, 20, core[0], core[1], core[2], 0.85F * p);
+                drawGlowingRing(poseStack.last().pose(), consumer, 0.90F * ease, 0.045F, 20, core[0], core[1], core[2], 0.85F * p);
                 poseStack.popPose();
 
-                // Growing seed core
-                drawSphere(poseStack.last().pose(), consumer, 0.12F + 0.22F * p, 10, 14, core[0], core[1], core[2], 0.85F);
+                if (anim.element != 2) {
+                    drawSphere(poseStack.last().pose(), consumer, 0.12F + 0.22F * p, 10, 14, core[0], core[1], core[2], 0.85F);
+                }
             } else {
-                float life = t - anim.castTicks;
-                float remaining = anim.totalTicks - t;
-                float fadeOut = Mth.clamp(remaining / 20.0F, 0.0F, 1.0F);
-                float burst = Math.max(0.0F, 1.0F - life / 12.0F);
+                float life = Math.max(0.0F, t - anim.castTicks);
+                float burst = Math.max(0.0F, 1.0F - life / 10.0F);
 
-                // Bobbing motion
-                float bob = Mth.sin(life * 0.10F) * 0.08F;
-                poseStack.translate(0.0, bob, 0.0);
-
-                // Shockwave ring right after materialization
                 if (burst > 0.01F) {
                     poseStack.pushPose();
                     poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-                    float waveR = 0.4F + (1.0F - burst) * 2.0F;
-                    drawGlowingRing(poseStack.last().pose(), consumer, waveR, 0.08F * burst, 24, core[0], core[1], core[2], burst * 0.9F);
+                    float waveR = 0.4F + (1.0F - burst) * 1.8F;
+                    drawGlowingRing(poseStack.last().pose(), consumer, waveR, 0.07F * burst, 24, core[0], core[1], core[2], burst * 0.85F);
                     poseStack.popPose();
                 }
 
-                // Glowing inner core + translucent outer elemental aura sphere
-                float pulse = 1.0F + Mth.sin(life * 0.18F) * 0.06F;
-                drawSphere(poseStack.last().pose(), consumer, 0.34F * pulse * fadeOut, 12, 18, core[0], core[1], core[2], 0.92F * fadeOut);
-                drawSphere(poseStack.last().pose(), consumer, 0.46F * pulse * fadeOut, 12, 18, aura[0], aura[1], aura[2], 0.42F * fadeOut);
+                if (anim.element != 2) {
+                    float pulse = 1.0F + Mth.sin(life * 0.22F) * 0.06F;
+                    drawSphere(poseStack.last().pose(), consumer, 0.32F * pulse, 12, 18, core[0], core[1], core[2], 0.94F);
+                    drawSphere(poseStack.last().pose(), consumer, 0.44F * pulse, 12, 18, aura[0], aura[1], aura[2], 0.44F);
+                }
 
-                // Two tilted orbital energy rings
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(life * 4.5F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(life * 6.0F));
                 poseStack.mulPose(Axis.XP.rotationDegrees(62.0F));
-                drawGlowingRing(poseStack.last().pose(), consumer, 0.68F * fadeOut, 0.032F, 24, aura[0], aura[1], aura[2], 0.78F * fadeOut);
+                drawGlowingRing(poseStack.last().pose(), consumer, 0.62F, 0.030F, 22, aura[0], aura[1], aura[2], 0.78F);
                 poseStack.popPose();
 
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(-life * 6.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(-life * 8.0F));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(55.0F));
-                drawGlowingRing(poseStack.last().pose(), consumer, 0.58F * fadeOut, 0.026F, 24, core[0], core[1], core[2], 0.68F * fadeOut);
+                drawGlowingRing(poseStack.last().pose(), consumer, 0.54F, 0.025F, 22, core[0], core[1], core[2], 0.68F);
                 poseStack.popPose();
             }
 
@@ -172,7 +229,7 @@ public class HighMagicClientRenderer {
         int playerId = mc.player.getId();
         ClientOrbAnim own = null;
         for (ClientOrbAnim anim : ACTIVE_ORBS) {
-            if (anim.casterId == playerId && anim.age < anim.castTicks + 14) {
+            if (anim.casterId == playerId && anim.age < anim.castTicks + 12) {
                 own = anim;
                 break;
             }
@@ -184,7 +241,7 @@ public class HighMagicClientRenderer {
         float t = own.age + event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float intensity = t < own.castTicks
                 ? (t / own.castTicks) * 0.25F
-                : Math.max(0.0F, 1.0F - (t - own.castTicks) / 14.0F) * 0.45F;
+                : Math.max(0.0F, 1.0F - (t - own.castTicks) / 12.0F) * 0.45F;
 
         int alpha = Math.min(120, Math.round(intensity * 255.0F));
         if (alpha <= 2) {
@@ -207,17 +264,17 @@ public class HighMagicClientRenderer {
 
     private static float[] getCoreColor(int element) {
         return switch (element) {
-            case 0 -> new float[]{0.45F, 0.92F, 1.00F}; // Water bright cyan
-            case 1 -> new float[]{1.00F, 0.88F, 0.35F}; // Fire bright gold-yellow
-            default -> new float[]{0.55F, 0.95F, 0.50F}; // Earth crystal emerald
+            case 0 -> new float[]{0.45F, 0.92F, 1.00F};
+            case 1 -> new float[]{1.00F, 0.88F, 0.35F};
+            default -> new float[]{0.62F, 0.88F, 0.38F};
         };
     }
 
     private static float[] getAuraColor(int element) {
         return switch (element) {
-            case 0 -> new float[]{0.08F, 0.48F, 0.96F}; // Deep water blue
-            case 1 -> new float[]{0.96F, 0.28F, 0.05F}; // Blazing fire orange-red
-            default -> new float[]{0.75F, 0.55F, 0.18F}; // Earth amber-stone
+            case 0 -> new float[]{0.08F, 0.48F, 0.96F};
+            case 1 -> new float[]{0.96F, 0.28F, 0.05F};
+            default -> new float[]{0.72F, 0.50F, 0.22F};
         };
     }
 

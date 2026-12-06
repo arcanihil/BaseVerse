@@ -3,10 +3,15 @@ package com.arcanihil.baseverse.magic.high;
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.ModItems;
 import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicCastPayload;
+import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicImpactPayload;
+import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicLaunchPayload;
 import com.arcanihil.baseverse.path.ModAttachments;
 import com.arcanihil.baseverse.path.StudyPath;
 import com.arcanihil.baseverse.stats.LifeStatsData;
 import com.arcanihil.baseverse.stats.LifeStatsManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,8 +20,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.ConcretePowderBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,17 +50,21 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Handles Verbal High Magic incantations spoken in chat ("шар воды", "шар огня", "шар земли")
- * and drives the server-side summoning ritual & elemental orb particle lifecycle.
+ * Handles Verbal High Magic incantations spoken in chat ("шар воды", "шар огня", "шар земли"),
+ * launches the summoned elemental orb/dirt cube toward the caster's aim, damages targets, and interacts with blocks.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
 public class HighMagicManager {
     public enum OrbElement {
         WATER(new DustParticleOptions(new Vector3f(0.10F, 0.65F, 0.98F), 1.4F), ParticleTypes.SPLASH),
         FIRE(new DustParticleOptions(new Vector3f(0.98F, 0.42F, 0.08F), 1.4F), ParticleTypes.FLAME),
-        EARTH(new DustParticleOptions(new Vector3f(0.22F, 0.78F, 0.35F), 1.4F), ParticleTypes.HAPPY_VILLAGER);
+        EARTH(new DustParticleOptions(new Vector3f(0.52F, 0.36F, 0.20F), 1.4F),
+                new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()));
 
         public final DustParticleOptions dust;
         public final ParticleOptions ambient;
@@ -52,15 +76,21 @@ public class HighMagicManager {
     }
 
     private static class ActiveOrbCast {
+        final int castId;
         final ServerLevel level;
+        final UUID casterId;
         final OrbElement element;
-        final Vec3 pos;
+        Vec3 pos;
+        Vec3 velocity = Vec3.ZERO;
         final int castTicks;
         final int totalTicks;
         int age = 0;
+        boolean launched = false;
 
-        ActiveOrbCast(ServerLevel level, OrbElement element, Vec3 pos, int castTicks, int totalTicks) {
+        ActiveOrbCast(int castId, ServerLevel level, UUID casterId, OrbElement element, Vec3 pos, int castTicks, int totalTicks) {
+            this.castId = castId;
             this.level = level;
+            this.casterId = casterId;
             this.element = element;
             this.pos = pos;
             this.castTicks = castTicks;
@@ -68,6 +98,7 @@ public class HighMagicManager {
         }
     }
 
+    private static final AtomicInteger NEXT_CAST_ID = new AtomicInteger(1);
     private static final List<ActiveOrbCast> ACTIVE_CASTS = new ArrayList<>();
 
     @SubscribeEvent
@@ -103,12 +134,14 @@ public class HighMagicManager {
             player.displayClientMessage(Component.translatable("message.baseverse.magic_exhausted_triggered"), true);
         }
 
-        Vec3 orbPos = player.getEyePosition().add(player.getLookAngle().scale(2.3));
-        int castTicks = 24;
-        int totalTicks = 184;
+        int castId = NEXT_CAST_ID.getAndIncrement();
+        Vec3 orbPos = player.getEyePosition().add(player.getLookAngle().scale(2.0));
+        int castTicks = 22;
+        int totalTicks = 110;
 
-        ACTIVE_CASTS.add(new ActiveOrbCast(player.serverLevel(), element, orbPos, castTicks, totalTicks));
+        ACTIVE_CASTS.add(new ActiveOrbCast(castId, player.serverLevel(), player.getUUID(), element, orbPos, castTicks, totalTicks));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HighMagicCastPayload(
+                castId,
                 player.getId(),
                 element.ordinal(),
                 orbPos.x,
@@ -129,41 +162,207 @@ public class HighMagicManager {
         while (it.hasNext()) {
             ActiveOrbCast cast = it.next();
             int t = cast.age++;
+            ServerPlayer caster = cast.level.getServer().getPlayerList().getPlayer(cast.casterId);
 
             if (t < cast.castTicks) {
-                // Converging spiral ritual particles
                 double progress = t / (double) cast.castTicks;
-                double radius = 1.6 * (1.0 - progress) + 0.15;
+                double radius = 1.5 * (1.0 - progress) + 0.15;
                 for (int k = 0; k < 3; k++) {
                     double angle = t * 0.45 + k * (Math.PI * 2.0 / 3.0);
                     double px = cast.pos.x + Math.cos(angle) * radius;
-                    double py = cast.pos.y + Math.sin(t * 0.35 + k) * 0.35 * (1.0 - progress);
+                    double py = cast.pos.y + Math.sin(t * 0.35 + k) * 0.32 * (1.0 - progress);
                     double pz = cast.pos.z + Math.sin(angle) * radius;
                     cast.level.sendParticles(cast.element.dust, px, py, pz, 1, 0.02, 0.02, 0.02, 0.0);
                 }
                 if (t % 2 == 0) {
-                    cast.level.sendParticles(ParticleTypes.END_ROD, cast.pos.x, cast.pos.y, cast.pos.z, 1, 0.25, 0.25, 0.25, 0.02);
+                    cast.level.sendParticles(ParticleTypes.END_ROD, cast.pos.x, cast.pos.y, cast.pos.z, 1, 0.22, 0.22, 0.22, 0.02);
                 }
-                if (t == 0 || t == 8 || t == 16) {
+                if (t == 0 || t == 7 || t == 14) {
                     cast.level.playSound(null, cast.pos.x, cast.pos.y, cast.pos.z,
                             SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 0.85F + (float) progress * 0.65F);
                 }
-            } else if (t == cast.castTicks) {
-                // Materialization burst
-                cast.level.sendParticles(ParticleTypes.FLASH, cast.pos.x, cast.pos.y, cast.pos.z, 1, 0, 0, 0, 0);
-                cast.level.sendParticles(cast.element.dust, cast.pos.x, cast.pos.y, cast.pos.z, 28, 0.35, 0.35, 0.35, 0.12);
-                cast.level.sendParticles(ParticleTypes.END_ROD, cast.pos.x, cast.pos.y, cast.pos.z, 18, 0.3, 0.3, 0.3, 0.10);
-                cast.level.playSound(null, cast.pos.x, cast.pos.y, cast.pos.z,
-                        SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.25F);
-            } else if (t % 3 == 0) {
-                // Hovering orb ambient aura
-                cast.level.sendParticles(cast.element.ambient, cast.pos.x, cast.pos.y, cast.pos.z, 2, 0.25, 0.25, 0.25, 0.02);
-                cast.level.sendParticles(cast.element.dust, cast.pos.x, cast.pos.y, cast.pos.z, 2, 0.22, 0.22, 0.22, 0.0);
+                continue;
             }
 
+            if (!cast.launched) {
+                cast.launched = true;
+                Vec3 dir = caster != null ? caster.getLookAngle() : new Vec3(0, 0, 1);
+                if (caster != null) {
+                    cast.pos = caster.getEyePosition().add(dir.scale(1.6));
+                }
+                cast.velocity = dir.normalize().scale(0.90);
+
+                cast.level.sendParticles(ParticleTypes.FLASH, cast.pos.x, cast.pos.y, cast.pos.z, 1, 0, 0, 0, 0);
+                cast.level.playSound(null, cast.pos.x, cast.pos.y, cast.pos.z,
+                        SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, 1.0F, 0.9F);
+
+                if (caster != null) {
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new HighMagicLaunchPayload(
+                            cast.castId, cast.pos.x, cast.pos.y, cast.pos.z,
+                            cast.velocity.x, cast.velocity.y, cast.velocity.z
+                    ));
+                }
+            }
+
+            // Projectile flight & collision check
+            Vec3 nextPos = cast.pos.add(cast.velocity);
+            LivingEntity hitEntity = findHitEntity(cast, caster, nextPos);
+            if (hitEntity != null) {
+                onEntityImpact(cast, caster, hitEntity);
+                sendImpact(cast, caster);
+                it.remove();
+                continue;
+            }
+
+            BlockHitResult blockHit = cast.level.clip(new ClipContext(
+                    cast.pos, nextPos, ClipContext.Block.COLLIDER,
+                    cast.element == OrbElement.FIRE ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE,
+                    caster != null ? caster : null
+            ));
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                onBlockImpact(cast, caster, blockHit);
+                sendImpact(cast, caster);
+                it.remove();
+                continue;
+            }
+
+            cast.pos = nextPos;
+            cast.level.sendParticles(cast.element.ambient, cast.pos.x, cast.pos.y, cast.pos.z, 2, 0.12, 0.12, 0.12, 0.02);
+            cast.level.sendParticles(cast.element.dust, cast.pos.x, cast.pos.y, cast.pos.z, 2, 0.10, 0.10, 0.10, 0.0);
+
             if (cast.age >= cast.totalTicks) {
+                sendImpact(cast, caster);
                 it.remove();
             }
+        }
+    }
+
+    private static LivingEntity findHitEntity(ActiveOrbCast cast, ServerPlayer caster, Vec3 nextPos) {
+        AABB searchBox = new AABB(cast.pos, nextPos).inflate(0.65);
+        LivingEntity closest = null;
+        double closestDist = Double.MAX_VALUE;
+        for (Entity entity : cast.level.getEntities(caster, searchBox, e -> e instanceof LivingEntity && e.isAlive())) {
+            AABB entityBox = entity.getBoundingBox().inflate(0.35);
+            Optional<Vec3> hit = entityBox.clip(cast.pos, nextPos);
+            if (hit.isPresent() || entityBox.contains(cast.pos)) {
+                double dist = cast.pos.distanceToSqr(entity.position());
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = (LivingEntity) entity;
+                }
+            }
+        }
+        return closest;
+    }
+
+    private static void onEntityImpact(ActiveOrbCast cast, ServerPlayer caster, LivingEntity target) {
+        var source = caster != null ? caster.damageSources().indirectMagic(caster, caster) : cast.level.damageSources().magic();
+        Vec3 kb = new Vec3(cast.velocity.x, 0.25, cast.velocity.z).normalize();
+
+        switch (cast.element) {
+            case WATER -> {
+                target.hurt(source, 5.0F);
+                target.clearFire();
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                target.push(kb.x * 0.55, 0.22, kb.z * 0.55);
+                cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.0F, 1.1F);
+            }
+            case FIRE -> {
+                target.hurt(source, 6.0F);
+                target.igniteForSeconds(5);
+                target.push(kb.x * 0.45, 0.20, kb.z * 0.45);
+                cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+            case EARTH -> {
+                target.hurt(source, 8.0F);
+                target.push(kb.x * 0.95, 0.35, kb.z * 0.95);
+                cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 1.1F, 0.8F);
+            }
+        }
+        spawnImpactBurst(cast, target.position().add(0, target.getBbHeight() * 0.5, 0));
+    }
+
+    private static void onBlockImpact(ActiveOrbCast cast, ServerPlayer caster, BlockHitResult hit) {
+        BlockPos hitPos = hit.getBlockPos();
+        Direction face = hit.getDirection();
+        BlockPos placePos = hitPos.relative(face);
+        BlockState hitState = cast.level.getBlockState(hitPos);
+
+        switch (cast.element) {
+            case FIRE -> {
+                // Ignite TNT, unlit campfires, melt ice/snow, or place fire
+                if (hitState.is(Blocks.TNT)) {
+                    cast.level.removeBlock(hitPos, false);
+                    PrimedTnt tnt = new PrimedTnt(cast.level, hitPos.getX() + 0.5, hitPos.getY(), hitPos.getZ() + 0.5, caster);
+                    cast.level.addFreshEntity(tnt);
+                    cast.level.playSound(null, hitPos, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                } else if (hitState.getBlock() instanceof CampfireBlock && !hitState.getValue(CampfireBlock.LIT)) {
+                    cast.level.setBlock(hitPos, hitState.setValue(CampfireBlock.LIT, true), 3);
+                } else if (hitState.is(Blocks.ICE) || hitState.is(Blocks.FROSTED_ICE)) {
+                    cast.level.setBlock(hitPos, Blocks.WATER.defaultBlockState(), 3);
+                } else if (hitState.is(Blocks.SNOW) || hitState.is(Blocks.SNOW_BLOCK)) {
+                    cast.level.removeBlock(hitPos, false);
+                } else if (hitState.getFluidState().is(Fluids.WATER) || hitState.getFluidState().is(Fluids.FLOWING_WATER)) {
+                    cast.level.playSound(null, hitPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.9F, 1.2F);
+                    cast.level.sendParticles(ParticleTypes.CLOUD, hitPos.getX() + 0.5, hitPos.getY() + 1.0, hitPos.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.04);
+                } else if (BaseFireBlock.canBePlacedAt(cast.level, placePos, face)) {
+                    cast.level.setBlock(placePos, BaseFireBlock.getState(cast.level, placePos), 11);
+                }
+                cast.level.playSound(null, hitPos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.9F, 1.0F);
+            }
+            case WATER -> {
+                // Extinguish fire, cool lava, hydrate farmland, convert dirt -> mud
+                for (BlockPos p : BlockPos.betweenClosed(hitPos.offset(-2, -2, -2), hitPos.offset(2, 2, 2))) {
+                    BlockState s = cast.level.getBlockState(p);
+                    if (s.is(BlockTags.FIRE)) {
+                        cast.level.removeBlock(p, false);
+                        cast.level.playSound(null, p, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 1.2F);
+                    } else if (s.getBlock() instanceof CampfireBlock && s.getValue(CampfireBlock.LIT)) {
+                        cast.level.setBlock(p, s.setValue(CampfireBlock.LIT, false), 3);
+                    } else if (s.is(Blocks.LAVA)) {
+                        boolean source = s.getFluidState().isSource();
+                        cast.level.setBlock(p, (source ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState(), 3);
+                        cast.level.playSound(null, p, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 1.0F);
+                    } else if (s.getBlock() instanceof FarmBlock && s.getValue(FarmBlock.MOISTURE) < 7) {
+                        cast.level.setBlock(p, s.setValue(FarmBlock.MOISTURE, 7), 2);
+                    }
+                }
+                if (hitState.is(Blocks.DIRT)) {
+                    cast.level.setBlock(hitPos, Blocks.MUD.defaultBlockState(), 3);
+                } else if (hitState.getBlock() instanceof ConcretePowderBlock) {
+                    cast.level.levelEvent(2001, hitPos, net.minecraft.world.level.block.Block.getId(hitState));
+                }
+                cast.level.playSound(null, hitPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.9F, 1.1F);
+            }
+            case EARTH -> {
+                // Shatter fragile blocks, crack stone, or place dirt on impact
+                if (hitState.is(Blocks.GLASS) || hitState.is(Blocks.GLASS_PANE) || hitState.is(Blocks.ICE)
+                        || hitState.is(BlockTags.LEAVES) || hitState.is(BlockTags.FLOWERS)) {
+                    cast.level.destroyBlock(hitPos, true, caster);
+                } else if (hitState.is(Blocks.STONE)) {
+                    cast.level.setBlock(hitPos, Blocks.COBBLESTONE.defaultBlockState(), 3);
+                } else if (hitState.is(Blocks.GRASS_BLOCK)) {
+                    cast.level.setBlock(hitPos, Blocks.DIRT.defaultBlockState(), 3);
+                } else if (cast.level.getBlockState(placePos).canBeReplaced()) {
+                    cast.level.setBlock(placePos, Blocks.DIRT.defaultBlockState(), 3);
+                }
+                cast.level.playSound(null, hitPos, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
+        }
+        spawnImpactBurst(cast, hit.getLocation());
+    }
+
+    private static void spawnImpactBurst(ActiveOrbCast cast, Vec3 at) {
+        cast.level.sendParticles(cast.element.ambient, at.x, at.y, at.z, 24, 0.4, 0.4, 0.4, 0.12);
+        cast.level.sendParticles(cast.element.dust, at.x, at.y, at.z, 20, 0.35, 0.35, 0.35, 0.10);
+    }
+
+    private static void sendImpact(ActiveOrbCast cast, ServerPlayer caster) {
+        if (caster != null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new HighMagicImpactPayload(cast.castId));
         }
     }
 
