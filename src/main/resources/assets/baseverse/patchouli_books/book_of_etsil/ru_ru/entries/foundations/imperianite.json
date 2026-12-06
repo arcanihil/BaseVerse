@@ -14,5 +14,6 @@
     "icon":  "baseverse:imperianite",
     "category":  "baseverse:foundations",
     "name":  "Империанит",
-    "sortnum":  3
+    "sortnum":  3,
+    "advancement":  "baseverse:foundations_discovered"
 }

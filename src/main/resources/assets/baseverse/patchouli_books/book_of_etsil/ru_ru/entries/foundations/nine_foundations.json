@@ -16,5 +16,6 @@
     "icon":  "baseverse:foundation_ideal",
     "category":  "baseverse:foundations",
     "name":  "Система Девяти Основ",
-    "sortnum":  0
+    "sortnum":  0,
+    "advancement":  "baseverse:foundations_discovered"
 }

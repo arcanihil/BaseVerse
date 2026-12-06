@@ -13,5 +13,6 @@
     "icon":  "baseverse:foundation_destruction",
     "category":  "baseverse:foundations",
     "name":  "Destruction \u0026 Core",
-    "sortnum":  1
+    "sortnum":  1,
+    "advancement":  "baseverse:foundations_discovered"
 }

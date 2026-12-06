@@ -1,12 +1,17 @@
 {
+    "name":  "Origin of Mechanics",
+    "sortnum":  0,
+    "advancement":  "baseverse:path/technical",
+    "icon":  "minecraft:piston",
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(2)Zontanian Empire$().$(br2)Their technology appears miraculous, yet rests on precise calculation and pure laws of the world. Like all paths, it interacts with the Forces — through machines and energy.$(br2)Blueprints for your first devices will appear here.",
+                      "text":  "Welcome to the path of the $(2)Zontanian Empire$().$(br2)Their technology appears miraculous, yet rests on precise calculation and pure laws of the world.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "Like all paths, it interacts with the Forces — through machines and energy.$(br2)Blueprints for your first devices will appear here.",
                       "type":  "patchouli:text"
                   }
               ],
-    "icon":  "minecraft:piston",
-    "category":  "baseverse:tech_mechanics",
-    "name":  "Origin of Mechanics",
-    "sortnum":  0
+    "category":  "baseverse:tech_mechanics"
 }

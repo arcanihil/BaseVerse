@@ -12,5 +12,6 @@
     "icon":  "baseverse:foundation_symmetry",
     "category":  "baseverse:foundations",
     "name":  "Foundation Blocks",
-    "sortnum":  2
+    "sortnum":  2,
+    "advancement":  "baseverse:foundations_discovered"
 }

@@ -1,11 +1,15 @@
 {
     "pages":  [
                   {
-                      "text":  "In the $(l)Cluster of Zero Alternatives$(), three Empires walked different paths — and so shall you choose one of them.$(br2)$(li)$(5)Magic — The Magical Empire of Perfectum$()$(br)Its Emperor is the most powerful Mage in existence. You will learn to cast spells, weave miracles, and manipulate reality with your thought.",
+                      "text":  "In the $(l)Cluster of Zero Alternatives$(), three Empires walked different paths — and so shall you choose one.$(br2)$(li)$(5)Magic — Empire of Perfectum$()$(br)Its Emperor is the greatest Mage. Learn to cast spells and bend reality by thought.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "$(li)$(2)Technology — The Zontanian Empire$()$(br)An ancient mighty Empire that stepped beyond the Zero Cluster. Their technologies are indistinguishable from miracles, yet still run on pure laws of the world.$(br2)$(li)$(d)Technomagic — The Great Serbian Empire$()$(br)In an alternate world, a young future emperor chanced upon this very book. Magic was scarce in his universe, yet it existed — so he fused it with technology and built a great Empire.",
+                      "text":  "$(li)$(2)Technology — Zontanian Empire$()$(br)An ancient Empire beyond the Zero Cluster. Their tech looks like miracles, yet runs on pure laws of the world.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(li)$(d)Technomagic — Great Serbian Empire$()$(br)In an alternate world, a future emperor found this book. Magic was scarce, so he fused it with technology.",
                       "type":  "patchouli:text"
                   }
               ],
