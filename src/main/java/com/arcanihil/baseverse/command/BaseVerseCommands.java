@@ -1,6 +1,8 @@
 package com.arcanihil.baseverse.command;
 
+import com.arcanihil.baseverse.BaseVerseConfig;
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModGameRules;
 import com.arcanihil.baseverse.block.foundation.FoundationCreationBlock;
 import com.arcanihil.baseverse.path.PathManager;
 import com.arcanihil.baseverse.path.StudyPath;
@@ -29,7 +31,10 @@ public class BaseVerseCommands {
                 .then(Commands.literal("creation")
                         .then(Commands.literal("stop")
                                 .executes(ctx -> {
-                                    FoundationCreationBlock.setSpreadEnabled(false);
+                                    BaseVerseConfig.CREATION_SPREAD_ENABLED.set(false);
+                                    BaseVerseConfig.CREATION_SPREAD_ENABLED.save();
+                                    ctx.getSource().getLevel().getGameRules().getRule(ModGameRules.CREATION_SPREAD)
+                                            .set(false, ctx.getSource().getServer());
                                     ctx.getSource().sendSuccess(
                                             () -> Component.translatable("command.baseverse.creation.stopped"),
                                             true
@@ -38,7 +43,10 @@ public class BaseVerseCommands {
                                 }))
                         .then(Commands.literal("start")
                                 .executes(ctx -> {
-                                    FoundationCreationBlock.setSpreadEnabled(true);
+                                    BaseVerseConfig.CREATION_SPREAD_ENABLED.set(true);
+                                    BaseVerseConfig.CREATION_SPREAD_ENABLED.save();
+                                    ctx.getSource().getLevel().getGameRules().getRule(ModGameRules.CREATION_SPREAD)
+                                            .set(true, ctx.getSource().getServer());
                                     ctx.getSource().sendSuccess(
                                             () -> Component.translatable("command.baseverse.creation.started"),
                                             true
@@ -47,7 +55,7 @@ public class BaseVerseCommands {
                                 }))
                         .then(Commands.literal("status")
                                 .executes(ctx -> {
-                                    boolean enabled = FoundationCreationBlock.isSpreadEnabled();
+                                    boolean enabled = FoundationCreationBlock.isSpreadEnabled(ctx.getSource().getLevel());
                                     ctx.getSource().sendSuccess(
                                             () -> Component.translatable(enabled
                                                     ? "command.baseverse.creation.status.on"

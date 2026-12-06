@@ -248,7 +248,7 @@ public class FoundationCurseManager {
                 }
 
                 // After covering the player, Creation begins spreading around them
-                if (curse.tick >= 36 && curse.tick % 6 == 0 && FoundationCreationBlock.isSpreadEnabled()) {
+                if (curse.tick >= 36 && curse.tick % 6 == 0 && FoundationCreationBlock.isSpreadEnabled(level)) {
                     BlockPos origin = player.blockPosition();
                     for (int attempt = 0; attempt < 8; attempt++) {
                         BlockPos candidate = origin.offset(

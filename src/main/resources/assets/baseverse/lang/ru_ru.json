@@ -38,6 +38,14 @@
   "command.baseverse.creation.status.on": "Распространение Созидания сейчас ВКЛЮЧЕНО.",
   "command.baseverse.creation.status.off": "Распространение Созидания сейчас ОСТАНОВЛЕНО.",
 
+  "gamerule.baseverseCreationSpread": "BaseVerse: Распространение Созидания",
+  "gamerule.baseverseCreationSpread.description": "Включает или отключает распространение блоков Основы: Созидание.",
+  "gamerule.baseverseCreationMaxPerTick": "BaseVerse: Лимит генерации Созидания за раз",
+  "gamerule.baseverseCreationMaxPerTick.description": "Максимум блоков Созидания, которые могут появиться за 1 тик во всём мире.",
+  "baseverse.configuration.creation": "Основа: Созидание",
+  "config.baseverse.creation_spread_enabled": "Включить распространение Созидания",
+  "config.baseverse.creation_max_per_tick": "Макс. блоков Созидания за раз (во всём мире)",
+
   "tooltip.baseverse.foundation": "Основа: %s",
   "foundation.baseverse.destruction": "Разрушение",
   "foundation.baseverse.ideal": "Идеал",

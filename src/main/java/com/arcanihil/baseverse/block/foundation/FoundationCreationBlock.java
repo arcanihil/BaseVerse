@@ -1,6 +1,8 @@
 package com.arcanihil.baseverse.block.foundation;
 
+import com.arcanihil.baseverse.BaseVerseConfig;
 import com.arcanihil.baseverse.ModBlocks;
+import com.arcanihil.baseverse.ModGameRules;
 import com.arcanihil.baseverse.fluid.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,35 +17,57 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Block that infinitely spreads by generating 1 copy of itself in an adjacent
- * replaceable position per tick cycle, without overwriting Primordial fluid.
+ * Block that spreads by generating copies in adjacent replaceable positions,
+ * capped globally per tick across the world via GameRule & ModConfig.
  */
 public class FoundationCreationBlock extends Block {
     private static final int TICK_INTERVAL = 20;
-    private static volatile boolean spreadEnabled = true;
+    private static long lastSpreadGameTime = Long.MIN_VALUE;
+    private static int createdThisTick = 0;
 
     public FoundationCreationBlock(Properties properties) {
         super(properties);
     }
 
-    public static boolean isSpreadEnabled() {
-        return spreadEnabled;
+    public static boolean isSpreadEnabled(ServerLevel level) {
+        return BaseVerseConfig.CREATION_SPREAD_ENABLED.get()
+                && level.getGameRules().getBoolean(ModGameRules.CREATION_SPREAD);
     }
 
-    public static void setSpreadEnabled(boolean enabled) {
-        spreadEnabled = enabled;
+    public static int getMaxPerTick(ServerLevel level) {
+        int cfg = BaseVerseConfig.CREATION_MAX_PER_TICK.get();
+        int rule = level.getGameRules().getInt(ModGameRules.CREATION_MAX_PER_TICK);
+        return Math.max(0, Math.min(cfg, rule));
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide && spreadEnabled) {
+        if (!level.isClientSide && level instanceof ServerLevel serverLevel && isSpreadEnabled(serverLevel)) {
             level.scheduleTick(pos, this, TICK_INTERVAL);
         }
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!spreadEnabled) {
+        if (!isSpreadEnabled(level)) {
+            return;
+        }
+
+        int maxPerTick = getMaxPerTick(level);
+        if (maxPerTick <= 0) {
+            level.scheduleTick(pos, this, TICK_INTERVAL + random.nextInt(5));
+            return;
+        }
+
+        long now = level.getGameTime();
+        if (now != lastSpreadGameTime) {
+            lastSpreadGameTime = now;
+            createdThisTick = 0;
+        }
+
+        if (createdThisTick >= maxPerTick) {
+            // World-wide cap for this tick reached; try again on a staggered cycle
+            level.scheduleTick(pos, this, TICK_INTERVAL + random.nextInt(6));
             return;
         }
 
@@ -59,6 +83,7 @@ public class FoundationCreationBlock extends Block {
             return;
         }
 
+        createdThisTick++;
         BlockPos chosen = candidates.get(random.nextInt(candidates.size()));
         level.setBlockAndUpdate(chosen, defaultBlockState());
 

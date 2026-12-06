@@ -38,6 +38,14 @@
   "command.baseverse.creation.status.on": "Creation spread is currently ENABLED.",
   "command.baseverse.creation.status.off": "Creation spread is currently STOPPED.",
 
+  "gamerule.baseverseCreationSpread": "BaseVerse: Creation Spreading",
+  "gamerule.baseverseCreationSpread.description": "Enables or disables spreading of Foundation: Creation blocks.",
+  "gamerule.baseverseCreationMaxPerTick": "BaseVerse: Creation Max Blocks Per Tick",
+  "gamerule.baseverseCreationMaxPerTick.description": "Maximum number of Creation blocks generated per tick across the world.",
+  "baseverse.configuration.creation": "Foundation: Creation",
+  "config.baseverse.creation_spread_enabled": "Enable Creation Spreading",
+  "config.baseverse.creation_max_per_tick": "Max Creation Blocks Per Tick (World-Wide)",
+
   "tooltip.baseverse.foundation": "Foundation: %s",
   "foundation.baseverse.destruction": "Destruction",
   "foundation.baseverse.ideal": "Ideal",
