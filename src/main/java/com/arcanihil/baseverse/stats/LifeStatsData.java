@@ -213,7 +213,7 @@ public record LifeStatsData(
         if (newLevel <= oldLevel) {
             return 0;
         }
-        return (newLevel / 5) - (oldLevel / 5);
+        return newLevel - oldLevel;
     }
 
     public LifeStatsData withMagic(AspectStat nextMagic) {
