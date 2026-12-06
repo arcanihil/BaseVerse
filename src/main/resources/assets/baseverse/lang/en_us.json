@@ -25,6 +25,9 @@
   "message.baseverse.path_selected": "You have chosen the path of %s (%s)!",
   "command.baseverse.path.reset": "Your Study Path has been reset.",
   "command.baseverse.path.status": "Current Study Path: %s",
+  "hud.baseverse.magic_essence": "Magical Essence: Lv. %s",
+  "message.baseverse.magic_essence_awakened": "You have awakened your Magical Essence!",
+  "message.baseverse.magic_essence_trained": "Magical Essence grew stronger (+%s XP, Lv. %s).",
 
   "command.baseverse.creation.stopped": "Creation spread has been stopped.",
   "command.baseverse.creation.started": "Creation spread has been resumed.",
@@ -74,6 +77,7 @@
   "block.baseverse.deepslate_ruby_ore": "Deepslate Ruby Ore",
   "block.baseverse.sapphire_ore": "Sapphire Ore",
   "block.baseverse.deepslate_sapphire_ore": "Deepslate Sapphire Ore",
+  "block.baseverse.magic_table": "Magic Table",
 
   "block.baseverse.foundation_destruction": "Foundation: Destruction",
   "block.baseverse.foundation_ideal": "Foundation: Ideal",

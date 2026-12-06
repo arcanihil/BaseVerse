@@ -25,6 +25,9 @@
   "message.baseverse.path_selected": "Вы избрали путь: %s (%s)!",
   "command.baseverse.path.reset": "Ваш Путь изучения сброшен.",
   "command.baseverse.path.status": "Текущий Путь изучения: %s",
+  "hud.baseverse.magic_essence": "Магическая Сущность: Ур. %s",
+  "message.baseverse.magic_essence_awakened": "Вы пробудили свою Магическую Сущность!",
+  "message.baseverse.magic_essence_trained": "Магическая Сущность окрепла (+%s опыта, Ур. %s).",
 
   "command.baseverse.creation.stopped": "Распространение Созидания остановлено.",
   "command.baseverse.creation.started": "Распространение Созидания возобновлено.",
@@ -74,6 +77,7 @@
   "block.baseverse.deepslate_ruby_ore": "Глубинносланцевая рубиновая руда",
   "block.baseverse.sapphire_ore": "Сапфировая руда",
   "block.baseverse.deepslate_sapphire_ore": "Глубинносланцевая сапфировая руда",
+  "block.baseverse.magic_table": "Магический Стол",
 
   "block.baseverse.foundation_destruction": "Основа: Разрушение",
   "block.baseverse.foundation_ideal": "Основа: Идеал",

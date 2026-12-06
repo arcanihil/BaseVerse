@@ -38,6 +38,7 @@ public class ModItems {
     public static final DeferredItem<BlockItem> DEEPSLATE_RUBY_ORE_ITEM = registerBlockItem("deepslate_ruby_ore", ModBlocks.DEEPSLATE_RUBY_ORE);
     public static final DeferredItem<BlockItem> SAPPHIRE_ORE_ITEM = registerBlockItem("sapphire_ore", ModBlocks.SAPPHIRE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_SAPPHIRE_ORE_ITEM = registerBlockItem("deepslate_sapphire_ore", ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_ITEM = registerBlockItem("magic_table", ModBlocks.MAGIC_TABLE);
 
     // 9 Foundation BlockItems / Bucket
     public static final DeferredItem<BlockItem> FOUNDATION_DESTRUCTION_ITEM = registerBlockItem("foundation_destruction", ModBlocks.FOUNDATION_DESTRUCTION);

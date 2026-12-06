@@ -1,6 +1,7 @@
 package com.arcanihil.baseverse.path;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.magic.MagicEssenceData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -18,6 +19,14 @@ public class ModAttachments {
             ATTACHMENT_TYPES.register("study_path", () ->
                     AttachmentType.builder(() -> StudyPath.NONE)
                             .serialize(StudyPath.CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<MagicEssenceData>> MAGIC_ESSENCE =
+            ATTACHMENT_TYPES.register("magic_essence", () ->
+                    AttachmentType.builder(() -> MagicEssenceData.DEFAULT)
+                            .serialize(MagicEssenceData.CODEC)
                             .copyOnDeath()
                             .build()
             );

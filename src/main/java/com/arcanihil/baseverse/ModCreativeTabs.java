@@ -62,6 +62,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.IMPERIANITE.get());
                         output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
                         output.accept(ModItems.PATH_SEAL.get());
+                        output.accept(ModItems.MAGIC_TABLE_ITEM.get());
                     })
                     .build());
 

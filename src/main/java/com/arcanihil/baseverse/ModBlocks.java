@@ -9,6 +9,7 @@ import com.arcanihil.baseverse.block.foundation.FoundationNothingnessBlock;
 import com.arcanihil.baseverse.block.foundation.FoundationSymmetryBlock;
 import com.arcanihil.baseverse.fluid.ModFluids;
 import com.arcanihil.baseverse.fluid.PrimordialLiquidBlock;
+import com.arcanihil.baseverse.magic.MagicTableBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.level.block.Block;
@@ -57,6 +58,17 @@ public class ModBlocks {
     public static final DeferredBlock<Block> DEEPSLATE_RUBY_ORE = registerOreBlock("deepslate_ruby_ore", true);
     public static final DeferredBlock<Block> SAPPHIRE_ORE = registerOreBlock("sapphire_ore", false);
     public static final DeferredBlock<Block> DEEPSLATE_SAPPHIRE_ORE = registerOreBlock("deepslate_sapphire_ore", true);
+
+    // Magic Path blocks
+    public static final DeferredBlock<Block> MAGIC_TABLE = BLOCKS.register(
+            "magic_table",
+            () -> new MagicTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.5F)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD))
+    );
 
     // 9 Foundation blocks
     public static final DeferredBlock<Block> FOUNDATION_DESTRUCTION = BLOCKS.register(

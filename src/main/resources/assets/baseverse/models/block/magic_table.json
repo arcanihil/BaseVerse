@@ -1,0 +1,71 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "planks": "minecraft:block/birch_planks",
+    "log": "minecraft:block/stripped_birch_log",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": [
+    {
+      "name": "tabletop",
+      "from": [1, 12, 1],
+      "to": [15, 16, 15],
+      "faces": {
+        "north": { "uv": [1, 0, 15, 4], "texture": "#planks" },
+        "south": { "uv": [1, 0, 15, 4], "texture": "#planks" },
+        "west":  { "uv": [1, 0, 15, 4], "texture": "#planks" },
+        "east":  { "uv": [1, 0, 15, 4], "texture": "#planks" },
+        "up":    { "uv": [1, 1, 15, 15], "texture": "#planks" },
+        "down":  { "uv": [1, 1, 15, 15], "texture": "#planks" }
+      }
+    },
+    {
+      "name": "leg_nw",
+      "from": [2, 0, 2],
+      "to": [4, 12, 4],
+      "faces": {
+        "north": { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "south": { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "west":  { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "east":  { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "down":  { "uv": [2, 2, 4, 4], "texture": "#log" }
+      }
+    },
+    {
+      "name": "leg_ne",
+      "from": [12, 0, 2],
+      "to": [14, 12, 4],
+      "faces": {
+        "north": { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "south": { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "west":  { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "east":  { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "down":  { "uv": [12, 2, 14, 4], "texture": "#log" }
+      }
+    },
+    {
+      "name": "leg_sw",
+      "from": [2, 0, 12],
+      "to": [4, 12, 14],
+      "faces": {
+        "north": { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "south": { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "west":  { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "east":  { "uv": [2, 4, 4, 16], "texture": "#log" },
+        "down":  { "uv": [2, 12, 4, 14], "texture": "#log" }
+      }
+    },
+    {
+      "name": "leg_se",
+      "from": [12, 0, 12],
+      "to": [14, 12, 14],
+      "faces": {
+        "north": { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "south": { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "west":  { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "east":  { "uv": [12, 4, 14, 16], "texture": "#log" },
+        "down":  { "uv": [12, 12, 14, 14], "texture": "#log" }
+      }
+    }
+  ]
+}
