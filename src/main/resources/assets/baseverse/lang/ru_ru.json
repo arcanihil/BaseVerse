@@ -42,6 +42,16 @@
   "foundation.baseverse.nothingness": "Ничто",
   "foundation.baseverse.primordial": "Первичность",
 
+  "death.attack.baseverse.foundation.destruction": "%1$s рассыпался в прах под алыми разломами Разрушения",
+  "death.attack.baseverse.foundation.ideal": "%1$s застыл в вечном совершенстве, став частью Идеала",
+  "death.attack.baseverse.foundation.maximum": "%1$s был разорван изнутри абсолютом Максимума",
+  "death.attack.baseverse.foundation.creation": "%1$s оказался поглощён бесконечным ростом Созидания",
+  "death.attack.baseverse.foundation.sin": "%1$s был утянут цепями в бездну под тяжестью Греха",
+  "death.attack.baseverse.foundation.symmetry": "%1$s раскололся на идеальные осколки по закону Симметрии",
+  "death.attack.baseverse.foundation.holiness": "%1$s был раздавлен сиянием небесных щитов Святости",
+  "death.attack.baseverse.foundation.nothingness": "%1$s канул в бездну Ничто, оставив лишь пустоту",
+  "death.attack.baseverse.foundation.primordial": "%1$s растворился в первородной жиже Первичности",
+
   "item.baseverse.ruby": "Рубин",
   "item.baseverse.malachite": "Малахит",
   "item.baseverse.pyrite": "Пирит",

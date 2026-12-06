@@ -366,7 +366,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.8F, 1.2F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_DESTRUCTION.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case IDEAL -> {
                 consumeOneItem(player, ModItems.FOUNDATION_IDEAL_ITEM.get());
@@ -376,7 +376,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 1.25F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_IDEAL.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case MAXIMUM -> {
                 consumeOneItem(player, ModItems.FOUNDATION_MAXIMUM_ITEM.get());
@@ -387,7 +387,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 0.6F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_MAXIMUM.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case CREATION -> {
                 consumeOneItem(player, ModItems.FOUNDATION_CREATION_ITEM.get());
@@ -397,7 +397,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_CREATION.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case SIN -> {
                 consumeOneItem(player, ModItems.FOUNDATION_SIN_ITEM.get());
@@ -408,7 +408,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SIN.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case SYMMETRY -> {
                 consumeOneItem(player, ModItems.FOUNDATION_SYMMETRY_ITEM.get());
@@ -418,7 +418,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.9F, 1.2F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_SYMMETRY.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case HOLINESS -> {
                 consumeOneItem(player, ModItems.FOUNDATION_HOLINESS_ITEM.get());
@@ -428,7 +428,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.9F, 1.4F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_HOLINESS.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case NOTHINGNESS -> {
                 consumeOneItem(player, ModItems.FOUNDATION_NOTHINGNESS_ITEM.get());
@@ -437,7 +437,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9F, 0.5F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_NOTHINGNESS.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
             case PRIMORDIAL -> {
                 consumeOneItem(player, ModItems.PRIMORDIAL_OOZE.get());
@@ -447,7 +447,7 @@ public class FoundationCurseManager {
                 level.playSound(null, pos, SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.6F, 0.55F);
 
                 level.setBlockAndUpdate(pos, ModBlocks.FOUNDATION_PRIMORDIAL.get().defaultBlockState());
-                player.kill();
+                player.hurt(ModDamageTypes.of(level, curse.foundation), Float.MAX_VALUE);
             }
         }
     }

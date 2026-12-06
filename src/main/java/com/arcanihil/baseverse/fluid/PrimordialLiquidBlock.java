@@ -1,5 +1,7 @@
 package com.arcanihil.baseverse.fluid;
 
+import com.arcanihil.baseverse.foundation.Foundation;
+import com.arcanihil.baseverse.foundation.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +28,7 @@ public class PrimordialLiquidBlock extends LiquidBlock {
                 return;
             }
             BlockPos deathPos = living.blockPosition();
-            living.kill();
+            living.hurt(ModDamageTypes.of(level, Foundation.PRIMORDIAL), Float.MAX_VALUE);
             BlockState atDeath = level.getBlockState(deathPos);
             if (atDeath.canBeReplaced() || atDeath.getFluidState().getType() == ModFluids.FLOWING_PRIMORDIAL.get()) {
                 level.setBlockAndUpdate(deathPos, defaultBlockState());

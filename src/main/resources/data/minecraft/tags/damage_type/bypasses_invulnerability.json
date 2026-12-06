@@ -1,0 +1,14 @@
+{
+    "replace":  false,
+    "values":  [
+                   "baseverse:foundation_destruction",
+                   "baseverse:foundation_ideal",
+                   "baseverse:foundation_maximum",
+                   "baseverse:foundation_creation",
+                   "baseverse:foundation_sin",
+                   "baseverse:foundation_symmetry",
+                   "baseverse:foundation_holiness",
+                   "baseverse:foundation_nothingness",
+                   "baseverse:foundation_primordial"
+               ]
+}

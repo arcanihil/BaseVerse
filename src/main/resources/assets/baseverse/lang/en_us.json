@@ -42,6 +42,16 @@
   "foundation.baseverse.nothingness": "Nothingness",
   "foundation.baseverse.primordial": "Primordial",
 
+  "death.attack.baseverse.foundation.destruction": "%1$s shattered into dust beneath the scarlet fractures of Destruction",
+  "death.attack.baseverse.foundation.ideal": "%1$s froze in eternal perfection, becoming part of Ideal",
+  "death.attack.baseverse.foundation.maximum": "%1$s was torn apart from within by the absolute weight of Maximum",
+  "death.attack.baseverse.foundation.creation": "%1$s was consumed by the endless growth of Creation",
+  "death.attack.baseverse.foundation.sin": "%1$s was dragged by chains into the abyss beneath the weight of Sin",
+  "death.attack.baseverse.foundation.symmetry": "%1$s shattered into symmetrical shards by the law of Symmetry",
+  "death.attack.baseverse.foundation.holiness": "%1$s was crushed by the radiant shields of Holiness",
+  "death.attack.baseverse.foundation.nothingness": "%1$s vanished into the abyss of Nothingness",
+  "death.attack.baseverse.foundation.primordial": "%1$s dissolved into the primordial ooze of Primordial",
+
   "item.baseverse.ruby": "Ruby",
   "item.baseverse.malachite": "Malachite",
   "item.baseverse.pyrite": "Pyrite",

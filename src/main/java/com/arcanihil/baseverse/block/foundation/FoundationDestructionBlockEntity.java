@@ -1,6 +1,8 @@
 package com.arcanihil.baseverse.block.foundation;
 
 import com.arcanihil.baseverse.ModBlocks;
+import com.arcanihil.baseverse.foundation.Foundation;
+import com.arcanihil.baseverse.foundation.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -163,7 +165,7 @@ public class FoundationDestructionBlockEntity extends BlockEntity {
         List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, box,
                 living -> living.isAlive() && !(living instanceof Player p && (p.isCreative() || p.isSpectator())));
         for (LivingEntity living : entities) {
-            living.kill();
+            living.hurt(ModDamageTypes.of(level, Foundation.DESTRUCTION), Float.MAX_VALUE);
         }
     }
 
