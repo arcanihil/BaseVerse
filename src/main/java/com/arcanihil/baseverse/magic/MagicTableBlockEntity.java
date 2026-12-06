@@ -20,6 +20,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -73,9 +75,17 @@ public class MagicTableBlockEntity extends BlockEntity {
     }
 
     public void concentrate(ServerPlayer player) {
-        if (book.isEmpty() || !(level instanceof ServerLevel serverLevel)) {
+        if (book.isEmpty() || !book.is(Items.ENCHANTED_BOOK) || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
+
+        LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
+        if (current.magic().exhausted()) {
+            serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35F, 0.9F);
+            player.displayClientMessage(Component.translatable("message.baseverse.magic_exhausted_locked"), true);
+            return;
+        }
+
         concentration = Math.min(MAX_CONCENTRATION, concentration + 6);
 
         // Spiral arcane particles from the book toward the player
@@ -119,11 +129,17 @@ public class MagicTableBlockEntity extends BlockEntity {
 
         LifeStatsData current = player.getData(ModAttachments.LIFE_STATS.get());
         boolean wasAwakened = current.magic().unlocked();
+        int gainedXp = wasAwakened ? current.magic().calculateEarlyMethodXp(35) : 0;
         LifeStatsData.AspectStat updatedMagic = wasAwakened
-                ? current.magic().addXp(35).addExhaustion(20.0F)
-                : current.magic().unlock().addExhaustion(15.0F);
+                ? current.magic().addXp(gainedXp).addExhaustion(25.0F)
+                : current.magic().unlock().addExhaustion(20.0F);
         LifeStatsData updated = current.withMagic(updatedMagic);
         LifeStatsManager.sync(player, updated);
+
+        if (updatedMagic.exhausted()) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false));
+            player.displayClientMessage(Component.translatable("message.baseverse.magic_exhausted_triggered"), true);
+        }
 
         double cx = worldPosition.getX() + 0.5;
         double cy = worldPosition.getY() + 1.2;
@@ -136,7 +152,7 @@ public class MagicTableBlockEntity extends BlockEntity {
             player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_awakened"));
         } else {
             serverLevel.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.9F, 1.2F);
-            player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_trained", 35, updatedMagic.level()));
+            player.sendSystemMessage(Component.translatable("message.baseverse.magic_essence_trained", gainedXp, updatedMagic.level()));
         }
     }
 

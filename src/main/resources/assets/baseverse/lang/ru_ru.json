@@ -94,5 +94,12 @@
   "hud.baseverse.stat.soul": "Душа",
   "hud.baseverse.stat.body": "Тело",
   "hud.baseverse.stat.mind": "Разум",
-  "hud.baseverse.stat_level": "Ур. %s"
+  "hud.baseverse.stat_level": "Ур. %s",
+  "hud.baseverse.stat_recovering": "ИСТОЩ.",
+
+  "message.baseverse.magic_exhausted_locked": "Магическая Сущность истощена! Дождитесь полного восстановления.",
+  "message.baseverse.magic_exhausted_triggered": "Вы истощили Магическую Сущность и ослабли!",
+  "message.baseverse.magic_recovered": "Магическая Сущность полностью восстановлена.",
+  "message.baseverse.body_exhausted_triggered": "Ваше тело полностью истощено! Отдохните, чтобы восстановить силы.",
+  "message.baseverse.body_recovered": "Тело полностью восстановлено."
 }

@@ -98,6 +98,10 @@ public class MagicTableBlock extends BaseEntityBlock {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        if (!be.getBook().is(Items.ENCHANTED_BOOK)) {
+            return InteractionResult.PASS;
+        }
+
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             be.concentrate(serverPlayer);
         }

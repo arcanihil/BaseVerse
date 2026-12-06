@@ -94,5 +94,12 @@
   "hud.baseverse.stat.soul": "Soul",
   "hud.baseverse.stat.body": "Body",
   "hud.baseverse.stat.mind": "Mind",
-  "hud.baseverse.stat_level": "Lv. %s"
+  "hud.baseverse.stat_level": "Lv. %s",
+  "hud.baseverse.stat_recovering": "EXHAUST.",
+
+  "message.baseverse.magic_exhausted_locked": "Magical Essence is exhausted! Wait until it fully recovers.",
+  "message.baseverse.magic_exhausted_triggered": "Your Magical Essence is exhausted, leaving you weakened!",
+  "message.baseverse.magic_recovered": "Magical Essence has fully recovered.",
+  "message.baseverse.body_exhausted_triggered": "Your Body is completely exhausted! Rest until you recover.",
+  "message.baseverse.body_recovered": "Your Body has fully recovered."
 }
