@@ -167,6 +167,9 @@
   "spell.baseverse.nv_high_ice.short": "Ice",
   "spell.baseverse.nv_high_ice.desc": "60s freezes water/lava beneath you & blocks magma damage",
 
+  "effect.baseverse.earth_grasp": "Earth Grasp",
+  "effect.baseverse.frost_walk": "Frost Walk",
+
   "screen.baseverse.perks.title": "Skill Tree",
   "screen.baseverse.perks.points": "Skill Points: %s",
   "screen.baseverse.perks.center": "Center",

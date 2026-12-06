@@ -1,6 +1,7 @@
 package com.arcanihil.baseverse.magic.high;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModEffects;
 import com.arcanihil.baseverse.ModItems;
 import com.arcanihil.baseverse.path.ModAttachments;
 import com.arcanihil.baseverse.path.StudyPath;
@@ -37,16 +38,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Handles Non-Verbal High Magic Numpad bindings and the 5 touch/utility spells:
  * Fire (smelt in hand), Water (place source), Air (push mobs ~2 blocks),
- * Earth (10s bare-hand stone harvest), Ice (60s Frost Walk + lava freeze + magma immunity).
+ * Earth (10s bare-hand stone harvest effect), Ice (60s Frost Walk effect + lava freeze + magma immunity).
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
 public class NonVerbalMagicManager {
@@ -57,9 +55,6 @@ public class NonVerbalMagicManager {
             "nv_high_earth",
             "nv_high_ice"
     );
-
-    private static final Map<UUID, Long> EARTH_TOUCH_UNTIL = new HashMap<>();
-    private static final Map<UUID, Long> ICE_WALK_UNTIL = new HashMap<>();
 
     public static void bindSpell(ServerPlayer player, int slot, String spellId) {
         if (slot < 1 || slot > 9) {
@@ -194,9 +189,8 @@ public class NonVerbalMagicManager {
     }
 
     private static boolean castEarthHarvest(ServerPlayer player) {
-        long until = player.serverLevel().getGameTime() + 200L; // 10 seconds
-        EARTH_TOUCH_UNTIL.put(player.getUUID(), until);
-        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 1, true, true));
+        player.addEffect(new MobEffectInstance(ModEffects.EARTH_GRASP, 200, 0, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 1, true, false, false));
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.4, 0.4, 0.4, 0.05);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 0.9F, 0.9F);
         player.displayClientMessage(Component.translatable("message.baseverse.nv_earth_active"), true);
@@ -204,8 +198,7 @@ public class NonVerbalMagicManager {
     }
 
     private static boolean castIceWalk(ServerPlayer player) {
-        long until = player.serverLevel().getGameTime() + 1200L; // 60 seconds
-        ICE_WALK_UNTIL.put(player.getUUID(), until);
+        player.addEffect(new MobEffectInstance(ModEffects.FROST_WALK, 1200, 0, false, true, true));
         player.serverLevel().sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 0.5, player.getZ(), 20, 0.5, 0.3, 0.5, 0.05);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 0.9F, 1.4F);
         player.displayClientMessage(Component.translatable("message.baseverse.nv_ice_active"), true);
@@ -213,13 +206,11 @@ public class NonVerbalMagicManager {
     }
 
     public static boolean hasEarthTouch(ServerPlayer player) {
-        Long until = EARTH_TOUCH_UNTIL.get(player.getUUID());
-        return until != null && player.serverLevel().getGameTime() <= until;
+        return player.hasEffect(ModEffects.EARTH_GRASP);
     }
 
     public static boolean hasIceWalk(ServerPlayer player) {
-        Long until = ICE_WALK_UNTIL.get(player.getUUID());
-        return until != null && player.serverLevel().getGameTime() <= until;
+        return player.hasEffect(ModEffects.FROST_WALK);
     }
 
     @SubscribeEvent

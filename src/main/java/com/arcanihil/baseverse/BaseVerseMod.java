@@ -25,6 +25,7 @@ public class BaseVerseMod {
         ModBlockEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModItems.register(modEventBus);
+        ModEffects.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModDataComponents.register(modEventBus);

@@ -167,6 +167,9 @@
   "spell.baseverse.nv_high_ice.short": "Лёд",
   "spell.baseverse.nv_high_ice.desc": "60 сек. замораживает воду/лаву под ногами и блокирует урон от магмы",
 
+  "effect.baseverse.earth_grasp": "Земляная хватка",
+  "effect.baseverse.frost_walk": "Ледяная поступь",
+
   "screen.baseverse.perks.title": "Древо Прокачки",
   "screen.baseverse.perks.points": "Очки прокачки: %s",
   "screen.baseverse.perks.center": "Центр",
