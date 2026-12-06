@@ -2,14 +2,17 @@ package com.arcanihil.baseverse.network;
 
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.client.HighMagicClientRenderer;
+import com.arcanihil.baseverse.magic.high.NonVerbalMagicManager;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
@@ -123,6 +126,37 @@ public class HighMagicPayloads {
         }
     }
 
+    public record BindNumpadSpellPayload(int slot, String spellId) implements CustomPacketPayload {
+        public static final Type<BindNumpadSpellPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "bind_numpad_spell"));
+
+        public static final StreamCodec<ByteBuf, BindNumpadSpellPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, BindNumpadSpellPayload::slot,
+                ByteBufCodecs.STRING_UTF8, BindNumpadSpellPayload::spellId,
+                BindNumpadSpellPayload::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record CastNonVerbalSpellPayload(int slot) implements CustomPacketPayload {
+        public static final Type<CastNonVerbalSpellPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "cast_nonverbal_spell"));
+
+        public static final StreamCodec<ByteBuf, CastNonVerbalSpellPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CastNonVerbalSpellPayload::slot,
+                CastNonVerbalSpellPayload::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
@@ -141,5 +175,31 @@ public class HighMagicPayloads {
                 HighMagicImpactPayload.STREAM_CODEC,
                 HighMagicClientRenderer::handleImpactPacket
         );
+        registrar.playToServer(
+                BindNumpadSpellPayload.TYPE,
+                BindNumpadSpellPayload.STREAM_CODEC,
+                HighMagicPayloads::handleBindNumpad
+        );
+        registrar.playToServer(
+                CastNonVerbalSpellPayload.TYPE,
+                CastNonVerbalSpellPayload.STREAM_CODEC,
+                HighMagicPayloads::handleCastNonVerbal
+        );
+    }
+
+    private static void handleBindNumpad(BindNumpadSpellPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                NonVerbalMagicManager.bindSpell(player, payload.slot(), payload.spellId());
+            }
+        });
+    }
+
+    private static void handleCastNonVerbal(CastNonVerbalSpellPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                NonVerbalMagicManager.castSlot(player, payload.slot());
+            }
+        });
     }
 }

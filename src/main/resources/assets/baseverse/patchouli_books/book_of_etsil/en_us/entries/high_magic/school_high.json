@@ -7,11 +7,15 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Awaken $(5)Magical Essence$(), unlock $(l)High Magic (Low) — Verbal$() in the Skill Tree ($(l)P$()), equip the $(l)High Magic Amulet$(), and speak one of the words in chat:"
+            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Unlock $(l)High Magic (Low) — Verbal$() in the Skill Tree ($(l)P$()), equip the $(l)High Magic Amulet$(), and speak in chat:"
         },
         {
             "type": "patchouli:text",
-            "text": "• $(b)water orb$() (or $(b)шар воды$()) — water sphere (extinguishes fire, cools lava).$(br2)• $(6)fire orb$() (or $(6)шар огня$()) — fire sphere (ignites, melts ice, primes TNT).$(br2)• $(2)earth orb$() (or $(2)шар земли$()) — flying earth cube (heavy impact, shatters glass and stone).$(br2)The projectile flies where you aim after the summoning."
+            "text": "• $(b)water orb$() — extinguishes fire, cools lava.$(br)• $(6)fire orb$() — ignites, melts ice, primes TNT.$(br)• $(2)earth orb$() — flying dirt cube, shatters glass & stone.$(br)• $(b)ice orb$() — freezes water, slows targets.$(br)• $(7)air orb$() — blasts nearby foes away."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(5)Non-Verbal High Magic$() (Low Tier) is bound to $(l)Numpad 1–9$() in the $(l)Numpad$() tab of $(l)P$():$(br)• $(6)Fire$() — smelts held item.$(br)• $(b)Water$() — places a water source.$(br)• $(7)Air$() — pushes nearby mobs away.$(br)• $(2)Earth$() — 10s bare-hand stone mining.$(br)• $(b)Ice$() — 60s frost walk (freezes water/lava & blocks magma damage)."
         }
     ]
 }

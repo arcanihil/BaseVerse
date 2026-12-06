@@ -64,7 +64,9 @@ public class HighMagicManager {
         WATER(new DustParticleOptions(new Vector3f(0.10F, 0.65F, 0.98F), 1.4F), ParticleTypes.SPLASH),
         FIRE(new DustParticleOptions(new Vector3f(0.98F, 0.42F, 0.08F), 1.4F), ParticleTypes.FLAME),
         EARTH(new DustParticleOptions(new Vector3f(0.52F, 0.36F, 0.20F), 1.4F),
-                new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()));
+                new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState())),
+        ICE(new DustParticleOptions(new Vector3f(0.65F, 0.92F, 1.00F), 1.4F), ParticleTypes.SNOWFLAKE),
+        AIR(new DustParticleOptions(new Vector3f(0.88F, 0.96F, 1.00F), 1.3F), ParticleTypes.CLOUD);
 
         public final DustParticleOptions dust;
         public final ParticleOptions ambient;
@@ -286,6 +288,21 @@ public class HighMagicManager {
                 cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
                         SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 1.1F, 0.8F);
             }
+            case ICE -> {
+                target.hurt(source, 5.5F);
+                target.setTicksFrozen(Math.max(target.getTicksFrozen(), 160));
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                target.push(kb.x * 0.50, 0.20, kb.z * 0.50);
+                cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.9F, 1.4F);
+            }
+            case AIR -> {
+                target.hurt(source, 4.0F);
+                target.push(kb.x * 1.50, 0.50, kb.z * 1.50);
+                pushNearbyAir(cast, caster, target.position());
+                cast.level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, 1.1F, 1.2F);
+            }
         }
         spawnImpactBurst(cast, target.position().add(0, target.getBbHeight() * 0.5, 0));
     }
@@ -356,6 +373,34 @@ public class HighMagicManager {
                 }
                 cast.level.playSound(null, hitPos, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
             }
+            case ICE -> {
+                for (BlockPos p : BlockPos.betweenClosed(hitPos.offset(-2, -2, -2), hitPos.offset(2, 2, 2))) {
+                    BlockState s = cast.level.getBlockState(p);
+                    if (s.is(BlockTags.FIRE)) {
+                        cast.level.removeBlock(p, false);
+                    } else if (s.is(Blocks.WATER) && s.getFluidState().isSource()) {
+                        cast.level.setBlock(p, Blocks.ICE.defaultBlockState(), 3);
+                    } else if (s.is(Blocks.LAVA)) {
+                        cast.level.setBlock(p, (s.getFluidState().isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState(), 3);
+                    }
+                }
+                if (cast.level.getBlockState(placePos).canBeReplaced() && cast.level.getBlockState(placePos.below()).isSolid()) {
+                    cast.level.setBlock(placePos, Blocks.SNOW.defaultBlockState(), 3);
+                }
+                cast.level.playSound(null, hitPos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.9F, 1.35F);
+            }
+            case AIR -> {
+                pushNearbyAir(cast, caster, hit.getLocation());
+                for (BlockPos p : BlockPos.betweenClosed(hitPos.offset(-1, -1, -1), hitPos.offset(1, 1, 1))) {
+                    BlockState s = cast.level.getBlockState(p);
+                    if (s.is(BlockTags.FIRE)) {
+                        cast.level.removeBlock(p, false);
+                    } else if (s.is(BlockTags.FLOWERS) || s.is(BlockTags.LEAVES)) {
+                        cast.level.destroyBlock(p, true, caster);
+                    }
+                }
+                cast.level.playSound(null, hitPos, SoundEvents.WIND_CHARGE_THROW, SoundSource.BLOCKS, 1.0F, 1.15F);
+            }
         }
         spawnImpactBurst(cast, hit.getLocation());
     }
@@ -371,6 +416,16 @@ public class HighMagicManager {
         }
     }
 
+    private static void pushNearbyAir(ActiveOrbCast cast, ServerPlayer caster, Vec3 center) {
+        AABB box = new AABB(center.x - 2.6, center.y - 2.6, center.z - 2.6, center.x + 2.6, center.y + 2.6, center.z + 2.6);
+        for (Entity e : cast.level.getEntities(caster, box, ent -> ent instanceof LivingEntity && ent.isAlive())) {
+            Vec3 diff = e.position().subtract(center);
+            Vec3 horiz = new Vec3(diff.x, 0.0, diff.z);
+            Vec3 push = horiz.lengthSqr() > 1.0E-4 ? horiz.normalize().scale(1.1) : new Vec3(0, 0, 1.1);
+            e.push(push.x, 0.42, push.z);
+        }
+    }
+
     private static OrbElement parseElement(String msg) {
         if (msg.contains("шар воды") || msg.contains("water orb") || msg.contains("water sphere")) {
             return OrbElement.WATER;
@@ -380,6 +435,12 @@ public class HighMagicManager {
         }
         if (msg.contains("шар земли") || msg.contains("earth orb") || msg.contains("earth sphere")) {
             return OrbElement.EARTH;
+        }
+        if (msg.contains("шар льда") || msg.contains("ice orb") || msg.contains("ice sphere")) {
+            return OrbElement.ICE;
+        }
+        if (msg.contains("шар воздуха") || msg.contains("air orb") || msg.contains("air sphere")) {
+            return OrbElement.AIR;
         }
         return null;
     }

@@ -1,5 +1,7 @@
 package com.arcanihil.baseverse.client;
 
+import com.arcanihil.baseverse.magic.high.NonVerbalMagicManager;
+import com.arcanihil.baseverse.network.HighMagicPayloads.BindNumpadSpellPayload;
 import com.arcanihil.baseverse.network.LifeStatsPayloads.UpgradeBodyPerkPayload;
 import com.arcanihil.baseverse.stats.LifeStatsData;
 import com.arcanihil.baseverse.stats.LifeStatsData.AspectStat;
@@ -24,7 +26,7 @@ public class PerksScreen extends Screen {
     private static final int NODE_SIZE = 26;
 
     private enum Tab {
-        BODY, MAGIC, SOUL, MIND
+        BODY, MAGIC, SOUL, MIND, NONVERBAL
     }
 
     private Tab activeTab = Tab.BODY;
@@ -33,6 +35,7 @@ public class PerksScreen extends Screen {
     private double panX = 0.0;
     private double panY = 0.0;
     private boolean dragging = false;
+    private String selectedSpellId = "nv_high_fire";
 
     public PerksScreen() {
         super(Component.translatable("screen.baseverse.perks.title"));
@@ -48,18 +51,21 @@ public class PerksScreen extends Screen {
     private void rebuildTabs() {
         this.clearWidgets();
 
-        int tabW = 82;
+        int tabW = 65;
         int tabY = top + 24;
         int tabStartX = left + 10;
         addTabButton(tabStartX, tabY, tabW, Tab.BODY, "hud.baseverse.stat.body");
-        addTabButton(tabStartX + 84, tabY, tabW, Tab.MAGIC, "hud.baseverse.stat.magic");
-        addTabButton(tabStartX + 168, tabY, tabW, Tab.SOUL, "hud.baseverse.stat.soul");
-        addTabButton(tabStartX + 252, tabY, tabW, Tab.MIND, "hud.baseverse.stat.mind");
+        addTabButton(tabStartX + 67, tabY, tabW, Tab.MAGIC, "hud.baseverse.stat.magic");
+        addTabButton(tabStartX + 134, tabY, tabW, Tab.SOUL, "hud.baseverse.stat.soul");
+        addTabButton(tabStartX + 201, tabY, tabW, Tab.MIND, "hud.baseverse.stat.mind");
+        addTabButton(tabStartX + 268, tabY, 80, Tab.NONVERBAL, "screen.baseverse.perks.numpad_tab");
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.baseverse.perks.center"), b -> {
-            this.panX = 0.0;
-            this.panY = 0.0;
-        }).bounds(left + GUI_W - 60, top + 45, 50, 14).build());
+        if (activeTab != Tab.NONVERBAL) {
+            this.addRenderableWidget(Button.builder(Component.translatable("screen.baseverse.perks.center"), b -> {
+                this.panX = 0.0;
+                this.panY = 0.0;
+            }).bounds(left + GUI_W - 60, top + 45, 50, 14).build());
+        }
     }
 
     private void addTabButton(int x, int y, int w, Tab tab, String key) {
@@ -107,6 +113,11 @@ public class PerksScreen extends Screen {
         float maxLimit = getActiveMaxLimit(data);
         int accent = getActiveAccent();
         int glow = getActiveGlow();
+
+        if (activeTab == Tab.NONVERBAL) {
+            renderNonVerbalBinder(g, data, mouseX, mouseY);
+            return;
+        }
 
         Component statusText = stat.unlocked()
                 ? Component.translatable("screen.baseverse.perks.aspect_status",
@@ -360,6 +371,9 @@ public class PerksScreen extends Screen {
 
         if (button == 0 && mouseX >= vx && mouseX <= vx + vw && mouseY >= vy && mouseY <= vy + vh) {
             LifeStatsData data = LifeStatsHudOverlay.getClientData();
+            if (activeTab == Tab.NONVERBAL) {
+                return handleNonVerbalClick(data, vx, vy, mouseX, mouseY);
+            }
             AspectStat stat = getActiveStat(data);
             int originX = vx + vw / 2 + (int) panX;
             int originY = vy + vh / 2 + (int) panY;
@@ -438,6 +452,7 @@ public class PerksScreen extends Screen {
                     new TreeNode("mind_future_1", "mind_limit", -55, 22, "", "", null, null, 0, 1, false, true),
                     new TreeNode("mind_future_2", "mind_limit", 55, 22, "", "", null, null, 0, 1, false, true)
             );
+            case NONVERBAL -> List.of();
         };
     }
 
@@ -518,10 +533,108 @@ public class PerksScreen extends Screen {
         return null;
     }
 
+    private void renderNonVerbalBinder(GuiGraphics g, LifeStatsData data, int mouseX, int mouseY) {
+        int vx = left + 10;
+        int vy = top + 62;
+        int vw = GUI_W - 20;
+        int vh = GUI_H - 72;
+
+        boolean unlocked = data.tree().magicNodeRank("ms_high_low_nonverbal") > 0;
+        Component headerMsg = unlocked
+                ? Component.translatable("screen.baseverse.numpad.hint")
+                : Component.translatable("screen.baseverse.numpad.locked");
+        g.drawString(this.font, headerMsg, left + 12, top + 48, unlocked ? 0xFFE9D5FF : 0xFFF87171, true);
+
+        g.fillGradient(vx, vy, vx + vw, vy + vh, 0xFF050711, 0xFF0C081B);
+        g.renderOutline(vx - 1, vy - 1, vw + 2, vh + 2, 0xFF2E2652);
+
+        // Left: 5 Non-Verbal High Magic spells
+        List<String> spells = NonVerbalMagicManager.HIGH_NONVERBAL_SPELLS;
+        for (int i = 0; i < spells.size(); i++) {
+            String sp = spells.get(i);
+            int sx = vx + 8;
+            int sy = vy + 10 + i * 30;
+            int sw = 152;
+            int sh = 24;
+            boolean sel = sp.equals(selectedSpellId);
+            boolean hov = mouseX >= sx && mouseX <= sx + sw && mouseY >= sy && mouseY <= sy + sh;
+
+            g.fill(sx, sy, sx + sw, sy + sh, sel ? 0xAA4C1D95 : (hov ? 0x552E1065 : 0xAA111424));
+            g.renderOutline(sx, sy, sw, sh, sel ? 0xFFFBBF24 : 0xFF333B5C);
+            g.drawString(this.font, Component.translatable("spell.baseverse." + sp), sx + 6, sy + 8, sel ? 0xFFFDE047 : 0xFFE2E8F0, true);
+
+            if (hov) {
+                g.renderComponentTooltip(this.font, List.of(
+                        Component.translatable("spell.baseverse." + sp),
+                        Component.translatable("spell.baseverse." + sp + ".desc")
+                ), mouseX, mouseY);
+            }
+        }
+
+        // Right: 3x3 Numpad grid (7 8 9 / 4 5 6 / 1 2 3)
+        int[][] grid = {{7, 8, 9}, {4, 5, 6}, {1, 2, 3}};
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                int slot = grid[row][col];
+                int bx = vx + 174 + col * 54;
+                int by = vy + 12 + row * 50;
+                int bw = 48;
+                int bh = 44;
+                boolean hov = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
+                String bound = data.tree().getNumpadSpell(slot);
+
+                g.fill(bx, by, bx + bw, by + bh, bound.isEmpty() ? (hov ? 0xFF1A2036 : 0xFF0E1220) : 0xFF1F1638);
+                g.renderOutline(bx, by, bw, bh, bound.isEmpty() ? 0xFF333B5C : 0xFFA855F7);
+                g.drawString(this.font, "Num " + slot, bx + 5, by + 4, 0xFF94A3B8, false);
+                if (!bound.isEmpty()) {
+                    Component shortName = Component.translatable("spell.baseverse." + bound + ".short");
+                    g.drawString(this.font, shortName, bx + 5, by + 20, 0xFFE9D5FF, true);
+                } else {
+                    g.drawString(this.font, "-", bx + 21, by + 20, 0xFF475569, false);
+                }
+            }
+        }
+    }
+
+    private boolean handleNonVerbalClick(LifeStatsData data, int vx, int vy, double mouseX, double mouseY) {
+        List<String> spells = NonVerbalMagicManager.HIGH_NONVERBAL_SPELLS;
+        for (int i = 0; i < spells.size(); i++) {
+            int sx = vx + 8;
+            int sy = vy + 10 + i * 30;
+            if (mouseX >= sx && mouseX <= sx + 152 && mouseY >= sy && mouseY <= sy + 24) {
+                this.selectedSpellId = spells.get(i);
+                return true;
+            }
+        }
+
+        if (data.tree().magicNodeRank("ms_high_low_nonverbal") <= 0) {
+            return true;
+        }
+
+        int[][] grid = {{7, 8, 9}, {4, 5, 6}, {1, 2, 3}};
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                int slot = grid[row][col];
+                int bx = vx + 174 + col * 54;
+                int by = vy + 12 + row * 50;
+                if (mouseX >= bx && mouseX <= bx + 48 && mouseY >= by && mouseY <= by + 44) {
+                    String current = data.tree().getNumpadSpell(slot);
+                    String next = current.equals(selectedSpellId) ? "" : selectedSpellId;
+                    PacketDistributor.sendToServer(new BindNumpadSpellPayload(slot, next));
+                    if (this.minecraft != null) {
+                        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    }
+                    return true;
+                }
+            }
+        }
+        return true;
+    }
+
     private AspectStat getActiveStat(LifeStatsData data) {
         return switch (activeTab) {
             case BODY -> data.body();
-            case MAGIC -> data.magic();
+            case MAGIC, NONVERBAL -> data.magic();
             case SOUL -> data.soul();
             case MIND -> data.mind();
         };
@@ -530,7 +643,7 @@ public class PerksScreen extends Screen {
     private float getActiveMaxLimit(LifeStatsData data) {
         return switch (activeTab) {
             case BODY -> data.bodyMaxExhaustion();
-            case MAGIC -> data.magicMaxExhaustion();
+            case MAGIC, NONVERBAL -> data.magicMaxExhaustion();
             case SOUL -> data.soulMaxExhaustion();
             case MIND -> data.mindMaxExhaustion();
         };
@@ -539,7 +652,7 @@ public class PerksScreen extends Screen {
     private int getActiveAccent() {
         return switch (activeTab) {
             case BODY -> 0xFFEF4444;
-            case MAGIC -> 0xFFA855F7;
+            case MAGIC, NONVERBAL -> 0xFFA855F7;
             case SOUL -> 0xFF38BDF8;
             case MIND -> 0xFFF59E0B;
         };
@@ -548,7 +661,7 @@ public class PerksScreen extends Screen {
     private int getActiveGlow() {
         return switch (activeTab) {
             case BODY -> 0xFFFCA5A5;
-            case MAGIC -> 0xFFE9D5FF;
+            case MAGIC, NONVERBAL -> 0xFFE9D5FF;
             case SOUL -> 0xFFBAE6FD;
             case MIND -> 0xFFFDE68A;
         };

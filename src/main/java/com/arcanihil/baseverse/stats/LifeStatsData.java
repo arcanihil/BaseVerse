@@ -124,11 +124,12 @@ public record LifeStatsData(
             int bodyCombat,
             int bodyHealth,
             boolean bodyDash,
-            Map<String, Integer> magicNodes
+            Map<String, Integer> magicNodes,
+            Map<String, String> numpadSpells
     ) {
         public static final SkillTreeData DEFAULT = new SkillTreeData(
                 false, false, false, false, false,
-                0, 0, 0, 0, 0, false, Map.of()
+                0, 0, 0, 0, 0, false, Map.of(), Map.of()
         );
 
         public static final Codec<SkillTreeData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -143,7 +144,8 @@ public record LifeStatsData(
                 Codec.INT.optionalFieldOf("bodyCombat", 0).forGetter(SkillTreeData::bodyCombat),
                 Codec.INT.optionalFieldOf("bodyHealth", 0).forGetter(SkillTreeData::bodyHealth),
                 Codec.BOOL.optionalFieldOf("bodyDash", false).forGetter(SkillTreeData::bodyDash),
-                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("magicNodes", Map.of()).forGetter(SkillTreeData::magicNodes)
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("magicNodes", Map.of()).forGetter(SkillTreeData::magicNodes),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("numpadSpells", Map.of()).forGetter(SkillTreeData::numpadSpells)
         ).apply(inst, SkillTreeData::new));
 
         public static final StreamCodec<ByteBuf, SkillTreeData> STREAM_CODEC = new StreamCodec<>() {
@@ -167,7 +169,14 @@ public record LifeStatsData(
                     int v = ByteBufCodecs.VAR_INT.decode(buf);
                     nodes.put(k, v);
                 }
-                return new SkillTreeData(ml, mm, sl, bl, mil, bs, bj, bm, bc, bh, bd, Map.copyOf(nodes));
+                int numSize = ByteBufCodecs.VAR_INT.decode(buf);
+                Map<String, String> numpad = new HashMap<>(numSize);
+                for (int i = 0; i < numSize; i++) {
+                    String k = ByteBufCodecs.STRING_UTF8.decode(buf);
+                    String v = ByteBufCodecs.STRING_UTF8.decode(buf);
+                    numpad.put(k, v);
+                }
+                return new SkillTreeData(ml, mm, sl, bl, mil, bs, bj, bm, bc, bh, bd, Map.copyOf(nodes), Map.copyOf(numpad));
             }
 
             @Override
@@ -189,6 +198,12 @@ public record LifeStatsData(
                     ByteBufCodecs.STRING_UTF8.encode(buf, e.getKey());
                     ByteBufCodecs.VAR_INT.encode(buf, e.getValue());
                 }
+                Map<String, String> numpad = val.numpadSpells();
+                ByteBufCodecs.VAR_INT.encode(buf, numpad.size());
+                for (Map.Entry<String, String> e : numpad.entrySet()) {
+                    ByteBufCodecs.STRING_UTF8.encode(buf, e.getKey());
+                    ByteBufCodecs.STRING_UTF8.encode(buf, e.getValue());
+                }
             }
         };
 
@@ -196,11 +211,26 @@ public record LifeStatsData(
             return magicNodes.getOrDefault(id, 0);
         }
 
+        public String getNumpadSpell(int slot) {
+            return numpadSpells.getOrDefault(String.valueOf(slot), "");
+        }
+
         public SkillTreeData withMagicNodeUnlocked(String id) {
             Map<String, Integer> copy = new HashMap<>(magicNodes);
             copy.put(id, 1);
             return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
-                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, Map.copyOf(copy));
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, Map.copyOf(copy), numpadSpells);
+        }
+
+        public SkillTreeData withNumpadSpell(int slot, String spellId) {
+            Map<String, String> copy = new HashMap<>(numpadSpells);
+            if (spellId == null || spellId.isEmpty()) {
+                copy.remove(String.valueOf(slot));
+            } else {
+                copy.put(String.valueOf(slot), spellId);
+            }
+            return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, magicNodes, Map.copyOf(copy));
         }
 
         public int schoolLevel(String school) {

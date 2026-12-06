@@ -251,7 +251,9 @@ public class HighMagicClientRenderer {
         int rgb = switch (own.element) {
             case 0 -> 0x0EA5E9;
             case 1 -> 0xF97316;
-            default -> 0x22C55E;
+            case 2 -> 0x22C55E;
+            case 3 -> 0x7DD3FC;
+            default -> 0xE2E8F0;
         };
         int edgeColor = (alpha << 24) | rgb;
 
@@ -266,7 +268,9 @@ public class HighMagicClientRenderer {
         return switch (element) {
             case 0 -> new float[]{0.45F, 0.92F, 1.00F};
             case 1 -> new float[]{1.00F, 0.88F, 0.35F};
-            default -> new float[]{0.62F, 0.88F, 0.38F};
+            case 2 -> new float[]{0.62F, 0.88F, 0.38F};
+            case 3 -> new float[]{0.80F, 0.96F, 1.00F};
+            default -> new float[]{0.95F, 0.98F, 1.00F};
         };
     }
 
@@ -274,7 +278,9 @@ public class HighMagicClientRenderer {
         return switch (element) {
             case 0 -> new float[]{0.08F, 0.48F, 0.96F};
             case 1 -> new float[]{0.96F, 0.28F, 0.05F};
-            default -> new float[]{0.72F, 0.50F, 0.22F};
+            case 2 -> new float[]{0.72F, 0.50F, 0.22F};
+            case 3 -> new float[]{0.32F, 0.78F, 0.98F};
+            default -> new float[]{0.68F, 0.84F, 0.95F};
         };
     }
 
