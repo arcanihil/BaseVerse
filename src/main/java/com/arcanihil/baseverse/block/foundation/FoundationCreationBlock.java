@@ -42,7 +42,7 @@ public class FoundationCreationBlock extends Block {
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide && level instanceof ServerLevel serverLevel && isSpreadEnabled(serverLevel)) {
+        if (!level.isClientSide) {
             level.scheduleTick(pos, this, TICK_INTERVAL);
         }
     }
@@ -50,6 +50,9 @@ public class FoundationCreationBlock extends Block {
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!isSpreadEnabled(level)) {
+            if (hasSpreadCandidate(level, pos)) {
+                level.scheduleTick(pos, this, TICK_INTERVAL + random.nextInt(10));
+            }
             return;
         }
 
@@ -90,6 +93,15 @@ public class FoundationCreationBlock extends Block {
         if (candidates.size() > 1) {
             level.scheduleTick(pos, this, TICK_INTERVAL);
         }
+    }
+
+    private static boolean hasSpreadCandidate(ServerLevel level, BlockPos pos) {
+        for (Direction dir : Direction.values()) {
+            if (canSpreadTo(level, pos.relative(dir))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean canSpreadTo(ServerLevel level, BlockPos target) {
