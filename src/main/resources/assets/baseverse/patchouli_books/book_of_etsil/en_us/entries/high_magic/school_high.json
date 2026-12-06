@@ -7,11 +7,11 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Equip the $(l)High Magic Amulet$() (in your Curios slot or hand), awaken your $(5)Magical Essence$(), and speak one of the incantations in chat:"
+            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Awaken $(5)Magical Essence$(), unlock $(l)High Magic (Low) — Verbal$() in the Skill Tree ($(l)P$()), equip the $(l)High Magic Amulet$(), and speak one of the words in chat:"
         },
         {
             "type": "patchouli:text",
-            "text": "• $(b)water orb$() (or $(b)шар воды$()) — manifests a swirling sphere of water.$(br2)• $(6)fire orb$() (or $(6)шар огня$()) — manifests a blazing sphere of fire.$(br2)• $(2)earth orb$() (or $(2)шар земли$()) — manifests a crystalline sphere of earth.$(br2)Speaking the words begins a summoning sequence that materializes the elemental orb before you."
+            "text": "• $(b)water orb$() (or $(b)шар воды$()) — water sphere (extinguishes fire, cools lava).$(br2)• $(6)fire orb$() (or $(6)шар огня$()) — fire sphere (ignites, melts ice, primes TNT).$(br2)• $(2)earth orb$() (or $(2)шар земли$()) — flying earth cube (heavy impact, shatters glass and stone).$(br2)The projectile flies where you aim after the summoning."
         }
     ]
 }

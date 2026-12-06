@@ -116,6 +116,10 @@ public class HighMagicManager {
             player.displayClientMessage(Component.translatable("message.baseverse.high_magic_need_awakened"), true);
             return;
         }
+        if (stats.tree().magicNodeRank("ms_high_low_verbal") <= 0) {
+            player.displayClientMessage(Component.translatable("message.baseverse.high_magic_need_verbal_low"), true);
+            return;
+        }
         if (!hasHighCatalyst(player)) {
             player.displayClientMessage(Component.translatable("message.baseverse.high_magic_need_catalyst"), true);
             return;
