@@ -1,0 +1,8 @@
+{
+    "name": "Высшая Магия",
+    "sortnum": 6,
+    "advancement": "baseverse:path/magical",
+    "description": "Школа Созидания: вербальные заклинания и воплощение элементальных сфер.",
+    "icon": "baseverse:catalyst_high",
+    "secret": true
+}

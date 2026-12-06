@@ -28,6 +28,8 @@
   "hud.baseverse.magic_essence": "Магическая Сущность: Ур. %s",
   "message.baseverse.magic_essence_awakened": "Вы пробудили свою Магическую Сущность!",
   "message.baseverse.magic_requires_magical_path": "Пробудить Магическую Сущность этим способом можно только на Пути Магии!",
+  "message.baseverse.high_magic_need_awakened": "Для Высшей магии требуется Путь Магии и пробуждённая Магическая Сущность!",
+  "message.baseverse.high_magic_need_catalyst": "Наденьте или возьмите в руку Амулет Высшей магии!",
   "message.baseverse.magic_essence_trained": "Магическая Сущность окрепла (+%s опыта, Ур. %s).",
 
   "command.baseverse.creation.stopped": "Распространение Созидания остановлено.",

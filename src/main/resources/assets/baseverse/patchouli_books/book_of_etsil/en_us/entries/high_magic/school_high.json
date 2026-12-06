@@ -1,0 +1,17 @@
+{
+    "name": "High Magic (Beginning)",
+    "sortnum": 0,
+    "advancement": "baseverse:path/magical",
+    "icon": "baseverse:foundation_creation",
+    "category": "baseverse:high_magic",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Equip the $(l)High Magic Amulet$() (in your Curios slot or hand), awaken your $(5)Magical Essence$(), and speak one of the incantations in chat:"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "• $(b)water orb$() (or $(b)шар воды$()) — manifests a swirling sphere of water.$(br2)• $(6)fire orb$() (or $(6)шар огня$()) — manifests a blazing sphere of fire.$(br2)• $(2)earth orb$() (or $(2)шар земли$()) — manifests a crystalline sphere of earth.$(br2)Speaking the words begins a summoning sequence that materializes the elemental orb before you."
+        }
+    ]
+}
