@@ -1,6 +1,8 @@
 {
-    "icon":  "baseverse:foundation_destruction",
-    "description":  "Fundamental Foundations of Creation, their blocks, and curses.",
     "name":  "The Nine Foundations",
-    "sortnum":  2
+    "sortnum":  2,
+    "advancement":  "baseverse:foundations_discovered",
+    "description":  "Fundamental Foundations of Creation, their blocks, and curses.",
+    "icon":  "baseverse:foundation_destruction",
+    "secret":  true
 }

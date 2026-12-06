@@ -1,7 +1,7 @@
 {
     "pages":  [
                   {
-                      "text":  "New Foundation-bound minerals appear across the world:$(br)$(li)$(4)Ruby$() — mined from Ruby Ore in mountains.$(li)$(9)Sapphire$() — mined from Sapphire Ore in mountains.$(li)$(6)Amber$() — mined from Amber Ore in taiga biomes (Y 10–50).",
+                      "text":  "New rare minerals appear across the world:$(br)$(li)$(4)Ruby$() — mined from Ruby Ore in mountains.$(li)$(9)Sapphire$() — mined from Sapphire Ore in mountains.$(li)$(6)Amber$() — mined from Amber Ore in taiga biomes (Y 10–50).",
                       "type":  "patchouli:text"
                   },
                   {

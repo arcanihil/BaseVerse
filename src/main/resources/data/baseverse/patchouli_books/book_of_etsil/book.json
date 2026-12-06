@@ -7,6 +7,6 @@
   "use_blocky_font": true,
   "model": "baseverse:book_of_etsil",
   "creative_tab": "baseverse:baseverse_tab",
-  "show_progress": false,
+  "show_progress": true,
   "version": "1"
 }

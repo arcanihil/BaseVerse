@@ -1,6 +1,8 @@
 {
-    "icon":  "baseverse:foundation_destruction",
-    "description":  "Фундаментальные Основы Мироздания, их проявления и проклятия.",
     "name":  "Девять Основ",
-    "sortnum":  2
+    "sortnum":  2,
+    "advancement":  "baseverse:foundations_discovered",
+    "description":  "Фундаментальные Основы Мироздания, их проявления и проклятия.",
+    "icon":  "baseverse:foundation_destruction",
+    "secret":  true
 }

@@ -3,6 +3,6 @@
     "sortnum":  6,
     "advancement":  "baseverse:path/technomagical",
     "description":  "Great Serbian Empire: studying scarce magic through technology.",
-    "icon":  "baseverse:imperianite",
+    "icon":  "minecraft:spyglass",
     "secret":  true
 }

@@ -1,11 +1,11 @@
 {
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(d)Great Serbian Empire$().$(br2)Magic is scarce, yet fusing it with technology and $(l)Imperianite$() allows you to measure and harness the Foundations themselves.$(br2)Analyzers and hybrid devices will unlock here.",
+                      "text":  "Welcome to the path of the $(d)Great Serbian Empire$().$(br2)Magic is scarce, yet fusing it with technology allows you to measure and channel the Forces in a unique way.$(br2)Analyzers and hybrid devices will unlock here.",
                       "type":  "patchouli:text"
                   }
               ],
-    "icon":  "baseverse:imperianite",
+    "icon":  "minecraft:spyglass",
     "category":  "baseverse:technomagic_analysis",
     "name":  "World Analysis",
     "sortnum":  0

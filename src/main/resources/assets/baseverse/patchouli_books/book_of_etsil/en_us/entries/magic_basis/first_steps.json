@@ -1,7 +1,7 @@
 {
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto the road of pure sorcery and reality manipulation under $(l)Etsil$().$(br2)Altar rituals and Curios relics will be unlocked here.",
+                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto the road of pure sorcery and reality manipulation by thought, communing directly with the Forces.$(br2)Rituals, spells, and relics will unlock here.",
                       "type":  "patchouli:text"
                   }
               ],

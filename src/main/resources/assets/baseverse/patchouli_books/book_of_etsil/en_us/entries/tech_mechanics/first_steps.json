@@ -1,7 +1,7 @@
 {
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(2)Zontanian Empire$().$(br2)Their technology appears miraculous, yet rests on precise calculation, $(l)Matter$(), and crystal energy.$(br2)Blueprints for your first machines will appear here.",
+                      "text":  "Welcome to the path of the $(2)Zontanian Empire$().$(br2)Their technology appears miraculous, yet rests on precise calculation and pure laws of the world. Like all paths, it interacts with the Forces — through machines and energy.$(br2)Blueprints for your first devices will appear here.",
                       "type":  "patchouli:text"
                   }
               ],
