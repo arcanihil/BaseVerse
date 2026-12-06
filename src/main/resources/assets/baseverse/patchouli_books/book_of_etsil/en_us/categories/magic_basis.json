@@ -1,0 +1,8 @@
+{
+    "name":  "Basis of Magica",
+    "sortnum":  5,
+    "advancement":  "baseverse:path/magical",
+    "description":  "Empire of Perfectum: foundations of sorcery, rituals, and will.",
+    "icon":  "minecraft:enchanted_book",
+    "secret":  true
+}

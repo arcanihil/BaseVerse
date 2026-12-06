@@ -1,0 +1,8 @@
+{
+    "name":  "Базис Магики",
+    "sortnum":  5,
+    "advancement":  "baseverse:path/magical",
+    "description":  "Империя Перфектум: основы колдовства, ритуалов и воли.",
+    "icon":  "minecraft:enchanted_book",
+    "secret":  true
+}

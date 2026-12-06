@@ -1,0 +1,8 @@
+{
+    "name":  "Анализ Мира",
+    "sortnum":  6,
+    "advancement":  "baseverse:path/technomagical",
+    "description":  "Великая Сербская Империя: исследование магии через призму технологий.",
+    "icon":  "baseverse:imperianite",
+    "secret":  true
+}

@@ -1,0 +1,8 @@
+{
+    "name":  "World Analysis",
+    "sortnum":  6,
+    "advancement":  "baseverse:path/technomagical",
+    "description":  "Great Serbian Empire: studying scarce magic through technology.",
+    "icon":  "baseverse:imperianite",
+    "secret":  true
+}

@@ -1,0 +1,12 @@
+{
+    "pages":  [
+                  {
+                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto the road of pure sorcery and reality manipulation under $(l)Etsil$().$(br2)Altar rituals and Curios relics will be unlocked here.",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "icon":  "minecraft:enchanted_book",
+    "category":  "baseverse:magic_basis",
+    "name":  "Basis of Magica",
+    "sortnum":  0
+}

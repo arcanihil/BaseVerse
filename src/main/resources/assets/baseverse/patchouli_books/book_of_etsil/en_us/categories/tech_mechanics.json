@@ -1,0 +1,8 @@
+{
+    "name":  "Origin of Mechanics",
+    "sortnum":  4,
+    "advancement":  "baseverse:path/technical",
+    "description":  "Zontanian Empire: first steps in engineering matter and natural laws.",
+    "icon":  "minecraft:piston",
+    "secret":  true
+}

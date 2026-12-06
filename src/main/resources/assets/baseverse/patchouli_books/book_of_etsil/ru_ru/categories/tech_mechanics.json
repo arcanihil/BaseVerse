@@ -1,0 +1,8 @@
+{
+    "name":  "Начало Механики",
+    "sortnum":  4,
+    "advancement":  "baseverse:path/technical",
+    "description":  "Империя Зонтанцев: первые шаги в инженерии материи и законов мира.",
+    "icon":  "minecraft:piston",
+    "secret":  true
+}

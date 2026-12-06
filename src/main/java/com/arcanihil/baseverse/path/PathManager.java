@@ -28,16 +28,40 @@ public class PathManager {
         player.setData(ModAttachments.STUDY_PATH.get(), path);
         syncToClient(player);
 
-        if (path != StudyPath.NONE) {
-            grantPathAdvancement(player, path);
-            if (notify) {
-                player.sendSystemMessage(Component.translatable(
-                        "message.baseverse.path_selected",
-                        path.getDisplayName(),
-                        path.getEmpireName()
-                ));
-                player.level().playSound(null, player.blockPosition(),
-                        SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.85F, 1.0F);
+        if (path == StudyPath.NONE) {
+            revokeAllPathAdvancements(player);
+            return;
+        }
+
+        grantPathAdvancement(player, path);
+        if (notify) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.baseverse.path_selected",
+                    path.getDisplayName(),
+                    path.getEmpireName()
+            ));
+            player.level().playSound(null, player.blockPosition(),
+                    SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.85F, 1.0F);
+        }
+    }
+
+    private static void revokeAllPathAdvancements(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        for (StudyPath p : StudyPath.values()) {
+            if (p == StudyPath.NONE) {
+                continue;
+            }
+            ResourceLocation advId = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "path/" + p.getId());
+            AdvancementHolder holder = server.getAdvancements().get(advId);
+            if (holder == null) {
+                continue;
+            }
+            AdvancementProgress progress = player.getAdvancements().getOrStartProgress(holder);
+            for (String criterion : progress.getCompletedCriteria()) {
+                player.getAdvancements().revoke(holder, criterion);
             }
         }
     }
