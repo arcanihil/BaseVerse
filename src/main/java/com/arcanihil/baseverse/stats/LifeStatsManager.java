@@ -23,6 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -113,10 +114,13 @@ public class LifeStatsManager {
         LifeStatsData updated = data;
         boolean changed = false;
 
+        boolean sleeping = player.isSleeping();
+        float bedBonus = sleeping ? 4.0F : 0.0F;
+
         if (wasBodyExhausted) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, true, false));
-            float rec = player.onGround() ? 1.0F : 0.4F;
+            float rec = (player.onGround() ? 1.0F : 0.4F) + bedBonus;
             body = body.recoverExhaustion(rec);
             updated = updated.withBody(body);
             changed = true;
@@ -130,37 +134,56 @@ public class LifeStatsManager {
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
             }
-        } else if (player.onGround() && body.exhaustion() > 0.0F) {
-            body = body.recoverExhaustion(1.0F);
+        } else if ((player.onGround() || sleeping) && body.exhaustion() > 0.0F) {
+            body = body.recoverExhaustion(1.0F + bedBonus);
             updated = updated.withBody(body);
             changed = true;
         }
 
         if (wasMagicExhausted) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
-            magic = magic.recoverExhaustion(0.9F);
+            magic = magic.recoverExhaustion(0.9F + bedBonus);
             updated = updated.withMagic(magic);
             changed = true;
             if (!magic.exhausted()) {
                 player.displayClientMessage(Component.translatable("message.baseverse.magic_recovered"), true);
             }
         } else if (magic.exhaustion() > 0.0F) {
-            magic = magic.recoverExhaustion(0.9F);
+            magic = magic.recoverExhaustion(0.9F + bedBonus);
             updated = updated.withMagic(magic);
             changed = true;
         }
 
         if (soul.exhaustion() > 0.0F) {
-            updated = updated.withSoul(soul.recoverExhaustion(0.8F));
+            updated = updated.withSoul(soul.recoverExhaustion(0.8F + bedBonus));
             changed = true;
         }
         if (mind.exhaustion() > 0.0F) {
-            updated = updated.withMind(mind.recoverExhaustion(0.8F));
+            updated = updated.withMind(mind.recoverExhaustion(0.8F + bedBonus));
             changed = true;
         }
 
         if (changed) {
             sync(player, updated);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerWakeUp(PlayerWakeUpEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately()) {
+            return;
+        }
+        LifeStatsData data = player.getData(ModAttachments.LIFE_STATS.get());
+        LifeStatsData cleared = data
+                .withMagic(data.magic().clearExhaustion())
+                .withSoul(data.soul().clearExhaustion())
+                .withBody(data.body().clearExhaustion())
+                .withMind(data.mind().clearExhaustion());
+        if (!cleared.equals(data)) {
+            sync(player, cleared);
+            player.removeEffect(MobEffects.WEAKNESS);
+            player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            player.displayClientMessage(Component.translatable("message.baseverse.sleep_recovered"), true);
         }
     }
 

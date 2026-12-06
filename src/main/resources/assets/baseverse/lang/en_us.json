@@ -115,6 +115,7 @@
   "message.baseverse.magic_recovered": "Magical Essence has fully recovered.",
   "message.baseverse.body_exhausted_triggered": "Your Body is completely exhausted! Rest until you recover.",
   "message.baseverse.body_recovered": "Your Body has fully recovered.",
+  "message.baseverse.sleep_recovered": "Sleeping cleared all exhaustion!",
   "message.baseverse.body_exhausted_locked": "Body is exhausted! Cannot dash until fully recovered.",
   "message.baseverse.skill_point_gained": "Gained Skill Point (+%s)! Total points: %s (press [P]).",
   "message.baseverse.aspect_point_gained": "[%s] Gained Skill Point (+%s)! Tree points: %s ([P]).",

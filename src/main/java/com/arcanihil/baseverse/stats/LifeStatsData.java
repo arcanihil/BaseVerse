@@ -94,6 +94,13 @@ public record LifeStatsData(
             boolean nextExhausted = exhausted && next > 0.0F;
             return new AspectStat(unlocked, level, xp, next, nextExhausted, points);
         }
+
+        public AspectStat clearExhaustion() {
+            if (exhaustion <= 0.0F && !exhausted) {
+                return this;
+            }
+            return new AspectStat(unlocked, level, xp, 0.0F, false, points);
+        }
     }
 
     public record SkillTreeData(

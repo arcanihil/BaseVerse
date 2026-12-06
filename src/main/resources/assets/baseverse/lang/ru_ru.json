@@ -115,6 +115,7 @@
   "message.baseverse.magic_recovered": "Магическая Сущность полностью восстановлена.",
   "message.baseverse.body_exhausted_triggered": "Ваше тело полностью истощено! Отдохните, чтобы восстановить силы.",
   "message.baseverse.body_recovered": "Тело полностью восстановлено.",
+  "message.baseverse.sleep_recovered": "Сон снял всё истощение!",
   "message.baseverse.body_exhausted_locked": "Тело истощено! Нельзя использовать рывок до полного восстановления.",
   "message.baseverse.skill_point_gained": "Получено очко прокачки (+%s)! Всего очков: %s (нажмите [P]).",
   "message.baseverse.aspect_point_gained": "[%s] Получено очко прокачки (+%s)! Очков в древе: %s ([P]).",
