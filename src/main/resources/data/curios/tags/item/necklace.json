@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "baseverse:catalyst_high",
+    "baseverse:catalyst_ancient",
+    "baseverse:catalyst_antimagic",
+    "baseverse:catalyst_prayer",
+    "baseverse:catalyst_cursed",
+    "baseverse:catalyst_palace",
+    "baseverse:catalyst_forbidden",
+    "baseverse:catalyst_overwhelming",
+    "baseverse:catalyst_world"
+  ]
+}
