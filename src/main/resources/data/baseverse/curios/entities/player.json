@@ -1,0 +1,10 @@
+{
+  "entities": [
+    "minecraft:player"
+  ],
+  "slots": [
+    "foundation_relic",
+    "ring",
+    "charm"
+  ]
+}

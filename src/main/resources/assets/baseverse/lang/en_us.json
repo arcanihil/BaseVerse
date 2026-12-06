@@ -1,6 +1,8 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "curios.identifier.foundation_relic": "Foundation Relic",
+
   "gui.baseverse.symmetry.title": "Foundation of Symmetry — Game Rules",
 
   "command.baseverse.creation.stopped": "Creation spread has been stopped.",

@@ -1,6 +1,8 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "curios.identifier.foundation_relic": "Реликвия Основы",
+
   "gui.baseverse.symmetry.title": "Основа Симметрии — Игровые правила",
 
   "command.baseverse.creation.stopped": "Распространение Созидания остановлено.",
