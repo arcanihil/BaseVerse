@@ -4,6 +4,7 @@ import com.arcanihil.baseverse.block.foundation.ModBlockEntities;
 import com.arcanihil.baseverse.fluid.ModFluids;
 import com.arcanihil.baseverse.foundation.ModDataComponents;
 import com.arcanihil.baseverse.loot.ModLootModifiers;
+import com.arcanihil.baseverse.path.ModAttachments;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -23,6 +24,7 @@ public class BaseVerseMod {
         ModCreativeTabs.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModDataComponents.register(modEventBus);
+        ModAttachments.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
     }
 

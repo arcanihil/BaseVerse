@@ -7,6 +7,24 @@
   "curios.identifier.foundation_relic": "Реликвия Основы",
 
   "gui.baseverse.symmetry.title": "Основа Симметрии — Игровые правила",
+  "gui.baseverse.path.title": "Выбор Пути изучения",
+  "gui.baseverse.path.choose": "Выбрать",
+  "gui.baseverse.path.chosen": "Выбрано",
+
+  "path.baseverse.none": "Не выбран",
+  "path.baseverse.magical": "Магия",
+  "path.baseverse.magical.empire": "Империя Перфектум",
+  "path.baseverse.magical.desc": "Колдовство, чудеса и управление реальностью силой мысли.",
+  "path.baseverse.technical": "Технология",
+  "path.baseverse.technical.empire": "Империя Зонтанцев",
+  "path.baseverse.technical.desc": "Технологии, неотличимые от чуда, на чистых законах мира.",
+  "path.baseverse.technomagical": "Техномагия",
+  "path.baseverse.technomagical.empire": "Великая Сербская Империя",
+  "path.baseverse.technomagical.desc": "Синтез магии и технологий, породивший великую Империю.",
+
+  "message.baseverse.path_selected": "Вы избрали путь: %s (%s)!",
+  "command.baseverse.path.reset": "Ваш Путь изучения сброшен.",
+  "command.baseverse.path.status": "Текущий Путь изучения: %s",
 
   "command.baseverse.creation.stopped": "Распространение Созидания остановлено.",
   "command.baseverse.creation.started": "Распространение Созидания возобновлено.",
@@ -32,6 +50,7 @@
   "item.baseverse.obsidian_shard": "Осколок обсидиана",
   "item.baseverse.imperianite": "Империанит",
   "item.baseverse.primordial_ooze": "Основа: Первичность",
+  "item.baseverse.path_seal": "Печать Трёх Путей",
 
   "block.baseverse.ruby_block": "Рубиновый блок",
   "block.baseverse.malachite_block": "Малахитовый блок",

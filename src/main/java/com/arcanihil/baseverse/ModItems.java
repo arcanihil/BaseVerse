@@ -1,6 +1,7 @@
 package com.arcanihil.baseverse;
 
 import com.arcanihil.baseverse.fluid.ModFluids;
+import com.arcanihil.baseverse.path.PathSealItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -50,6 +51,10 @@ public class ModItems {
     public static final DeferredItem<Item> PRIMORDIAL_OOZE = ITEMS.register(
             "primordial_ooze",
             () -> new BucketItem(ModFluids.SOURCE_PRIMORDIAL.get(), new Item.Properties().stacksTo(16))
+    );
+    public static final DeferredItem<Item> PATH_SEAL = ITEMS.register(
+            "path_seal",
+            () -> new PathSealItem(new Item.Properties().stacksTo(1))
     );
 
     private static DeferredItem<Item> registerSimpleItem(String name) {

@@ -1,6 +1,7 @@
 package com.arcanihil.baseverse.foundation;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +34,10 @@ public class EtsilBookStarter {
         if (!book.isEmpty()) {
             if (!player.getInventory().add(book)) {
                 player.drop(book, false);
+            }
+            ItemStack seal = new ItemStack(ModItems.PATH_SEAL.get());
+            if (!player.getInventory().add(seal)) {
+                player.drop(seal, false);
             }
             persisted.putBoolean(GIVEN_TAG, true);
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);

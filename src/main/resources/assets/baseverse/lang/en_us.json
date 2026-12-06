@@ -7,6 +7,24 @@
   "curios.identifier.foundation_relic": "Foundation Relic",
 
   "gui.baseverse.symmetry.title": "Foundation of Symmetry — Game Rules",
+  "gui.baseverse.path.title": "Choose Your Path",
+  "gui.baseverse.path.choose": "Choose",
+  "gui.baseverse.path.chosen": "Chosen",
+
+  "path.baseverse.none": "Not Chosen",
+  "path.baseverse.magical": "Magic",
+  "path.baseverse.magical.empire": "Empire of Perfectum",
+  "path.baseverse.magical.desc": "Cast spells, weave miracles, and bend reality by thought.",
+  "path.baseverse.technical": "Technology",
+  "path.baseverse.technical.empire": "Zontanian Empire",
+  "path.baseverse.technical.desc": "Technologies indistinguishable from miracles, bound by pure laws.",
+  "path.baseverse.technomagical": "Technomagic",
+  "path.baseverse.technomagical.empire": "Great Serbian Empire",
+  "path.baseverse.technomagical.desc": "The fusion of scarce magic and technology into a mighty Empire.",
+
+  "message.baseverse.path_selected": "You have chosen the path of %s (%s)!",
+  "command.baseverse.path.reset": "Your Study Path has been reset.",
+  "command.baseverse.path.status": "Current Study Path: %s",
 
   "command.baseverse.creation.stopped": "Creation spread has been stopped.",
   "command.baseverse.creation.started": "Creation spread has been resumed.",
@@ -32,6 +50,7 @@
   "item.baseverse.obsidian_shard": "Obsidian Shard",
   "item.baseverse.imperianite": "Imperianite",
   "item.baseverse.primordial_ooze": "Foundation: Primordial",
+  "item.baseverse.path_seal": "Seal of the Three Paths",
 
   "block.baseverse.ruby_block": "Block of Ruby",
   "block.baseverse.malachite_block": "Block of Malachite",

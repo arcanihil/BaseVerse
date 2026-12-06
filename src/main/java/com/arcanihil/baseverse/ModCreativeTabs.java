@@ -61,6 +61,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.DEEPSLATE_SAPPHIRE_ORE_ITEM.get());
                         output.accept(ModItems.IMPERIANITE.get());
                         output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
+                        output.accept(ModItems.PATH_SEAL.get());
                     })
                     .build());
 

@@ -2,16 +2,19 @@ package com.arcanihil.baseverse.command;
 
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.block.foundation.FoundationCreationBlock;
+import com.arcanihil.baseverse.path.PathManager;
+import com.arcanihil.baseverse.path.StudyPath;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Registers /baseverse commands, including stopping/starting Creation spread.
+ * Registers /baseverse commands for Creation spread and StudyPath management.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
 public class BaseVerseCommands {
@@ -52,6 +55,28 @@ public class BaseVerseCommands {
                                             false
                                     );
                                     return enabled ? 1 : 0;
+                                }))
+                )
+                .then(Commands.literal("path")
+                        .then(Commands.literal("reset")
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    PathManager.setPath(player, StudyPath.NONE, false);
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.translatable("command.baseverse.path.reset"),
+                                            true
+                                    );
+                                    return 1;
+                                }))
+                        .then(Commands.literal("status")
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    StudyPath path = PathManager.getPath(player);
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.translatable("command.baseverse.path.status", path.getDisplayName()),
+                                            false
+                                    );
+                                    return 1;
                                 }))
                 )
         );
