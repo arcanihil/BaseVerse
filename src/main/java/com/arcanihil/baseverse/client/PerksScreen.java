@@ -267,7 +267,7 @@ public class PerksScreen extends Screen {
             g.drawString(this.font, "?", cx - 2, cy - 3, color, false);
             return;
         }
-        if (node.id().endsWith("_limit") || node.id().startsWith("magic_res_")) {
+        if (node.id().endsWith("_limit") || node.id().startsWith("magic_res_") || node.id().contains("_res")) {
             g.drawString(this.font, "+%", cx - 6, cy - 3, color, true);
         } else if (node.id().equals("magic_mindful")) {
             g.drawString(this.font, "*", cx - 2, cy - 2, color, true);
@@ -387,7 +387,7 @@ public class PerksScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.dragging && button == 0) {
             this.panX = Math.max(-1050.0, Math.min(1050.0, this.panX + dragX));
-            this.panY = Math.max(-380.0, Math.min(380.0, this.panY + dragY));
+            this.panY = Math.max(-480.0, Math.min(480.0, this.panY + dragY));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -439,14 +439,8 @@ public class PerksScreen extends Screen {
         list.add(new TreeNode("magic_mindful", "magic_limit", 0, -64, "perk.baseverse.magic.mindful", "perk.baseverse.magic.mindful.desc", null, null, t.magicMindful() ? 1 : 0, 1, t.magicLimit(), false));
 
         int colStep = 216;
-        // 8 reservoir limit-boost nodes between the 9 school columns
-        for (int i = 0; i < 8; i++) {
-            int rx = (i - 3) * colStep - colStep / 2;
-            String resId = "magic_res_" + i;
-            list.add(new TreeNode(resId, "magic_mindful", rx, -30, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, null, t.magicNodeRank(resId), 1, t.magicMindful(), false));
-        }
-
         String[] tiers = {"low", "scholar", "core", "extreme"};
+        String[] resIds = {"res1", "res2", "res3"};
         String[] tierKeys = {"tier.baseverse.low", "tier.baseverse.scholar", "tier.baseverse.core", "tier.baseverse.extreme"};
         String[] tierNameKeys = {"perk.baseverse.school.low", "perk.baseverse.school.scholar", "perk.baseverse.school.core", "perk.baseverse.school.extreme"};
         String[] discs = {"verbal", "nonverbal", "circles", "rituals", "invention"};
@@ -465,16 +459,16 @@ public class PerksScreen extends Screen {
             String sKey = "school.baseverse." + s;
             int bx = (i - 4) * colStep;
 
-            String prevTierId = "magic_mindful";
+            String prevId = "magic_mindful";
             boolean prevUnlocked = t.magicMindful();
 
             for (int tierIdx = 0; tierIdx < tiers.length; tierIdx++) {
                 String tier = tiers[tierIdx];
                 String tierId = "ms_" + s + "_" + tier;
-                int ty = 4 + tierIdx * 92;
+                int ty = 4 + tierIdx * 128;
                 boolean hasTier = t.magicNodeRank(tierId) > 0;
 
-                list.add(new TreeNode(tierId, prevTierId, bx, ty, tierNameKeys[tierIdx], "perk.baseverse.school.tier.desc", sKey, null, t.magicNodeRank(tierId), 1, prevUnlocked, false));
+                list.add(new TreeNode(tierId, prevId, bx, ty, tierNameKeys[tierIdx], "perk.baseverse.school.tier.desc", sKey, null, t.magicNodeRank(tierId), 1, prevUnlocked, false));
 
                 // All 5 disciplines branch from each tier
                 for (int d = 0; d < discs.length; d++) {
@@ -483,7 +477,7 @@ public class PerksScreen extends Screen {
                             discId,
                             tierId,
                             bx + discOffsetsX[d],
-                            ty + 36,
+                            ty + 34,
                             discNameKeys[d],
                             "perk.baseverse.form.desc",
                             sKey,
@@ -495,8 +489,13 @@ public class PerksScreen extends Screen {
                     ));
                 }
 
-                prevTierId = tierId;
-                prevUnlocked = hasTier;
+                if (tierIdx < resIds.length) {
+                    String resId = "ms_" + s + "_" + resIds[tierIdx];
+                    boolean hasRes = t.magicNodeRank(resId) > 0;
+                    list.add(new TreeNode(resId, tierId, bx, ty + 78, "perk.baseverse.magic.reservoir", "perk.baseverse.limit.desc", null, null, t.magicNodeRank(resId), 1, hasTier, false));
+                    prevId = resId;
+                    prevUnlocked = hasRes;
+                }
             }
         }
         return list;

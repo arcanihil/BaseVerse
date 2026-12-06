@@ -324,9 +324,12 @@ public class LifeStatsManager {
         if (parts.length == 2) {
             parentUnlocked = switch (tier) {
                 case "low" -> true;
-                case "scholar" -> t.magicNodeRank("ms_" + school + "_low") > 0;
-                case "core" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
-                case "extreme" -> t.magicNodeRank("ms_" + school + "_core") > 0;
+                case "res1" -> t.magicNodeRank("ms_" + school + "_low") > 0;
+                case "scholar" -> t.magicNodeRank("ms_" + school + "_res1") > 0;
+                case "res2" -> t.magicNodeRank("ms_" + school + "_scholar") > 0;
+                case "core" -> t.magicNodeRank("ms_" + school + "_res2") > 0;
+                case "res3" -> t.magicNodeRank("ms_" + school + "_core") > 0;
+                case "extreme" -> t.magicNodeRank("ms_" + school + "_res3") > 0;
                 default -> false;
             };
         } else {

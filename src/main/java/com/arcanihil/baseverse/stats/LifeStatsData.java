@@ -218,8 +218,8 @@ public record LifeStatsData(
 
         public int bonusMagicLimit() {
             int bonus = 0;
-            for (int i = 0; i < 8; i++) {
-                if (magicNodeRank("magic_res_" + i) > 0) {
+            for (Map.Entry<String, Integer> e : magicNodes.entrySet()) {
+                if (e.getValue() > 0 && (e.getKey().startsWith("magic_res_") || e.getKey().contains("_res"))) {
                     bonus++;
                 }
             }
