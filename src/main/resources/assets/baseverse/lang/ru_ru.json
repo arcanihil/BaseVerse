@@ -66,6 +66,16 @@
   "item.baseverse.primordial_ooze": "Основа: Первичность",
   "item.baseverse.path_seal": "Печать Трёх Путей",
 
+  "item.baseverse.catalyst_high": "Амулет Высшей магии",
+  "item.baseverse.catalyst_ancient": "Амулет Древней магии",
+  "item.baseverse.catalyst_antimagic": "Амулет Антимагии",
+  "item.baseverse.catalyst_prayer": "Амулет Молитвенной магии",
+  "item.baseverse.catalyst_cursed": "Амулет Проклятой магии",
+  "item.baseverse.catalyst_palace": "Амулет Дворцовой магии",
+  "item.baseverse.catalyst_forbidden": "Амулет Запретной магии",
+  "item.baseverse.catalyst_overwhelming": "Амулет Подавляющей магии",
+  "item.baseverse.catalyst_world": "Амулет Мироуправленческой магии",
+
   "block.baseverse.ruby_block": "Рубиновый блок",
   "block.baseverse.malachite_block": "Малахитовый блок",
   "block.baseverse.pyrite_block": "Пиритовый блок",

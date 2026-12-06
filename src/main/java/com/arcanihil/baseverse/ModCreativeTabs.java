@@ -63,6 +63,17 @@ public class ModCreativeTabs {
                         output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
                         output.accept(ModItems.PATH_SEAL.get());
                         output.accept(ModItems.MAGIC_TABLE_ITEM.get());
+
+                        // Row 5: 9 School Catalyst Amulets
+                        output.accept(ModItems.CATALYST_HIGH.get());
+                        output.accept(ModItems.CATALYST_ANCIENT.get());
+                        output.accept(ModItems.CATALYST_ANTIMAGIC.get());
+                        output.accept(ModItems.CATALYST_PRAYER.get());
+                        output.accept(ModItems.CATALYST_CURSED.get());
+                        output.accept(ModItems.CATALYST_PALACE.get());
+                        output.accept(ModItems.CATALYST_FORBIDDEN.get());
+                        output.accept(ModItems.CATALYST_OVERWHELMING.get());
+                        output.accept(ModItems.CATALYST_WORLD.get());
                     })
                     .build());
 

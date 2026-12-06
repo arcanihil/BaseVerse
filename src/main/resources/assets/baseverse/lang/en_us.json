@@ -66,6 +66,16 @@
   "item.baseverse.primordial_ooze": "Foundation: Primordial",
   "item.baseverse.path_seal": "Seal of the Three Paths",
 
+  "item.baseverse.catalyst_high": "High Magic Amulet",
+  "item.baseverse.catalyst_ancient": "Ancient Magic Amulet",
+  "item.baseverse.catalyst_antimagic": "Antimagic Amulet",
+  "item.baseverse.catalyst_prayer": "Prayer Magic Amulet",
+  "item.baseverse.catalyst_cursed": "Cursed Magic Amulet",
+  "item.baseverse.catalyst_palace": "Palace Magic Amulet",
+  "item.baseverse.catalyst_forbidden": "Forbidden Magic Amulet",
+  "item.baseverse.catalyst_overwhelming": "Overwhelming Magic Amulet",
+  "item.baseverse.catalyst_world": "World-Governing Magic Amulet",
+
   "block.baseverse.ruby_block": "Block of Ruby",
   "block.baseverse.malachite_block": "Block of Malachite",
   "block.baseverse.pyrite_block": "Block of Pyrite",

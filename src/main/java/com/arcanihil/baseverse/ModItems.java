@@ -58,8 +58,23 @@ public class ModItems {
             () -> new PathSealItem(new Item.Properties().stacksTo(1))
     );
 
+    // 9 School Catalyst Amulets
+    public static final DeferredItem<Item> CATALYST_HIGH = registerSingleItem("catalyst_high");
+    public static final DeferredItem<Item> CATALYST_ANCIENT = registerSingleItem("catalyst_ancient");
+    public static final DeferredItem<Item> CATALYST_ANTIMAGIC = registerSingleItem("catalyst_antimagic");
+    public static final DeferredItem<Item> CATALYST_PRAYER = registerSingleItem("catalyst_prayer");
+    public static final DeferredItem<Item> CATALYST_CURSED = registerSingleItem("catalyst_cursed");
+    public static final DeferredItem<Item> CATALYST_PALACE = registerSingleItem("catalyst_palace");
+    public static final DeferredItem<Item> CATALYST_FORBIDDEN = registerSingleItem("catalyst_forbidden");
+    public static final DeferredItem<Item> CATALYST_OVERWHELMING = registerSingleItem("catalyst_overwhelming");
+    public static final DeferredItem<Item> CATALYST_WORLD = registerSingleItem("catalyst_world");
+
     private static DeferredItem<Item> registerSimpleItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties());
+    }
+
+    private static DeferredItem<Item> registerSingleItem(String name) {
+        return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(1));
     }
 
     private static DeferredItem<BlockItem> registerBlockItem(String name, DeferredBlock<Block> block) {

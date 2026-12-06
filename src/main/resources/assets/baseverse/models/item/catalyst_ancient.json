@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "baseverse:item/catalyst_ancient"
+                 },
+    "parent":  "minecraft:item/generated"
+}

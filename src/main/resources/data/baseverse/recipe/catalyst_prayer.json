@@ -1,0 +1,23 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    " C ",
+                    "IGI",
+                    "   "
+                ],
+    "key":  {
+                "C":  {
+                          "item":  "minecraft:chain"
+                      },
+                "I":  {
+                          "item":  "minecraft:iron_ingot"
+                      },
+                "G":  {
+                          "item":  "baseverse:amber"
+                      }
+            },
+    "result":  {
+                   "id":  "baseverse:catalyst_prayer",
+                   "count":  1
+               }
+}

@@ -1,0 +1,58 @@
+{
+    "name": "Первые катализаторы",
+    "sortnum": 12,
+    "advancement": "baseverse:path/magical",
+    "icon": "baseverse:catalyst_high",
+    "category": "baseverse:magic_basis",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Чтобы направлять энергию выбранной школы, магу нужен $(5)катализатор$() с одним из $(l)элементальных носителей$() — веществ, содержащих в себе Основы.$(br2)Для создания простого амулета-катализатора понадобится $(l)одна металлическая цепь$(), $(l)два железных слитка$() и $(l)само вещество$() нужной Основы."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_high",
+            "text": "$(l)Высшая магия$() (Созидание) — носитель: $(b)Алмаз$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_ancient",
+            "text": "$(l)Древняя магия$() (Первичность) — носитель: $(5)Осколок аметиста$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_antimagic",
+            "text": "$(l)Антимагия$() (Разрушение) — носитель: $(4)Рубин$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_prayer",
+            "text": "$(l)Молитвенная магия$() (Святость) — носитель: $(6)Янтарь$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_cursed",
+            "text": "$(l)Проклятая магия$() (Грех) — носитель: $(8)Осколок обсидиана$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_palace",
+            "text": "$(l)Дворцовая магия$() (Идеал) — носитель: $(2)Изумруд$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_forbidden",
+            "text": "$(l)Запретная магия$() (Ничто) — носитель: $(3)Сапфир$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_overwhelming",
+            "text": "$(l)Подавляющая магия$() (Максимум) — носитель: $(a)Малахит$()."
+        },
+        {
+            "type": "patchouli:crafting",
+            "recipe": "baseverse:catalyst_world",
+            "text": "$(l)Мироуправленческая магия$() (Симметрия) — носитель: $(d)Пирит$()."
+        }
+    ]
+}
