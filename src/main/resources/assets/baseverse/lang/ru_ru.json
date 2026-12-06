@@ -1,6 +1,9 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "book.baseverse.etsil.name": "Книга Эцила",
+  "book.baseverse.etsil.landing": "Фолиант, обитый живой кожей, хранящий первородную мудрость Эцила.",
+
   "curios.identifier.foundation_relic": "Реликвия Основы",
 
   "gui.baseverse.symmetry.title": "Основа Симметрии — Игровые правила",

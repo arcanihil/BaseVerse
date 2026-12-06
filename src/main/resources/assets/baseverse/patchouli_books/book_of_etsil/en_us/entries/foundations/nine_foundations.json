@@ -1,0 +1,20 @@
+{
+    "pages":  [
+                  {
+                      "text":  "Each of the 9 core substances carries an intrinsic $(l)Foundation$():$(br)$(li)Ruby — $(4)Destruction$() (Azar / Chaos)$(li)Emerald — $(a)Ideal$() (Vero / Time)$(li)Malachite — $(2)Maximum$() (Graviton / Matter)$(li)Diamond — $(b)Creation$() (Ordo / Order)",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(li)Obsidian — $(0)Sin$() (Portaliz / Space)$(li)Pyrite — $(d)Symmetry$() (Simma / Law)$(li)Amber — $(6)Holiness$() (Smey / Energy)$(li)Sapphire — $(3)Nothingness$() (Fia / Information)$(li)Amethyst — $(5)Primordial$() (Etsil / Magic)",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(4)$(l)Warning:$() Holding a pure Foundation block or Primordial ooze in Survival triggers a lethal curse, turning the player into that Foundation.",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "icon":  "baseverse:foundation_ideal",
+    "category":  "baseverse:foundations",
+    "name":  "The Nine Foundations",
+    "sortnum":  0
+}

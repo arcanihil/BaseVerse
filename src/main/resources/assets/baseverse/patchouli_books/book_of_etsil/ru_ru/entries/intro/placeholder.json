@@ -1,0 +1,12 @@
+{
+    "pages":  [
+                  {
+                      "text":  "Страницы этого раздела пока пусты.",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "icon":  "minecraft:writable_book",
+    "category":  "baseverse:intro",
+    "name":  "Введение",
+    "sortnum":  0
+}

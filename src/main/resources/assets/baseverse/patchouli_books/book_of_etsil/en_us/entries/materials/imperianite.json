@@ -1,0 +1,18 @@
+{
+    "pages":  [
+                  {
+                      "item":  "baseverse:imperianite",
+                      "type":  "patchouli:spotlight",
+                      "text":  "$(7)Imperianite$() is a hollow wireframe substance composed solely of metallic gray edges."
+                  },
+                  {
+                      "recipe":  "baseverse:imperianite_block",
+                      "type":  "patchouli:crafting",
+                      "text":  "The Block of Imperianite is $(l)unbreakable$() like bedrock yet lets $(l)all light pass through$() like glass. Even Destruction cannot break it."
+                  }
+              ],
+    "icon":  "baseverse:imperianite",
+    "category":  "baseverse:materials",
+    "name":  "Imperianite",
+    "sortnum":  1
+}

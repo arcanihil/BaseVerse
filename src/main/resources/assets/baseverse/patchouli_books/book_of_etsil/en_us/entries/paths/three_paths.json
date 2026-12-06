@@ -1,0 +1,16 @@
+{
+    "pages":  [
+                  {
+                      "text":  "Progression in BaseVerse splits into three paths:$(br)$(li)$(2)Technical Path$() — engineering, matter, and machinery guided by $(l)Graviton$().$(li)$(5)Magical Path$() — rituals, relics, and arcane power guided by $(l)Etsil$().",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(li)$(d)Techno-Magical Path$() — the synthesis of Imperianite, technology, and pure Foundations.$(br2)$(o)Path mechanics will unlock in upcoming stages.$()",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "icon":  "minecraft:amethyst_shard",
+    "category":  "baseverse:paths",
+    "name":  "Overview of the Three Paths",
+    "sortnum":  0
+}

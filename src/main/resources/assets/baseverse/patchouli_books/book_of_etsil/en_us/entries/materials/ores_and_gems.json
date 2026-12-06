@@ -1,0 +1,26 @@
+{
+    "pages":  [
+                  {
+                      "text":  "New Foundation-bound minerals appear across the world:$(br)$(li)$(4)Ruby$() — mined from Ruby Ore in mountains.$(li)$(9)Sapphire$() — mined from Sapphire Ore in mountains.$(li)$(6)Amber$() — mined from Amber Ore in taiga biomes (Y 10–50).",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(li)$(2)Malachite$() — 2% bonus drop from Copper Ore.$(li)$(e)Pyrite$() — 4% bonus drop from Iron Ore.$(li)$(5)Obsidian Shard$() — crafted from Obsidian (1 block = 9 shards).",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "item":  "baseverse:ruby_ore",
+                      "type":  "patchouli:spotlight",
+                      "text":  "Ruby and Sapphire ores generate in mountains with emerald-like rarity."
+                  },
+                  {
+                      "item":  "baseverse:amber_ore",
+                      "type":  "patchouli:spotlight",
+                      "text":  "Amber Ore spawns in taiga biomes between Y=10 and Y=50."
+                  }
+              ],
+    "icon":  "baseverse:ruby",
+    "category":  "baseverse:materials",
+    "name":  "Gems \u0026 Ores",
+    "sortnum":  0
+}

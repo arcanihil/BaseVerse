@@ -1,6 +1,9 @@
 {
   "itemGroup.baseverse": "BaseVerse",
 
+  "book.baseverse.etsil.name": "Book of Etsil",
+  "book.baseverse.etsil.landing": "A tome bound in living flesh, pulsing with the Primordial wisdom of Etsil.",
+
   "curios.identifier.foundation_relic": "Foundation Relic",
 
   "gui.baseverse.symmetry.title": "Foundation of Symmetry — Game Rules",

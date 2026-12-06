@@ -1,0 +1,12 @@
+{
+    "pages":  [
+                  {
+                      "text":  "These pages are currently blank.",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "icon":  "minecraft:writable_book",
+    "category":  "baseverse:intro",
+    "name":  "Introduction",
+    "sortnum":  0
+}

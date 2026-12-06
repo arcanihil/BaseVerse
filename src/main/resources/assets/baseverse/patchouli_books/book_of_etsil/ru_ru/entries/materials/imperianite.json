@@ -1,0 +1,18 @@
+{
+    "pages":  [
+                  {
+                      "item":  "baseverse:imperianite",
+                      "type":  "patchouli:spotlight",
+                      "text":  "$(7)Империанит$() — особое каркасное вещество, состоящее словно из одних серых рёбер."
+                  },
+                  {
+                      "recipe":  "baseverse:imperianite_block",
+                      "type":  "patchouli:crafting",
+                      "text":  "Блок империанита абсолютно $(l)неразрушим$() как бедрок, но полностью $(l)пропускает свет$() как стекло. Даже Основа Разрушения не способна сломать его."
+                  }
+              ],
+    "icon":  "baseverse:imperianite",
+    "category":  "baseverse:materials",
+    "name":  "Империанит",
+    "sortnum":  1
+}
