@@ -101,5 +101,30 @@
   "message.baseverse.magic_exhausted_triggered": "Вы истощили Магическую Сущность и ослабли!",
   "message.baseverse.magic_recovered": "Магическая Сущность полностью восстановлена.",
   "message.baseverse.body_exhausted_triggered": "Ваше тело полностью истощено! Отдохните, чтобы восстановить силы.",
-  "message.baseverse.body_recovered": "Тело полностью восстановлено."
+  "message.baseverse.body_recovered": "Тело полностью восстановлено.",
+  "message.baseverse.body_exhausted_locked": "Тело истощено! Нельзя использовать рывок до полного восстановления.",
+  "message.baseverse.skill_point_gained": "Получено очко прокачки (+%s)! Всего очков: %s (нажмите [P]).",
+
+  "key.categories.baseverse": "BaseVerse",
+  "key.baseverse.open_perks": "Открыть перки и способности",
+  "key.baseverse.body_dash": "Способность: Рывок тела",
+
+  "screen.baseverse.perks.title": "Перки и Способности",
+  "screen.baseverse.perks.points": "Очки прокачки: %s",
+  "screen.baseverse.perks.upgrade": "Изучить (1)",
+  "screen.baseverse.perks.maxed": "Макс.",
+  "screen.baseverse.perks.body_status": "Тело — Уровень %s (Опыт: %s / %s)",
+  "screen.baseverse.perks.coming_soon": "Перки этого аспекта появятся в следующих этапах.",
+  "screen.baseverse.perks.locked_aspect": "Этот аспект ещё не пробуждён.",
+
+  "perk.baseverse.body.stamina": "Железные лёгкие [%s/%s]",
+  "perk.baseverse.body.stamina.desc": "-15% траты и +25% восстановления выносливости за ранг",
+  "perk.baseverse.body.strength": "Сила мышц [%s/%s]",
+  "perk.baseverse.body.strength.desc": "+1.0 к урону в ближнем бою за ранг",
+  "perk.baseverse.body.health": "Закалённая плоть [%s/%s]",
+  "perk.baseverse.body.health.desc": "+2 макс. здоровья (1 сердце) за ранг",
+  "perk.baseverse.body.mining": "Твёрдая рука [%s/%s]",
+  "perk.baseverse.body.mining.desc": "+15% к скорости добычи блоков за ранг",
+  "perk.baseverse.body.dash": "Рывок тела [%s/%s] (Клавиша V)",
+  "perk.baseverse.body.dash.desc": "Активная способность: мощный рывок вперёд (-22% выносливости)"
 }

@@ -8,9 +8,16 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Tracks all 4 parts of life: Magical Essence, Soul, Body, and Mind,
- * each with unlock state, level, XP, exhaustion (0..100%), and burnout lock state.
+ * along with unspent skill points (earned every 5th level) and unlocked perks/abilities.
  */
-public record LifeStatsData(AspectStat magic, AspectStat soul, AspectStat body, AspectStat mind) {
+public record LifeStatsData(
+        AspectStat magic,
+        AspectStat soul,
+        AspectStat body,
+        AspectStat mind,
+        int skillPoints,
+        BodyPerks bodyPerks
+) {
     public record AspectStat(boolean unlocked, int level, int xp, float exhaustion, boolean exhausted) {
         public static final Codec<AspectStat> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.BOOL.fieldOf("unlocked").forGetter(AspectStat::unlocked),
@@ -34,7 +41,6 @@ public record LifeStatsData(AspectStat magic, AspectStat soul, AspectStat body, 
         }
 
         public float exhaustionMultiplier() {
-            // Higher levels reduce exhaustion gained from actions
             return 1.0F / (1.0F + Math.max(0, level - 1) * 0.15F);
         }
 
@@ -84,18 +90,51 @@ public record LifeStatsData(AspectStat magic, AspectStat soul, AspectStat body, 
         }
     }
 
+    public record BodyPerks(int staminaRank, int strengthRank, int healthRank, int miningRank, boolean dashUnlocked) {
+        public static final BodyPerks DEFAULT = new BodyPerks(0, 0, 0, 0, false);
+
+        public static final Codec<BodyPerks> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.INT.optionalFieldOf("staminaRank", 0).forGetter(BodyPerks::staminaRank),
+                Codec.INT.optionalFieldOf("strengthRank", 0).forGetter(BodyPerks::strengthRank),
+                Codec.INT.optionalFieldOf("healthRank", 0).forGetter(BodyPerks::healthRank),
+                Codec.INT.optionalFieldOf("miningRank", 0).forGetter(BodyPerks::miningRank),
+                Codec.BOOL.optionalFieldOf("dashUnlocked", false).forGetter(BodyPerks::dashUnlocked)
+        ).apply(inst, BodyPerks::new));
+
+        public static final StreamCodec<ByteBuf, BodyPerks> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, BodyPerks::staminaRank,
+                ByteBufCodecs.VAR_INT, BodyPerks::strengthRank,
+                ByteBufCodecs.VAR_INT, BodyPerks::healthRank,
+                ByteBufCodecs.VAR_INT, BodyPerks::miningRank,
+                ByteBufCodecs.BOOL, BodyPerks::dashUnlocked,
+                BodyPerks::new
+        );
+
+        public float staminaCostFactor() {
+            return Math.max(0.40F, 1.0F - staminaRank * 0.15F);
+        }
+
+        public float recoveryFactor() {
+            return 1.0F + staminaRank * 0.25F;
+        }
+    }
+
     public static final LifeStatsData DEFAULT = new LifeStatsData(
             new AspectStat(false, 0, 0, 0.0F, false),
             new AspectStat(false, 0, 0, 0.0F, false),
             new AspectStat(true, 1, 0, 0.0F, false),
-            new AspectStat(true, 1, 0, 0.0F, false)
+            new AspectStat(true, 1, 0, 0.0F, false),
+            0,
+            BodyPerks.DEFAULT
     );
 
     public static final Codec<LifeStatsData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
             AspectStat.CODEC.fieldOf("magic").forGetter(LifeStatsData::magic),
             AspectStat.CODEC.fieldOf("soul").forGetter(LifeStatsData::soul),
             AspectStat.CODEC.fieldOf("body").forGetter(LifeStatsData::body),
-            AspectStat.CODEC.fieldOf("mind").forGetter(LifeStatsData::mind)
+            AspectStat.CODEC.fieldOf("mind").forGetter(LifeStatsData::mind),
+            Codec.INT.optionalFieldOf("skillPoints", 0).forGetter(LifeStatsData::skillPoints),
+            BodyPerks.CODEC.optionalFieldOf("bodyPerks", BodyPerks.DEFAULT).forGetter(LifeStatsData::bodyPerks)
     ).apply(inst, LifeStatsData::new));
 
     public static final StreamCodec<ByteBuf, LifeStatsData> STREAM_CODEC = StreamCodec.composite(
@@ -103,22 +142,39 @@ public record LifeStatsData(AspectStat magic, AspectStat soul, AspectStat body, 
             AspectStat.STREAM_CODEC, LifeStatsData::soul,
             AspectStat.STREAM_CODEC, LifeStatsData::body,
             AspectStat.STREAM_CODEC, LifeStatsData::mind,
+            ByteBufCodecs.VAR_INT, LifeStatsData::skillPoints,
+            BodyPerks.STREAM_CODEC, LifeStatsData::bodyPerks,
             LifeStatsData::new
     );
 
-    public LifeStatsData withMagic(AspectStat magic) {
-        return new LifeStatsData(magic, soul, body, mind);
+    public static int earnedPointsBetween(int oldLevel, int newLevel) {
+        if (newLevel <= oldLevel) {
+            return 0;
+        }
+        return (newLevel / 5) - (oldLevel / 5);
     }
 
-    public LifeStatsData withSoul(AspectStat soul) {
-        return new LifeStatsData(magic, soul, body, mind);
+    public LifeStatsData withMagic(AspectStat nextMagic) {
+        int bonus = earnedPointsBetween(magic.level(), nextMagic.level());
+        return new LifeStatsData(nextMagic, soul, body, mind, skillPoints + bonus, bodyPerks);
     }
 
-    public LifeStatsData withBody(AspectStat body) {
-        return new LifeStatsData(magic, soul, body, mind);
+    public LifeStatsData withSoul(AspectStat nextSoul) {
+        int bonus = earnedPointsBetween(soul.level(), nextSoul.level());
+        return new LifeStatsData(magic, nextSoul, body, mind, skillPoints + bonus, bodyPerks);
     }
 
-    public LifeStatsData withMind(AspectStat mind) {
-        return new LifeStatsData(magic, soul, body, mind);
+    public LifeStatsData withBody(AspectStat nextBody) {
+        int bonus = earnedPointsBetween(body.level(), nextBody.level());
+        return new LifeStatsData(magic, soul, nextBody, mind, skillPoints + bonus, bodyPerks);
+    }
+
+    public LifeStatsData withMind(AspectStat nextMind) {
+        int bonus = earnedPointsBetween(mind.level(), nextMind.level());
+        return new LifeStatsData(magic, soul, body, nextMind, skillPoints + bonus, bodyPerks);
+    }
+
+    public LifeStatsData withPerkPurchase(int cost, BodyPerks nextPerks) {
+        return new LifeStatsData(magic, soul, body, mind, Math.max(0, skillPoints - cost), nextPerks);
     }
 }

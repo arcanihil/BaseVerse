@@ -101,5 +101,30 @@
   "message.baseverse.magic_exhausted_triggered": "Your Magical Essence is exhausted, leaving you weakened!",
   "message.baseverse.magic_recovered": "Magical Essence has fully recovered.",
   "message.baseverse.body_exhausted_triggered": "Your Body is completely exhausted! Rest until you recover.",
-  "message.baseverse.body_recovered": "Your Body has fully recovered."
+  "message.baseverse.body_recovered": "Your Body has fully recovered.",
+  "message.baseverse.body_exhausted_locked": "Body is exhausted! Cannot dash until fully recovered.",
+  "message.baseverse.skill_point_gained": "Gained Skill Point (+%s)! Total points: %s (press [P]).",
+
+  "key.categories.baseverse": "BaseVerse",
+  "key.baseverse.open_perks": "Open Perks & Abilities",
+  "key.baseverse.body_dash": "Ability: Body Dash",
+
+  "screen.baseverse.perks.title": "Perks & Abilities",
+  "screen.baseverse.perks.points": "Skill Points: %s",
+  "screen.baseverse.perks.upgrade": "Upgrade (1)",
+  "screen.baseverse.perks.maxed": "Max",
+  "screen.baseverse.perks.body_status": "Body — Level %s (XP: %s / %s)",
+  "screen.baseverse.perks.coming_soon": "Perks for this aspect will arrive in upcoming stages.",
+  "screen.baseverse.perks.locked_aspect": "This aspect has not been awakened yet.",
+
+  "perk.baseverse.body.stamina": "Iron Lungs [%s/%s]",
+  "perk.baseverse.body.stamina.desc": "-15% Body exhaustion cost & +25% recovery per rank",
+  "perk.baseverse.body.strength": "Muscle Strength [%s/%s]",
+  "perk.baseverse.body.strength.desc": "+1.0 melee attack damage per rank",
+  "perk.baseverse.body.health": "Hardened Flesh [%s/%s]",
+  "perk.baseverse.body.health.desc": "+2 max health (1 heart) per rank",
+  "perk.baseverse.body.mining": "Steady Hands [%s/%s]",
+  "perk.baseverse.body.mining.desc": "+15% block break speed per rank",
+  "perk.baseverse.body.dash": "Body Dash [%s/%s] (Key V)",
+  "perk.baseverse.body.dash.desc": "Active ability: surge forward with a burst (-22% exhaustion)"
 }
