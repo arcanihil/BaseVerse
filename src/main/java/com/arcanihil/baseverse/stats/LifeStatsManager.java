@@ -4,7 +4,7 @@ import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.network.LifeStatsPayloads.SyncLifeStatsPayload;
 import com.arcanihil.baseverse.path.ModAttachments;
 import com.arcanihil.baseverse.stats.LifeStatsData.AspectStat;
-import com.arcanihil.baseverse.stats.LifeStatsData.BodyPerks;
+import com.arcanihil.baseverse.stats.LifeStatsData.SkillTreeData;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +33,7 @@ import java.util.UUID;
 
 /**
  * Handles Body XP/exhaustion from sprinting, jumping, mining, and killing mobs,
- * awards skill points every 5th level, applies Body perk attributes, and executes Body Dash.
+ * awards skill points every 5th level, applies skill tree attributes, and executes Body Dash.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID)
 public class LifeStatsManager {
@@ -87,7 +87,7 @@ public class LifeStatsManager {
             return;
         }
 
-        BodyPerks perks = data.bodyPerks();
+        SkillTreeData tree = data.tree();
         AspectStat body = data.body();
         AspectStat magic = data.magic();
         AspectStat soul = data.soul();
@@ -101,7 +101,7 @@ public class LifeStatsManager {
         if (wasBodyExhausted) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, true, false));
-            float rec = (player.onGround() ? 1.0F : 0.4F) * perks.recoveryFactor();
+            float rec = (player.onGround() ? 1.0F : 0.4F) * tree.recoveryFactor();
             body = body.recoverExhaustion(rec);
             updated = updated.withBody(body);
             changed = true;
@@ -109,14 +109,14 @@ public class LifeStatsManager {
                 player.displayClientMessage(Component.translatable("message.baseverse.body_recovered"), true);
             }
         } else if (player.isSprinting()) {
-            body = body.addEarlyMethodXp(4).addExhaustion(1.5F * perks.staminaCostFactor());
+            body = body.addEarlyMethodXp(4).addExhaustion(1.5F * tree.staminaCostFactor(), data.bodyMaxExhaustion());
             updated = updated.withBody(body);
             changed = true;
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
             }
         } else if (player.onGround() && body.exhaustion() > 0.0F) {
-            body = body.recoverExhaustion(1.0F * perks.recoveryFactor());
+            body = body.recoverExhaustion(1.0F * tree.recoveryFactor());
             updated = updated.withBody(body);
             changed = true;
         }
@@ -161,8 +161,8 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 2.4F * data.bodyPerks().staminaCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(6).addExhaustion(cost);
+        float cost = 2.4F * data.tree().staminaCostFactor();
+        AspectStat body = data.body().addEarlyMethodXp(6).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -181,8 +181,8 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 0.6F * data.bodyPerks().staminaCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(cost);
+        float cost = 0.6F * data.tree().staminaCostFactor();
+        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -201,8 +201,8 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        float cost = 1.0F * data.bodyPerks().staminaCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(8).addExhaustion(cost);
+        float cost = 1.0F * data.tree().staminaCostFactor();
+        AspectStat body = data.body().addEarlyMethodXp(8).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -214,22 +214,34 @@ public class LifeStatsManager {
         if (data.skillPoints() <= 0) {
             return;
         }
-        BodyPerks perks = data.bodyPerks();
-        BodyPerks next = switch (perkId) {
-            case "stamina" -> perks.staminaRank() < 3
-                    ? new BodyPerks(perks.staminaRank() + 1, perks.strengthRank(), perks.healthRank(), perks.miningRank(), perks.dashUnlocked())
+        SkillTreeData t = data.tree();
+        SkillTreeData next = switch (perkId) {
+            case "magic_limit" -> (data.magic().unlocked() && !t.magicLimit())
+                    ? new SkillTreeData(true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
                     : null;
-            case "strength" -> perks.strengthRank() < 3
-                    ? new BodyPerks(perks.staminaRank(), perks.strengthRank() + 1, perks.healthRank(), perks.miningRank(), perks.dashUnlocked())
+            case "soul_limit" -> (data.soul().unlocked() && !t.soulLimit())
+                    ? new SkillTreeData(t.magicLimit(), true, t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
                     : null;
-            case "health" -> perks.healthRank() < 3
-                    ? new BodyPerks(perks.staminaRank(), perks.strengthRank(), perks.healthRank() + 1, perks.miningRank(), perks.dashUnlocked())
+            case "body_limit" -> (data.body().unlocked() && !t.bodyLimit())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), true, t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
                     : null;
-            case "mining" -> perks.miningRank() < 3
-                    ? new BodyPerks(perks.staminaRank(), perks.strengthRank(), perks.healthRank(), perks.miningRank() + 1, perks.dashUnlocked())
+            case "mind_limit" -> (data.mind().unlocked() && !t.mindLimit())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), true, t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
                     : null;
-            case "dash" -> !perks.dashUnlocked()
-                    ? new BodyPerks(perks.staminaRank(), perks.strengthRank(), perks.healthRank(), perks.miningRank(), true)
+            case "body_stamina" -> (t.bodyLimit() && t.bodyStamina() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina() + 1, t.bodyStrength(), t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    : null;
+            case "body_health" -> (t.bodyLimit() && t.bodyHealth() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth() + 1, t.bodyMining(), t.bodyDash())
+                    : null;
+            case "body_mining" -> (t.bodyLimit() && t.bodyMining() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining() + 1, t.bodyDash())
+                    : null;
+            case "body_strength" -> (t.bodyHealth() > 0 && t.bodyStrength() < 3)
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength() + 1, t.bodyHealth(), t.bodyMining(), t.bodyDash())
+                    : null;
+            case "body_dash" -> (t.bodyStamina() > 0 && !t.bodyDash())
+                    ? new SkillTreeData(t.magicLimit(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodyStamina(), t.bodyStrength(), t.bodyHealth(), t.bodyMining(), true)
                     : null;
             default -> null;
         };
@@ -237,7 +249,7 @@ public class LifeStatsManager {
         if (next == null) {
             return;
         }
-        LifeStatsData updated = data.withPerkPurchase(1, next);
+        LifeStatsData updated = data.withTreePurchase(1, next);
         sync(player, updated);
         applyBodyAttributes(player, updated);
         player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.25F);
@@ -245,7 +257,7 @@ public class LifeStatsManager {
 
     public static void tryActivateBodyDash(ServerPlayer player) {
         LifeStatsData data = player.getData(ModAttachments.LIFE_STATS.get());
-        if (!data.bodyPerks().dashUnlocked()) {
+        if (!data.tree().bodyDash()) {
             return;
         }
         if (data.body().exhausted()) {
@@ -275,8 +287,8 @@ public class LifeStatsManager {
         }
 
         if (!player.isCreative() && !player.isSpectator()) {
-            float cost = 22.0F * data.bodyPerks().staminaCostFactor();
-            AspectStat body = data.body().addExhaustion(cost);
+            float cost = 22.0F * data.tree().staminaCostFactor();
+            AspectStat body = data.body().addExhaustion(cost, data.bodyMaxExhaustion());
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
             }
@@ -285,21 +297,21 @@ public class LifeStatsManager {
     }
 
     public static void applyBodyAttributes(ServerPlayer player, LifeStatsData data) {
-        BodyPerks perks = data.bodyPerks();
+        SkillTreeData tree = data.tree();
 
         AttributeInstance dmg = player.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) {
             dmg.removeModifier(STRENGTH_MOD_ID);
-            if (perks.strengthRank() > 0) {
-                dmg.addPermanentModifier(new AttributeModifier(STRENGTH_MOD_ID, perks.strengthRank() * 1.0, AttributeModifier.Operation.ADD_VALUE));
+            if (tree.bodyStrength() > 0) {
+                dmg.addPermanentModifier(new AttributeModifier(STRENGTH_MOD_ID, tree.bodyStrength() * 1.0, AttributeModifier.Operation.ADD_VALUE));
             }
         }
 
         AttributeInstance hp = player.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) {
             hp.removeModifier(HEALTH_MOD_ID);
-            if (perks.healthRank() > 0) {
-                hp.addPermanentModifier(new AttributeModifier(HEALTH_MOD_ID, perks.healthRank() * 2.0, AttributeModifier.Operation.ADD_VALUE));
+            if (tree.bodyHealth() > 0) {
+                hp.addPermanentModifier(new AttributeModifier(HEALTH_MOD_ID, tree.bodyHealth() * 2.0, AttributeModifier.Operation.ADD_VALUE));
             }
             if (player.getHealth() > player.getMaxHealth()) {
                 player.setHealth(player.getMaxHealth());
@@ -309,8 +321,8 @@ public class LifeStatsManager {
         AttributeInstance mine = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
         if (mine != null) {
             mine.removeModifier(MINING_MOD_ID);
-            if (perks.miningRank() > 0) {
-                mine.addPermanentModifier(new AttributeModifier(MINING_MOD_ID, perks.miningRank() * 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            if (tree.bodyMining() > 0) {
+                mine.addPermanentModifier(new AttributeModifier(MINING_MOD_ID, tree.bodyMining() * 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
         }
     }

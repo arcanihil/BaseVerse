@@ -51,7 +51,7 @@ public class ModKeybinds {
         }
 
         while (BODY_DASH.consumeClick()) {
-            if (LifeStatsHudOverlay.getClientData().bodyPerks().dashUnlocked()) {
+            if (LifeStatsHudOverlay.getClientData().tree().bodyDash()) {
                 PacketDistributor.sendToServer(new ActivateBodyDashPayload());
             }
         }

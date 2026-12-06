@@ -131,8 +131,8 @@ public class MagicTableBlockEntity extends BlockEntity {
         boolean wasAwakened = current.magic().unlocked();
         int gainedXp = wasAwakened ? current.magic().calculateEarlyMethodXp(35) : 0;
         LifeStatsData.AspectStat updatedMagic = wasAwakened
-                ? current.magic().addXp(gainedXp).addExhaustion(25.0F)
-                : current.magic().unlock().addExhaustion(20.0F);
+                ? current.magic().addXp(gainedXp).addExhaustion(25.0F, current.magicMaxExhaustion())
+                : current.magic().unlock().addExhaustion(20.0F, current.magicMaxExhaustion());
         LifeStatsData updated = current.withMagic(updatedMagic);
         LifeStatsManager.sync(player, updated);
 

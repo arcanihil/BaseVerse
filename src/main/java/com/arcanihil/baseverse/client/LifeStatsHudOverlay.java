@@ -71,13 +71,13 @@ public class LifeStatsHudOverlay {
 
         int startY = PANEL_Y + 20;
         renderBar(g, mc, CONTENT_X, startY, "hud.baseverse.stat.magic", clientData.magic(),
-                0xFFA855F7, 0xFFD8B4FE, 0xFF6B21A8);
+                clientData.magicMaxExhaustion(), 0xFFA855F7, 0xFFD8B4FE, 0xFF6B21A8);
         renderBar(g, mc, CONTENT_X, startY + ROW_STEP, "hud.baseverse.stat.soul", clientData.soul(),
-                0xFF38BDF8, 0xFFBAE6FD, 0xFF0369A1);
+                clientData.soulMaxExhaustion(), 0xFF38BDF8, 0xFFBAE6FD, 0xFF0369A1);
         renderBar(g, mc, CONTENT_X, startY + ROW_STEP * 2, "hud.baseverse.stat.body", clientData.body(),
-                0xFFEF4444, 0xFFFCA5A5, 0xFF991B1B);
+                clientData.bodyMaxExhaustion(), 0xFFEF4444, 0xFFFCA5A5, 0xFF991B1B);
         renderBar(g, mc, CONTENT_X, startY + ROW_STEP * 3, "hud.baseverse.stat.mind", clientData.mind(),
-                0xFFF59E0B, 0xFFFDE68A, 0xFF92400E);
+                clientData.mindMaxExhaustion(), 0xFFF59E0B, 0xFFFDE68A, 0xFF92400E);
     }
 
     private static void drawCornerRivet(GuiGraphics g, int x, int y) {
@@ -92,6 +92,7 @@ public class LifeStatsHudOverlay {
             int y,
             String nameKey,
             AspectStat stat,
+            float maxLimit,
             int fillColor,
             int highlightColor,
             int borderColor
@@ -126,7 +127,7 @@ public class LifeStatsHudOverlay {
         g.fill(x, barY, x + BAR_WIDTH, barY + BAR_HEIGHT, 0xDD07080C);
         g.renderOutline(x - 1, barY - 1, BAR_WIDTH + 2, BAR_HEIGHT + 2, activeBorder);
 
-        float pct = Math.max(0.0F, Math.min(1.0F, stat.exhaustion() / 100.0F));
+        float pct = Math.max(0.0F, Math.min(1.0F, stat.exhaustion() / Math.max(1.0F, maxLimit)));
         int filled = Math.round(pct * BAR_WIDTH);
         if (filled > 0) {
             int barBase = stat.exhausted() ? 0xFFDC2626 : fillColor;
