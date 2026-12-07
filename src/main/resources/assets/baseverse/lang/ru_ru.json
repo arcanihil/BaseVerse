@@ -281,5 +281,7 @@
   "tooltip.baseverse.weights.speed_penalty": "-%s%% скорости передвижения и -%s%% скорости атаки при ношении",
   "tooltip.baseverse.weights.slot_hint": "Слот Curios: Браслет (можно надеть 2 шт.)",
   "command.baseverse.points.given": "Выдано %s очк. прокачки (ветка: %s) игроку %s.",
-  "command.baseverse.points.invalid_branch": "Неизвестная ветка '%s'. Доступно: all, body, magic, soul, mind."
+  "command.baseverse.points.invalid_branch": "Неизвестная ветка '%s'. Доступно: all, body, magic, soul, mind.",
+  "message.baseverse.circle_need_held_item": "Сначала нужно хотя бы раз подержать этот предмет в руке!",
+  "screen.baseverse.circle.empty_held": "Здесь появятся предметы, которые вы держали в руке."
 }

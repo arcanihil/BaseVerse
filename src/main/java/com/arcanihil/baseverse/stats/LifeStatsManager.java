@@ -6,8 +6,10 @@ import com.arcanihil.baseverse.path.ModAttachments;
 import com.arcanihil.baseverse.stats.LifeStatsData.AspectStat;
 import com.arcanihil.baseverse.stats.LifeStatsData.SkillTreeData;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -97,17 +99,23 @@ public class LifeStatsManager {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+        if (player.tickCount % 10 != 0) {
             return;
         }
 
         LifeStatsData data = player.getData(ModAttachments.LIFE_STATS.get());
-        if (data.body().exhausted() && player.isSprinting()) {
-            player.setSprinting(false);
+        LifeStatsData heldUpdated = recordHeldHands(player, data);
+        if (!heldUpdated.equals(data)) {
+            data = heldUpdated;
+            sync(player, data);
         }
 
-        if (player.tickCount % 10 != 0) {
+        if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
             return;
+        }
+
+        if (data.body().exhausted() && player.isSprinting()) {
+            player.setSprinting(false);
         }
 
         SkillTreeData tree = data.tree();
@@ -476,6 +484,19 @@ public class LifeStatsManager {
         if (amount > 0.0) {
             inst.addPermanentModifier(new AttributeModifier(id, amount, op));
         }
+    }
+
+    private static LifeStatsData recordHeldHands(ServerPlayer player, LifeStatsData data) {
+        LifeStatsData current = data;
+        ItemStack main = player.getMainHandItem();
+        if (!main.isEmpty()) {
+            current = current.withHeldItem(BuiltInRegistries.ITEM.getKey(main.getItem()));
+        }
+        ItemStack off = player.getOffhandItem();
+        if (!off.isEmpty()) {
+            current = current.withHeldItem(BuiltInRegistries.ITEM.getKey(off.getItem()));
+        }
+        return current;
     }
 
     private static void applyBodyExhaustionPenalty(ServerPlayer player) {

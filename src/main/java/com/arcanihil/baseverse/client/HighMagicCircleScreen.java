@@ -4,6 +4,7 @@ import com.arcanihil.baseverse.magic.high.HighMagicCircleCatalog;
 import com.arcanihil.baseverse.magic.high.HighMagicCircleCatalog.CircleEntry;
 import com.arcanihil.baseverse.network.HighMagicPayloads.OpenCircleGuiPayload;
 import com.arcanihil.baseverse.network.HighMagicPayloads.StartCircleCraftPayload;
+import com.arcanihil.baseverse.stats.LifeStatsData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -52,7 +53,10 @@ public class HighMagicCircleScreen extends Screen {
         this.progress = progress;
         this.totalTime = Math.max(1, totalTime);
         this.crafting = crafting;
-        this.allEntries = HighMagicCircleCatalog.entriesForTier(tier);
+        LifeStatsData clientData = LifeStatsHudOverlay.getClientData();
+        this.allEntries = HighMagicCircleCatalog.entriesForTier(tier).stream()
+                .filter(e -> clientData.hasHeldItem(e.itemId()))
+                .toList();
         this.filteredEntries = new ArrayList<>(this.allEntries);
     }
 
@@ -163,6 +167,10 @@ public class HighMagicCircleScreen extends Screen {
         g.renderOutline(lx - 1, ly - 1, lw + 2, lh + 2, 0xFF334155);
 
         float factor = LifeStatsHudOverlay.getClientData().tree().schoolExhaustionFactor("high");
+        if (filteredEntries.isEmpty()) {
+            g.drawCenteredString(this.font, Component.translatable("screen.baseverse.circle.empty_held"),
+                    lx + lw / 2, ly + lh / 2 - 4, 0xFF94A3B8);
+        }
         for (int i = 0; i < VISIBLE_ROWS; i++) {
             int idx = scrollOffset + i;
             if (idx >= filteredEntries.size()) break;

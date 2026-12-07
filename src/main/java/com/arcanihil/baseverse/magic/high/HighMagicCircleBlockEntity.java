@@ -145,6 +145,10 @@ public class HighMagicCircleBlockEntity extends BlockEntity {
         if (entry == null) {
             return;
         }
+        if (!stats.hasHeldItem(itemId)) {
+            player.displayClientMessage(Component.translatable("message.baseverse.circle_need_held_item"), true);
+            return;
+        }
 
         float cost = entry.exhaustionCost() * stats.tree().schoolExhaustionFactor("high");
         LifeStatsData.AspectStat updatedMagic = stats.magic()

@@ -5,21 +5,25 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Tracks all 4 parts of life (Magical Essence, Soul, Body, Mind),
- * each with its own level, XP, exhaustion, lockout state, and per-tree skill points.
+ * each with its own level, XP, exhaustion, lockout state, per-tree skill points, and held item memory.
  */
 public record LifeStatsData(
         AspectStat magic,
         AspectStat soul,
         AspectStat body,
         AspectStat mind,
-        SkillTreeData tree
+        SkillTreeData tree,
+        Set<String> heldItems
 ) {
     public static final List<String> MAGIC_SCHOOLS = List.of(
             "high", "ancient", "antimagic", "prayer", "cursed",
@@ -373,7 +377,8 @@ public record LifeStatsData(
             new AspectStat(false, 0, 0, 0.0F, false, 0),
             new AspectStat(true, 1, 0, 0.0F, false, 0),
             new AspectStat(true, 1, 0, 0.0F, false, 0),
-            SkillTreeData.DEFAULT
+            SkillTreeData.DEFAULT,
+            Set.of()
     );
 
     public static final Codec<LifeStatsData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -381,7 +386,8 @@ public record LifeStatsData(
             AspectStat.CODEC.fieldOf("soul").forGetter(LifeStatsData::soul),
             AspectStat.CODEC.fieldOf("body").forGetter(LifeStatsData::body),
             AspectStat.CODEC.fieldOf("mind").forGetter(LifeStatsData::mind),
-            SkillTreeData.CODEC.optionalFieldOf("tree", SkillTreeData.DEFAULT).forGetter(LifeStatsData::tree)
+            SkillTreeData.CODEC.optionalFieldOf("tree", SkillTreeData.DEFAULT).forGetter(LifeStatsData::tree),
+            Codec.STRING.listOf().optionalFieldOf("heldItems", List.of()).xmap(Set::copyOf, List::copyOf).forGetter(LifeStatsData::heldItems)
     ).apply(inst, LifeStatsData::new));
 
     public static final StreamCodec<ByteBuf, LifeStatsData> STREAM_CODEC = StreamCodec.composite(
@@ -390,8 +396,26 @@ public record LifeStatsData(
             AspectStat.STREAM_CODEC, LifeStatsData::body,
             AspectStat.STREAM_CODEC, LifeStatsData::mind,
             SkillTreeData.STREAM_CODEC, LifeStatsData::tree,
+            ByteBufCodecs.collection(HashSet::new, ByteBufCodecs.STRING_UTF8).map(Set::copyOf, HashSet::new), LifeStatsData::heldItems,
             LifeStatsData::new
     );
+
+    public boolean hasHeldItem(ResourceLocation id) {
+        return id != null && heldItems.contains(id.toString());
+    }
+
+    public LifeStatsData withHeldItem(ResourceLocation id) {
+        if (id == null) {
+            return this;
+        }
+        String key = id.toString();
+        if (heldItems.contains(key)) {
+            return this;
+        }
+        Set<String> copy = new HashSet<>(heldItems);
+        copy.add(key);
+        return new LifeStatsData(magic, soul, body, mind, tree, Set.copyOf(copy));
+    }
 
     public float magicMaxExhaustion() {
         return 100.0F + (tree.magicLimit() ? 5.0F : 0.0F) + tree.bonusMagicLimit();
@@ -410,22 +434,22 @@ public record LifeStatsData(
     }
 
     public LifeStatsData withMagic(AspectStat nextMagic) {
-        return new LifeStatsData(nextMagic, soul, body, mind, tree);
+        return new LifeStatsData(nextMagic, soul, body, mind, tree, heldItems);
     }
 
     public LifeStatsData withSoul(AspectStat nextSoul) {
-        return new LifeStatsData(magic, nextSoul, body, mind, tree);
+        return new LifeStatsData(magic, nextSoul, body, mind, tree, heldItems);
     }
 
     public LifeStatsData withBody(AspectStat nextBody) {
-        return new LifeStatsData(magic, soul, nextBody, mind, tree);
+        return new LifeStatsData(magic, soul, nextBody, mind, tree, heldItems);
     }
 
     public LifeStatsData withMind(AspectStat nextMind) {
-        return new LifeStatsData(magic, soul, body, nextMind, tree);
+        return new LifeStatsData(magic, soul, body, nextMind, tree, heldItems);
     }
 
     public LifeStatsData withTree(SkillTreeData nextTree) {
-        return new LifeStatsData(magic, soul, body, mind, nextTree);
+        return new LifeStatsData(magic, soul, body, mind, nextTree, heldItems);
     }
 }

@@ -281,5 +281,7 @@
   "tooltip.baseverse.weights.speed_penalty": "-%s%% movement speed & -%s%% attack speed while equipped",
   "tooltip.baseverse.weights.slot_hint": "Curios Slot: Bracelet (up to 2 equipped)",
   "command.baseverse.points.given": "Granted %s skill point(s) (branch: %s) to %s.",
-  "command.baseverse.points.invalid_branch": "Unknown branch '%s'. Available: all, body, magic, soul, mind."
+  "command.baseverse.points.invalid_branch": "Unknown branch '%s'. Available: all, body, magic, soul, mind.",
+  "message.baseverse.circle_need_held_item": "You must have held this item in your hand at least once!",
+  "screen.baseverse.circle.empty_held": "Items you have held in your hand will appear here."
 }
