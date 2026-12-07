@@ -7,6 +7,7 @@ import com.arcanihil.baseverse.network.HighMagicPayloads.StartCircleCraftPayload
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -14,14 +15,16 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * GUI for High Magic Circles (Tiers I-IV) to conjure items with Caster's Mark.
+ * Searchable GUI for High Magic Circles (Tiers I-IV) to conjure vanilla items with Caster's Mark.
  */
 public class HighMagicCircleScreen extends Screen {
-    private static final int GUI_W = 320;
-    private static final int GUI_H = 228;
+    private static final int GUI_W = 328;
+    private static final int GUI_H = 236;
     private static final int ROW_H = 22;
     private static final int VISIBLE_ROWS = 6;
 
@@ -31,12 +34,14 @@ public class HighMagicCircleScreen extends Screen {
     private final int progress;
     private final int totalTime;
     private final boolean crafting;
-    private final List<CircleEntry> entries;
+    private final List<CircleEntry> allEntries;
+    private List<CircleEntry> filteredEntries;
 
     private int left;
     private int top;
     private int scrollOffset = 0;
     private int selectedIdx = 0;
+    private EditBox searchBox;
     private Button craftBtn;
 
     public HighMagicCircleScreen(BlockPos pos, int tier, ItemStack targetItem, int progress, int totalTime, boolean crafting) {
@@ -47,7 +52,8 @@ public class HighMagicCircleScreen extends Screen {
         this.progress = progress;
         this.totalTime = Math.max(1, totalTime);
         this.crafting = crafting;
-        this.entries = HighMagicCircleCatalog.entriesForTier(tier);
+        this.allEntries = HighMagicCircleCatalog.entriesForTier(tier);
+        this.filteredEntries = new ArrayList<>(this.allEntries);
     }
 
     public static void handleOpen(OpenCircleGuiPayload payload, IPayloadContext context) {
@@ -72,14 +78,36 @@ public class HighMagicCircleScreen extends Screen {
         this.top = (this.height - GUI_H) / 2;
 
         if (!crafting) {
+            this.searchBox = new EditBox(this.font, left + 12, top + 26, GUI_W - 24, 16,
+                    Component.translatable("screen.baseverse.circle.search"));
+            this.searchBox.setHint(Component.translatable("screen.baseverse.circle.search"));
+            this.searchBox.setResponder(this::applyFilter);
+            this.addRenderableWidget(this.searchBox);
+
             this.craftBtn = this.addRenderableWidget(Button.builder(Component.translatable("screen.baseverse.circle.conjure"), b -> {
-                if (selectedIdx >= 0 && selectedIdx < entries.size()) {
-                    CircleEntry entry = entries.get(selectedIdx);
+                if (selectedIdx >= 0 && selectedIdx < filteredEntries.size()) {
+                    CircleEntry entry = filteredEntries.get(selectedIdx);
                     PacketDistributor.sendToServer(new StartCircleCraftPayload(pos, entry.itemId()));
                     this.onClose();
                 }
-            }).bounds(left + GUI_W - 112, top + 196, 100, 20).build());
-            this.craftBtn.active = !entries.isEmpty();
+            }).bounds(left + GUI_W - 112, top + 202, 100, 20).build());
+            this.craftBtn.active = !filteredEntries.isEmpty();
+        }
+    }
+
+    private void applyFilter(String query) {
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        if (q.isEmpty()) {
+            this.filteredEntries = new ArrayList<>(allEntries);
+        } else {
+            this.filteredEntries = allEntries.stream()
+                    .filter(e -> e.createStack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q))
+                    .toList();
+        }
+        this.scrollOffset = 0;
+        this.selectedIdx = 0;
+        if (this.craftBtn != null) {
+            this.craftBtn.active = !filteredEntries.isEmpty();
         }
     }
 
@@ -127,7 +155,7 @@ public class HighMagicCircleScreen extends Screen {
 
     private void renderCatalogView(GuiGraphics g, int mouseX, int mouseY) {
         int lx = left + 12;
-        int ly = top + 30;
+        int ly = top + 48;
         int lw = GUI_W - 24;
         int lh = VISIBLE_ROWS * ROW_H;
 
@@ -137,8 +165,8 @@ public class HighMagicCircleScreen extends Screen {
         float factor = LifeStatsHudOverlay.getClientData().tree().schoolExhaustionFactor("high");
         for (int i = 0; i < VISIBLE_ROWS; i++) {
             int idx = scrollOffset + i;
-            if (idx >= entries.size()) break;
-            CircleEntry entry = entries.get(idx);
+            if (idx >= filteredEntries.size()) break;
+            CircleEntry entry = filteredEntries.get(idx);
             int ry = ly + i * ROW_H;
             boolean sel = idx == selectedIdx;
             boolean hov = mouseX >= lx && mouseX <= lx + lw && mouseY >= ry && mouseY < ry + ROW_H;
@@ -151,7 +179,10 @@ public class HighMagicCircleScreen extends Screen {
 
             ItemStack stack = entry.createStack();
             g.renderItem(stack, lx + 6, ry + 3);
-            g.drawString(this.font, stack.getHoverName().copy().append(" x" + entry.count()), lx + 28, ry + 7, 0xFFF1F5F9, true);
+            Component name = entry.count() > 1
+                    ? stack.getHoverName().copy().append(" x" + entry.count())
+                    : stack.getHoverName();
+            g.drawString(this.font, name, lx + 28, ry + 7, 0xFFF1F5F9, true);
 
             int costPct = Math.round(entry.exhaustionCost() * factor);
             Component costText = Component.translatable("screen.baseverse.circle.cost", costPct);
@@ -162,7 +193,7 @@ public class HighMagicCircleScreen extends Screen {
         int totalSec = totalTime / 20;
         Component durText = Component.translatable("screen.baseverse.circle.duration",
                 String.format("%d:%02d", totalSec / 60, totalSec % 60));
-        g.drawString(this.font, durText, left + 12, top + 202, 0xFFCBD5E1, true);
+        g.drawString(this.font, durText, left + 12, top + 208, 0xFFCBD5E1, true);
     }
 
     @Override
@@ -172,13 +203,13 @@ public class HighMagicCircleScreen extends Screen {
         }
         if (!crafting && button == 0) {
             int lx = left + 12;
-            int ly = top + 30;
+            int ly = top + 48;
             int lw = GUI_W - 24;
             int lh = VISIBLE_ROWS * ROW_H;
             if (mouseX >= lx && mouseX <= lx + lw && mouseY >= ly && mouseY < ly + lh) {
                 int row = (int) ((mouseY - ly) / ROW_H);
                 int idx = scrollOffset + row;
-                if (idx >= 0 && idx < entries.size()) {
+                if (idx >= 0 && idx < filteredEntries.size()) {
                     selectedIdx = idx;
                     return true;
                 }
@@ -190,13 +221,13 @@ public class HighMagicCircleScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!crafting) {
-            int maxScroll = Math.max(0, entries.size() - VISIBLE_ROWS);
+            int maxScroll = Math.max(0, filteredEntries.size() - VISIBLE_ROWS);
             if (scrollY < 0) {
-                scrollOffset = Math.min(maxScroll, scrollOffset + 1);
+                scrollOffset = Math.min(maxScroll, scrollOffset + 3);
                 return true;
             }
             if (scrollY > 0) {
-                scrollOffset = Math.max(0, scrollOffset - 1);
+                scrollOffset = Math.max(0, scrollOffset - 3);
                 return true;
             }
         }

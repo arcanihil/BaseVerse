@@ -187,6 +187,7 @@
   "message.baseverse.circle_need_quartz": "Stand in the center of a Quartz Block square (3×3, 5×5, 7×7, or 9×9)!",
   "message.baseverse.circle_need_tier_perk": "First unlock in Skill Tree [P]: High Magic (Tier %s) — Magic Circles!",
   "screen.baseverse.circle.title": "High Magic Circle (Tier %s — %s rings)",
+  "screen.baseverse.circle.search": "Search item...",
   "screen.baseverse.circle.conjure": "Conjure",
   "screen.baseverse.circle.cost": "Exhaust.: %s%%",
   "screen.baseverse.circle.duration": "Time: %s",

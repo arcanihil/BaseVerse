@@ -24,8 +24,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Matrix4f;
 
 /**
- * Renders the permanent glowing white concentric rings (2 * tier) of the High Magic Circle
- * and the floating conjured item in the center.
+ * Renders the permanent glowing white concentric rings (2 * tier) and sacred geometry
+ * of the High Magic Circle, plus the floating conjured item in the center.
  */
 @EventBusSubscriber(modid = BaseVerseMod.MOD_ID, value = Dist.CLIENT)
 public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCircleBlockEntity> {
@@ -61,7 +61,7 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
         int ringCount = tier * 2;
         float maxRadius = tier + 0.35F;
         float time = (be.getLevel() != null ? be.getLevel().getGameTime() % 24000L : 0L) + partialTick;
-        float speedMult = be.isCrafting() ? 2.4F : 0.7F;
+        float speedMult = be.isCrafting() ? 2.2F : 0.55F;
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.04, 0.5);
@@ -71,22 +71,38 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
             float frac = (i + 1.0F) / ringCount;
             float radius = 0.55F + (maxRadius - 0.55F) * frac;
             float thickness = (i == ringCount - 1) ? 0.045F : 0.028F;
-            float alpha = (i % 2 == 0) ? 0.88F : 0.68F;
+            float alpha = (i % 2 == 0) ? 0.92F : 0.72F;
 
             poseStack.pushPose();
             float dir = (i % 2 == 0) ? 1.0F : -1.0F;
-            poseStack.mulPose(Axis.YP.rotationDegrees(time * speedMult * dir * (1.0F + (ringCount - i) * 0.12F)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(time * speedMult * dir * (1.0F + (ringCount - i) * 0.10F)));
             Matrix4f mat = poseStack.last().pose();
-            drawWhiteRing(mat, vc, radius, thickness, 40, alpha);
 
-            // Subtle rune notches along each ring
+            // Draw top-facing white concentric ring
+            drawWhiteRing(mat, vc, radius, thickness, 48, alpha);
+
+            // Sacred geometry inscribed star/polygon on outermost and middle rings
+            if (i == ringCount - 1 || i == ringCount / 2 - 1) {
+                int sides = 4 + tier * 2;
+                int step = (sides >= 8) ? 3 : 2;
+                for (int s = 0; s < sides; s++) {
+                    float a0 = (float) (s * Math.PI * 2.0 / sides);
+                    float a1 = (float) (((s + step) % sides) * Math.PI * 2.0 / sides);
+                    drawQuadSegment(mat, vc,
+                            Mth.cos(a0) * radius, Mth.sin(a0) * radius,
+                            Mth.cos(a1) * radius, Mth.sin(a1) * radius,
+                            0.016F, alpha * 0.75F);
+                }
+            }
+
+            // Rune notches along even rings
             if (i % 2 == 0) {
                 int notches = 4 + tier * 2;
                 for (int n = 0; n < notches; n++) {
                     float a = (float) (n * Math.PI * 2.0 / notches);
                     float c = Mth.cos(a), s = Mth.sin(a);
-                    drawQuadSegment(mat, vc, c * (radius - 0.08F), s * (radius - 0.08F),
-                            c * (radius + 0.08F), s * (radius + 0.08F), 0.018F, alpha * 0.9F);
+                    drawQuadSegment(mat, vc, c * (radius - 0.09F), s * (radius - 0.09F),
+                            c * (radius + 0.09F), s * (radius + 0.09F), 0.020F, alpha * 0.95F);
                 }
             }
             poseStack.popPose();
@@ -123,10 +139,11 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
             float c0 = Mth.cos(a0), s0 = Mth.sin(a0);
             float c1 = Mth.cos(a1), s1 = Mth.sin(a1);
 
-            vc.addVertex(mat, c0 * inner, 0, s0 * inner).setColor(1.0F, 1.0F, 1.0F, alpha);
+            // Counter-clockwise winding viewed from +Y so the top face is never culled
             vc.addVertex(mat, c0 * outer, 0, s0 * outer).setColor(1.0F, 1.0F, 1.0F, alpha);
-            vc.addVertex(mat, c1 * outer, 0, s1 * outer).setColor(1.0F, 1.0F, 1.0F, alpha);
+            vc.addVertex(mat, c0 * inner, 0, s0 * inner).setColor(1.0F, 1.0F, 1.0F, alpha);
             vc.addVertex(mat, c1 * inner, 0, s1 * inner).setColor(1.0F, 1.0F, 1.0F, alpha);
+            vc.addVertex(mat, c1 * outer, 0, s1 * outer).setColor(1.0F, 1.0F, 1.0F, alpha);
         }
     }
 
@@ -137,9 +154,9 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
         if (len < 1.0E-4F) return;
         float nx = -dz / len * halfW;
         float nz = dx / len * halfW;
-        vc.addVertex(mat, x0 - nx, 0, z0 - nz).setColor(0.92F, 0.96F, 1.0F, alpha);
-        vc.addVertex(mat, x0 + nx, 0, z0 + nz).setColor(0.92F, 0.96F, 1.0F, alpha);
-        vc.addVertex(mat, x1 + nx, 0, z1 + nz).setColor(0.92F, 0.96F, 1.0F, alpha);
-        vc.addVertex(mat, x1 - nx, 0, z1 - nz).setColor(0.92F, 0.96F, 1.0F, alpha);
+        vc.addVertex(mat, x0 + nx, 0, z0 + nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        vc.addVertex(mat, x0 - nx, 0, z0 - nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        vc.addVertex(mat, x1 - nx, 0, z1 - nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        vc.addVertex(mat, x1 + nx, 0, z1 + nz).setColor(0.95F, 0.98F, 1.0F, alpha);
     }
 }

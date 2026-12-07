@@ -187,6 +187,7 @@
   "message.baseverse.circle_need_quartz": "Встаньте в центр квадрата из кварцевых блоков (3×3, 5×5, 7×7 или 9×9)!",
   "message.baseverse.circle_need_tier_perk": "Сначала откройте в древе [P]: Высшая магия (ступень %s) — Маг. Круги!",
   "screen.baseverse.circle.title": "Высший Магический Круг (Ур. %s — %s колец)",
+  "screen.baseverse.circle.search": "Поиск предмета...",
   "screen.baseverse.circle.conjure": "Сотворить",
   "screen.baseverse.circle.cost": "Истощ.: %s%%",
   "screen.baseverse.circle.duration": "Время: %s",
