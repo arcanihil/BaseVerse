@@ -1,3 +1,6 @@
-## BaseVerse v0.3.8
+## BaseVerse v0.3.9
 
-- Все статьи в **Книге Эцила** (русская и английская локализации: Вступление, Три Пути, Материалы, Основы, Базис Магики, Высшая Магия, Начало Механики и Анализ Мира) переписаны и оформлены в едином художественном магическо-фэнтезийном стиле.
+- Added admin command `/baseverse points give` (permission level 2):
+  - `/baseverse points give <amount>` — grants `amount` skill points in every branch (`body`, `magic`, `soul`, `mind`) to the executing player.
+  - `/baseverse points give <player> <amount>` — grants `amount` skill points in every branch to `<player>`.
+  - `/baseverse points give <player> <branch> <amount>` — grants `amount` skill points in the specified branch (`all`, `body`, `magic`, `soul`, `mind`) to `<player>`.

@@ -6,9 +6,16 @@ import com.arcanihil.baseverse.ModGameRules;
 import com.arcanihil.baseverse.block.foundation.FoundationCreationBlock;
 import com.arcanihil.baseverse.path.PathManager;
 import com.arcanihil.baseverse.path.StudyPath;
+import com.arcanihil.baseverse.path.ModAttachments;
+import com.arcanihil.baseverse.stats.LifeStatsData;
+import com.arcanihil.baseverse.stats.LifeStatsManager;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -87,6 +94,64 @@ public class BaseVerseCommands {
                                     return 1;
                                 }))
                 )
+                .then(Commands.literal("points")
+                        .then(Commands.literal("give")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                                        .executes(ctx -> givePoints(
+                                                ctx.getSource(),
+                                                ctx.getSource().getPlayerOrException(),
+                                                "all",
+                                                IntegerArgumentType.getInteger(ctx, "amount")
+                                        )))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                                                .executes(ctx -> givePoints(
+                                                        ctx.getSource(),
+                                                        EntityArgument.getPlayer(ctx, "player"),
+                                                        "all",
+                                                        IntegerArgumentType.getInteger(ctx, "amount")
+                                                )))
+                                        .then(Commands.argument("branch", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                        new String[]{"all", "body", "magic", "soul", "mind"}, builder))
+                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                                                        .executes(ctx -> givePoints(
+                                                                ctx.getSource(),
+                                                                EntityArgument.getPlayer(ctx, "player"),
+                                                                StringArgumentType.getString(ctx, "branch"),
+                                                                IntegerArgumentType.getInteger(ctx, "amount")
+                                                        )))))
+                        )
+                )
         );
+    }
+
+    private static int givePoints(CommandSourceStack source, ServerPlayer target, String branch, int amount) {
+        String key = branch.toLowerCase();
+        LifeStatsData data = target.getData(ModAttachments.LIFE_STATS.get());
+        LifeStatsData updated = switch (key) {
+            case "all" -> data
+                    .withBody(data.body().addPoints(amount))
+                    .withMagic(data.magic().addPoints(amount))
+                    .withSoul(data.soul().addPoints(amount))
+                    .withMind(data.mind().addPoints(amount));
+            case "body" -> data.withBody(data.body().addPoints(amount));
+            case "magic" -> data.withMagic(data.magic().addPoints(amount));
+            case "soul" -> data.withSoul(data.soul().addPoints(amount));
+            case "mind" -> data.withMind(data.mind().addPoints(amount));
+            default -> null;
+        };
+
+        if (updated == null) {
+            source.sendFailure(Component.translatable("command.baseverse.points.invalid_branch", branch));
+            return 0;
+        }
+
+        LifeStatsManager.sync(target, updated);
+        source.sendSuccess(
+                () -> Component.translatable("command.baseverse.points.given", amount, key, target.getDisplayName()),
+                true
+        );
+        return 1;
     }
 }

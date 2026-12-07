@@ -261,5 +261,7 @@
   "perk.baseverse.body.health": "Combat: Hardened Flesh [%s/%s]",
   "perk.baseverse.body.health.desc": "+2 max health (1 heart) per rank",
   "perk.baseverse.body.dash": "Sprint: Body Dash [%s/%s] (Key V)",
-  "perk.baseverse.body.dash.desc": "Active ability: surge forward with a burst (-22% exhaustion)"
+  "perk.baseverse.body.dash.desc": "Active ability: surge forward with a burst (-22% exhaustion)",
+  "command.baseverse.points.given": "Granted %s skill point(s) (branch: %s) to %s.",
+  "command.baseverse.points.invalid_branch": "Unknown branch '%s'. Available: all, body, magic, soul, mind."
 }

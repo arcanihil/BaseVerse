@@ -110,6 +110,13 @@ public record LifeStatsData(
             }
             return new AspectStat(unlocked, level, xp, 0.0F, false, points);
         }
+
+        public AspectStat addPoints(int amount) {
+            if (amount <= 0) {
+                return this;
+            }
+            return new AspectStat(unlocked, level, xp, exhaustion, exhausted, points + amount);
+        }
     }
 
     public record SkillTreeData(
