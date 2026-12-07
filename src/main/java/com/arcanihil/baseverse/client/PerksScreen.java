@@ -353,7 +353,13 @@ public class PerksScreen extends Screen {
                     : Component.translatable(node.nameKey(), node.rank(), node.maxRank());
             lines.add(nameComp);
             if (node.id().endsWith("_res1") || node.id().endsWith("_res2") || node.id().endsWith("_res3")) {
-                int bonus = Integer.parseInt(node.id().substring(node.id().length() - 1)) * 5;
+                int tierNum = Character.getNumericValue(node.id().charAt(node.id().length() - 1));
+                int bonus = switch (tierNum) {
+                    case 1 -> 3;
+                    case 2 -> 5;
+                    case 3 -> 8;
+                    default -> 3;
+                };
                 lines.add(Component.translatable(node.descKey(), String.valueOf(bonus)));
             } else {
                 lines.add(node.argKey() != null

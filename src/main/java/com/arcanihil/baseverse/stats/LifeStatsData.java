@@ -47,7 +47,7 @@ public record LifeStatsData(
         );
 
         public int requiredXp() {
-            return Math.max(100, level * 100);
+            return Math.max(125, level * 125);
         }
 
         public float exhaustionMultiplier() {
@@ -72,8 +72,8 @@ public record LifeStatsData(
             }
             int newXp = xp + amount;
             int newLvl = level;
-            while (newXp >= Math.max(100, newLvl * 100)) {
-                newXp -= Math.max(100, newLvl * 100);
+            while (newXp >= Math.max(125, newLvl * 125)) {
+                newXp -= Math.max(125, newLvl * 125);
                 newLvl++;
             }
             int gained = Math.max(0, newLvl - level);
@@ -318,7 +318,7 @@ public record LifeStatsData(
         }
 
         public float schoolExhaustionFactor(String school) {
-            return Math.max(0.45F, 1.0F - schoolLevel(school) * 0.12F);
+            return Math.max(0.60F, 1.0F - schoolLevel(school) * 0.08F);
         }
 
         public float circleSpeedMultiplier(String school) {
@@ -328,7 +328,7 @@ public record LifeStatsData(
                     count++;
                 }
             }
-            return Math.max(0.20F, 1.0F - count * 0.20F);
+            return Math.max(0.40F, 1.0F - count * 0.15F);
         }
 
         public int bonusMagicLimit() {
@@ -339,32 +339,32 @@ public record LifeStatsData(
                 }
                 String k = e.getKey();
                 if (k.endsWith("_res1")) {
-                    bonus += 5;
+                    bonus += 3;
                 } else if (k.endsWith("_res2")) {
-                    bonus += 10;
-                } else if (k.endsWith("_res3")) {
-                    bonus += 15;
-                } else if (k.startsWith("magic_res_")) {
                     bonus += 5;
+                } else if (k.endsWith("_res3")) {
+                    bonus += 8;
+                } else if (k.startsWith("magic_res_")) {
+                    bonus += 3;
                 }
             }
             return bonus;
         }
 
         public float sprintCostFactor() {
-            return Math.max(0.60F, 1.0F - bodySprint * 0.10F);
+            return Math.max(0.75F, 1.0F - bodySprint * 0.06F);
         }
 
         public float jumpCostFactor() {
-            return Math.max(0.60F, 1.0F - bodyJump * 0.10F);
+            return Math.max(0.75F, 1.0F - bodyJump * 0.06F);
         }
 
         public float miningCostFactor() {
-            return Math.max(0.60F, 1.0F - bodyMining * 0.10F);
+            return Math.max(0.75F, 1.0F - bodyMining * 0.06F);
         }
 
         public float bodyRecoveryMultiplier() {
-            return 1.0F + bodySecondWind() * 0.35F;
+            return 1.0F + bodySecondWind() * 0.20F;
         }
     }
 
@@ -394,19 +394,19 @@ public record LifeStatsData(
     );
 
     public float magicMaxExhaustion() {
-        return 100.0F + (tree.magicLimit() ? 15.0F : 0.0F) + tree.bonusMagicLimit();
+        return 100.0F + (tree.magicLimit() ? 5.0F : 0.0F) + tree.bonusMagicLimit();
     }
 
     public float soulMaxExhaustion() {
-        return tree.soulLimit() ? 115.0F : 100.0F;
+        return tree.soulLimit() ? 105.0F : 100.0F;
     }
 
     public float bodyMaxExhaustion() {
-        return tree.bodyLimit() ? 115.0F : 100.0F;
+        return tree.bodyLimit() ? 105.0F : 100.0F;
     }
 
     public float mindMaxExhaustion() {
-        return tree.mindLimit() ? 115.0F : 100.0F;
+        return tree.mindLimit() ? 105.0F : 100.0F;
     }
 
     public LifeStatsData withMagic(AspectStat nextMagic) {

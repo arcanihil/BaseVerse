@@ -83,15 +83,15 @@ public class ModItems {
     // 3 Tiers of Curios Training Weights
     public static final DeferredItem<Item> IRON_WEIGHTS = ITEMS.register(
             "iron_weights",
-            () -> new TrainingWeightsItem(new Item.Properties(), 0.25F, 0.04)
+            () -> new TrainingWeightsItem(new Item.Properties(), 0.15F, 0.08, 0.05)
     );
     public static final DeferredItem<Item> OBSIDIAN_WEIGHTS = ITEMS.register(
             "obsidian_weights",
-            () -> new TrainingWeightsItem(new Item.Properties(), 0.50F, 0.07)
+            () -> new TrainingWeightsItem(new Item.Properties(), 0.30F, 0.14, 0.08)
     );
     public static final DeferredItem<Item> NETHERITE_WEIGHTS = ITEMS.register(
             "netherite_weights",
-            () -> new TrainingWeightsItem(new Item.Properties().fireResistant(), 1.00F, 0.10)
+            () -> new TrainingWeightsItem(new Item.Properties().fireResistant(), 0.50F, 0.20, 0.12)
     );
 
     private static DeferredItem<Item> registerSimpleItem(String name) {

@@ -225,7 +225,7 @@ public class LifeStatsManager {
         LifeStatsData data = player.getData(ModAttachments.LIFE_STATS.get());
         int feather = data.tree().bodyFeatherLanding();
         if (feather > 0) {
-            event.setDamageMultiplier(Math.max(0.2F, event.getDamageMultiplier() - feather * 0.20F));
+            event.setDamageMultiplier(Math.max(0.40F, event.getDamageMultiplier() - feather * 0.12F));
         }
     }
 
@@ -265,8 +265,8 @@ public class LifeStatsManager {
         AspectStat body = data.body().addWeightedEarlyMethodXp(8, weightMult).addExhaustion(1.0F, data.bodyMaxExhaustion());
         int bloodlust = data.tree().bodyBloodlust();
         if (bloodlust > 0) {
-            player.heal(bloodlust * 1.5F);
-            body = body.recoverExhaustion(bloodlust * 4.0F);
+            player.heal(bloodlust * 0.75F);
+            body = body.recoverExhaustion(bloodlust * 2.0F);
         }
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
@@ -409,7 +409,7 @@ public class LifeStatsManager {
 
         long now = player.level().getGameTime();
         long last = DASH_COOLDOWN.getOrDefault(player.getUUID(), -100L);
-        long cooldown = Math.max(15L, 40L - data.tree().bodyWindStep() * 10L);
+        long cooldown = Math.max(30L, 60L - data.tree().bodyWindStep() * 9L);
         if (now - last < cooldown) {
             return;
         }
@@ -430,7 +430,7 @@ public class LifeStatsManager {
         }
 
         if (!player.isCreative() && !player.isSpectator()) {
-            float cost = 18.0F * data.tree().sprintCostFactor();
+            float cost = 28.0F * data.tree().sprintCostFactor();
             AspectStat body = data.body().addExhaustion(cost, data.bodyMaxExhaustion());
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
@@ -442,19 +442,19 @@ public class LifeStatsManager {
     public static void applyBodyAttributes(ServerPlayer player, LifeStatsData data) {
         SkillTreeData tree = data.tree();
 
-        updateAttr(player, Attributes.MOVEMENT_SPEED, SPRINT_MOD_ID, tree.bodySprint() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.WATER_MOVEMENT_EFFICIENCY, WATER_SPD_MOD_ID, tree.bodyWindStep() * 0.10, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.JUMP_STRENGTH, JUMP_MOD_ID, tree.bodyJump() * 0.06, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.SAFE_FALL_DISTANCE, FALL_MOD_ID, tree.bodyJump() * 1.0 + tree.bodyFeatherLanding() * 2.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.BLOCK_BREAK_SPEED, MINING_MOD_ID, tree.bodyMining() * 0.12, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.ARMOR, ARMOR_MOD_ID, tree.bodyIronSkin() * 1.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_MOD_ID, tree.bodyIronSkin() * 0.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.BLOCK_INTERACTION_RANGE, REACH_BLOCK_MOD_ID, tree.bodyTitansGrip() * 0.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.ENTITY_INTERACTION_RANGE, REACH_ENTITY_MOD_ID, tree.bodyTitansGrip() * 0.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MOD_ID, tree.bodyTitansGrip() * 0.15, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.ATTACK_DAMAGE, COMBAT_DMG_MOD_ID, tree.bodyCombat() * 1.0, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.ATTACK_SPEED, COMBAT_SPD_MOD_ID, tree.bodyCombat() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.MAX_HEALTH, HEALTH_MOD_ID, tree.bodyHealth() * 2.0, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.MOVEMENT_SPEED, SPRINT_MOD_ID, tree.bodySprint() * 0.03, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.WATER_MOVEMENT_EFFICIENCY, WATER_SPD_MOD_ID, tree.bodyWindStep() * 0.06, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.JUMP_STRENGTH, JUMP_MOD_ID, tree.bodyJump() * 0.04, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.SAFE_FALL_DISTANCE, FALL_MOD_ID, tree.bodyJump() * 0.5 + tree.bodyFeatherLanding() * 1.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.BLOCK_BREAK_SPEED, MINING_MOD_ID, tree.bodyMining() * 0.07, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.ARMOR, ARMOR_MOD_ID, tree.bodyIronSkin() * 1.0, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_MOD_ID, tree.bodyIronSkin() * 0.25, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.BLOCK_INTERACTION_RANGE, REACH_BLOCK_MOD_ID, tree.bodyTitansGrip() * 0.25, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ENTITY_INTERACTION_RANGE, REACH_ENTITY_MOD_ID, tree.bodyTitansGrip() * 0.25, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MOD_ID, tree.bodyTitansGrip() * 0.10, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ATTACK_DAMAGE, COMBAT_DMG_MOD_ID, tree.bodyCombat() * 0.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ATTACK_SPEED, COMBAT_SPD_MOD_ID, tree.bodyCombat() * 0.03, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.MAX_HEALTH, HEALTH_MOD_ID, tree.bodyHealth() * 1.0, AttributeModifier.Operation.ADD_VALUE);
 
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());

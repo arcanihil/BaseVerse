@@ -27,11 +27,13 @@ import java.util.List;
 public class TrainingWeightsItem extends Item implements ICurioItem {
     private final float xpBonus;
     private final double speedPenalty;
+    private final double attackSpeedPenalty;
 
-    public TrainingWeightsItem(Properties properties, float xpBonus, double speedPenalty) {
+    public TrainingWeightsItem(Properties properties, float xpBonus, double speedPenalty, double attackSpeedPenalty) {
         super(properties.stacksTo(1));
         this.xpBonus = xpBonus;
         this.speedPenalty = speedPenalty;
+        this.attackSpeedPenalty = attackSpeedPenalty;
     }
 
     public float getXpBonus() {
@@ -49,6 +51,8 @@ public class TrainingWeightsItem extends Item implements ICurioItem {
         Multimap<Holder<Attribute>, AttributeModifier> map = LinkedHashMultimap.create();
         map.put(Attributes.MOVEMENT_SPEED,
                 new AttributeModifier(id, -Math.abs(speedPenalty), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        map.put(Attributes.ATTACK_SPEED,
+                new AttributeModifier(id, -Math.abs(attackSpeedPenalty), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         return map;
     }
 
@@ -56,9 +60,10 @@ public class TrainingWeightsItem extends Item implements ICurioItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int xpPct = Math.round(xpBonus * 100.0F);
         int spdPct = (int) Math.round(Math.abs(speedPenalty) * 100.0);
+        int atkPct = (int) Math.round(Math.abs(attackSpeedPenalty) * 100.0);
         tooltip.add(Component.translatable("tooltip.baseverse.weights.xp_bonus", xpPct)
                 .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("tooltip.baseverse.weights.speed_penalty", spdPct)
+        tooltip.add(Component.translatable("tooltip.baseverse.weights.speed_penalty", spdPct, atkPct)
                 .withStyle(ChatFormatting.RED));
         tooltip.add(Component.translatable("tooltip.baseverse.weights.slot_hint")
                 .withStyle(ChatFormatting.GRAY));
