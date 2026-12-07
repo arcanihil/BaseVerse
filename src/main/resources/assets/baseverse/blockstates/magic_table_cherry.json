@@ -1,8 +1,19 @@
 {
     "multipart":  [
                       {
+                          "when":  {
+                                       "magic":  false
+                                   },
                           "apply":  {
                                         "model":  "baseverse:block/magic_table_cherry_center"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "magic":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_cherry_center_magic"
                                     }
                       },
                       {

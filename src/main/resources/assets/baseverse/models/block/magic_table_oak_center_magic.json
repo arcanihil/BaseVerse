@@ -1,0 +1,9 @@
+{
+    "textures":  {
+                     "top":  "baseverse:block/magic_table_top",
+                     "particle":  "minecraft:block/oak_planks",
+                     "planks":  "minecraft:block/oak_planks",
+                     "log":  "minecraft:block/stripped_oak_log"
+                 },
+    "parent":  "baseverse:block/magic_table_part_center_magic"
+}

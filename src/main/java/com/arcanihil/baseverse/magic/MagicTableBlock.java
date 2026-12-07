@@ -40,6 +40,7 @@ public class MagicTableBlock extends BaseEntityBlock {
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
+    public static final BooleanProperty MAGIC = BooleanProperty.create("magic");
 
     private static final VoxelShape TOP_CENTER = Block.box(1, 12, 1, 15, 16, 15);
     private static final VoxelShape TOP_NORTH = Block.box(1, 12, 0, 15, 16, 1);
@@ -57,12 +58,13 @@ public class MagicTableBlock extends BaseEntityBlock {
                 .setValue(NORTH, false)
                 .setValue(SOUTH, false)
                 .setValue(EAST, false)
-                .setValue(WEST, false));
+                .setValue(WEST, false)
+                .setValue(MAGIC, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST);
+        builder.add(NORTH, SOUTH, EAST, WEST, MAGIC);
     }
 
     @Override
@@ -137,6 +139,9 @@ public class MagicTableBlock extends BaseEntityBlock {
             if (!level.isClientSide) {
                 ItemStack toPlace = player.isCreative() ? stack.copyWithCount(1) : stack.split(1);
                 be.setBook(toPlace);
+                if (!state.getValue(MAGIC)) {
+                    level.setBlock(pos, state.setValue(MAGIC, true), 3);
+                }
                 level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
