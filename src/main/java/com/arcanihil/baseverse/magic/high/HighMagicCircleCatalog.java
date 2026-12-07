@@ -71,13 +71,16 @@ public final class HighMagicCircleCatalog {
         Rarity rarity = sample.getRarity();
 
         // Tier 4: Epic & Endgame treasures
-        if (rarity == Rarity.EPIC || path.contains("netherite") || path.equals("beacon")
+        if (rarity == Rarity.EPIC || path.contains("netherite") || path.equals("nether_star")
+                || path.equals("beacon") || path.equals("dragon_egg")
                 || path.equals("totem_of_undying") || path.equals("heart_of_the_sea")
                 || path.equals("trident") || path.contains("shulker") || path.equals("conduit")
                 || path.equals("dragon_breath") || path.equals("dragon_head")
                 || path.equals("wither_skeleton_skull") || path.equals("heavy_core")
                 || path.equals("mace") || path.equals("elytra")) {
-            float cost = rarity == Rarity.EPIC ? 98.0F : 90.0F;
+            float cost = (rarity == Rarity.EPIC || path.equals("nether_star")
+                    || path.equals("beacon") || path.equals("dragon_egg")
+                    || path.equals("netherite_block")) ? 98.0F : 90.0F;
             return new CircleEntry(4, item, 1, cost);
         }
 
@@ -89,7 +92,14 @@ public final class HighMagicCircleCatalog {
                 || path.contains("smithing_template") || path.equals("breeze_rod")
                 || path.contains("music_disc") || path.equals("golden_apple")
                 || path.equals("enchanted_book") || path.equals("nether_wart")) {
-            float cost = (rarity == Rarity.RARE || path.contains("diamond")) ? 76.0F : 64.0F;
+            float cost;
+            if (path.equals("diamond_block")) {
+                cost = 82.0F;
+            } else if (rarity == Rarity.RARE || path.contains("diamond") || path.equals("ancient_debris")) {
+                cost = 76.0F;
+            } else {
+                cost = 64.0F;
+            }
             return new CircleEntry(3, item, 1, cost);
         }
 

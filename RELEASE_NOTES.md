@@ -1,6 +1,5 @@
-## BaseVerse v0.3.9
+## BaseVerse v0.3.10
 
-- Added admin command `/baseverse points give` (permission level 2):
-  - `/baseverse points give <amount>` — grants `amount` skill points in every branch (`body`, `magic`, `soul`, `mind`) to the executing player.
-  - `/baseverse points give <player> <amount>` — grants `amount` skill points in every branch to `<player>`.
-  - `/baseverse points give <player> <branch> <amount>` — grants `amount` skill points in the specified branch (`all`, `body`, `magic`, `soul`, `mind`) to `<player>`.
+- Rebalanced High Magic Circle item tiers and magical exhaustion costs:
+  - Moved `nether_star` and `dragon_egg` into Tier 4 with `98.0` exhaustion cost (alongside `beacon`, `netherite_block`, and `EPIC` items), so the Nether Star is properly more expensive than diamonds.
+  - Raised `diamond_block` to `82.0` exhaustion cost and `ancient_debris` to `76.0` within Tier 3.
