@@ -1,22 +1,22 @@
 {
     "pages":  [
                   {
-                      "text":  "New rare minerals appear across the world:$(br)$(li)$(4)Ruby$() — mined from Ruby Ore in mountains.$(li)$(9)Sapphire$() — mined from Sapphire Ore in mountains.$(li)$(6)Amber$() — mined from Amber Ore in taiga biomes (Y 10–50).",
+                      "text":  "Deep beneath the earth rest crystals steeped in echoes of primordial Forces:$(br)$(li)$(4)Ruby$() — hidden within high mountain stone.$(li)$(9)Sapphire$() — forged in the same lofty peaks.$(li)$(6)Amber$() — sleeps beneath taiga roots at depths of 10–50.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "$(li)$(2)Malachite$() — 2% bonus drop from Copper Ore.$(li)$(e)Pyrite$() — 4% bonus drop from Iron Ore.$(li)$(5)Obsidian Shard$() — crafted from Obsidian (1 block = 9 shards).",
+                      "text":  "$(li)$(2)Malachite$() — drops from copper ore at a $(l)2%$() chance (without Silk Touch).$(li)$(e)Pyrite$() — glints within iron ore at a $(l)4%$() chance.$(li)$(5)Obsidian Shard$() — cleaved from obsidian (1 block = 9 shards).",
                       "type":  "patchouli:text"
                   },
                   {
                       "item":  "baseverse:ruby_ore",
                       "type":  "patchouli:spotlight",
-                      "text":  "Ruby and Sapphire ores generate in mountains with emerald-like rarity."
+                      "text":  "Ruby and Sapphire veins hide within mountain ranges as rarely as emeralds."
                   },
                   {
                       "item":  "baseverse:amber_ore",
                       "type":  "patchouli:spotlight",
-                      "text":  "Amber Ore spawns in taiga biomes between Y=10 and Y=50."
+                      "text":  "Amber ore slumbers beneath cold taiga forests between layers 10 and 50."
                   }
               ],
     "icon":  "baseverse:ruby",

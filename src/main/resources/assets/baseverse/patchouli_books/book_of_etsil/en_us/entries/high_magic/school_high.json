@@ -1,21 +1,21 @@
 {
-    "name": "High Magic (Beginning)",
-    "sortnum": 0,
-    "advancement": "baseverse:path/magical",
-    "icon": "baseverse:foundation_creation",
-    "category": "baseverse:high_magic",
-    "pages": [
-        {
-            "type": "patchouli:text",
-            "text": "$(5)Verbal High Magic$() relies on spoken incantations and the High Magic catalyst.$(br2)Unlock $(l)High Magic (Low) — Verbal$() in the Skill Tree ($(l)P$()), equip the $(l)High Magic Amulet$(), and speak in chat:"
-        },
-        {
-            "type": "patchouli:text",
-            "text": "• $(b)water orb$() — extinguishes fire, cools lava.$(br)• $(6)fire orb$() — ignites, melts ice, primes TNT.$(br)• $(2)earth orb$() — flying dirt cube, shatters glass & stone.$(br)• $(b)ice orb$() — freezes water, slows targets.$(br)• $(7)air orb$() — blasts nearby foes away."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "$(5)Non-Verbal High Magic$() (Low Tier) is bound to $(l)Numpad 1–9$() in the $(l)Numpad$() tab of $(l)P$():$(br)• $(6)Fire$() — smelts held item.$(br)• $(b)Water$() — places a water source.$(br)• $(7)Air$() — pushes nearby mobs away.$(br)• $(2)Earth$() — 10s bare-hand stone mining.$(br)• $(b)Ice$() — 60s frost walk (freezes water/lava & blocks magma damage)."
-        }
-    ]
+    "name":  "High Magic (Beginning)",
+    "sortnum":  0,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:foundation_creation",
+    "pages":  [
+                  {
+                      "text":  "$(5)High Magic$() draws upon the Foundation of Creation, shaping spoken words and silent gestures into living elements.$(br2)Unlock the corresponding discipline in the Skill Tree ($(l)P$()), equip the $(l)High Magic Amulet$(), and speak a $(5)Verbal Orb$() in chat:",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "• $(b)water orb$() — quenches fire and cools lava.$(br)• $(6)fire orb$() — ignites, melts ice, and primes TNT.$(br)• $(2)earth orb$() — flying cube of earth, shattering glass \u0026 stone.$(br)• $(b)ice orb$() — freezes water and chills foes.$(br)• $(7)air orb$() — blasts enemies away on a gale.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "$(5)Non-Verbal High Magic$() (Low Tier) is bound in the $(l)Numpad$() tab of $(l)P$() and strikes in silence:$(br)• $(6)Fire$() — smelts the held item.$(br)• $(b)Water$() — conjures a water source.$(br)• $(7)Air$() — pushes nearby mobs back.$(br)• $(2)Earth$() — 10s bare-hand stone harvesting.$(br)• $(b)Ice$() — 60s Frost Walk (freezes water/lava \u0026 blocks magma damage).",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "category":  "baseverse:high_magic"
 }

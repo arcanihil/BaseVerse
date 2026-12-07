@@ -1,58 +1,58 @@
 {
-    "name": "Первые катализаторы",
-    "sortnum": 12,
-    "advancement": "baseverse:path/magical",
-    "icon": "baseverse:catalyst_high",
-    "category": "baseverse:magic_basis",
-    "pages": [
-        {
-            "type": "patchouli:text",
-            "text": "Чтобы направлять энергию выбранной школы, магу нужен $(5)катализатор$() с одним из $(l)элементальных носителей$() — веществ, содержащих в себе Основы.$(br2)Для создания простого амулета-катализатора понадобится $(l)одна металлическая цепь$(), $(l)два железных слитка$() и $(l)само вещество$() нужной Основы."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_high",
-            "text": "$(l)Высшая магия$() (Созидание) — носитель: $(b)Алмаз$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_ancient",
-            "text": "$(l)Древняя магия$() (Первичность) — носитель: $(5)Осколок аметиста$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_antimagic",
-            "text": "$(l)Антимагия$() (Разрушение) — носитель: $(4)Рубин$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_prayer",
-            "text": "$(l)Молитвенная магия$() (Святость) — носитель: $(6)Янтарь$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_cursed",
-            "text": "$(l)Проклятая магия$() (Грех) — носитель: $(8)Осколок обсидиана$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_palace",
-            "text": "$(l)Дворцовая магия$() (Идеал) — носитель: $(2)Изумруд$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_forbidden",
-            "text": "$(l)Запретная магия$() (Ничто) — носитель: $(3)Сапфир$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_overwhelming",
-            "text": "$(l)Подавляющая магия$() (Максимум) — носитель: $(a)Малахит$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_world",
-            "text": "$(l)Мироуправленческая магия$() (Симметрия) — носитель: $(d)Пирит$()."
-        }
-    ]
+    "name":  "Первые катализаторы",
+    "sortnum":  12,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:catalyst_high",
+    "pages":  [
+                  {
+                      "text":  "Чтобы обуздать зов избранной школы, магу необходим $(5)катализатор$(), в оправе которого спит $(l)элементальный носитель$() — самоцвет или вещество одной из Основ.$(br2)Для создания амулета-катализатора соедините $(l)цепь$(), $(l)два железных слитка$() и $(l)носитель$() нужной Основы. Готовый амулет носится в руке или в слоте Curios.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_high",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Высшая магия$() (Созидание) — носитель: $(b)Алмаз$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_ancient",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Древняя магия$() (Первичность) — носитель: $(5)Осколок аметиста$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_antimagic",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Антимагия$() (Разрушение) — носитель: $(4)Рубин$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_prayer",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Молитвенная магия$() (Святость) — носитель: $(6)Янтарь$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_cursed",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Проклятая магия$() (Грех) — носитель: $(8)Осколок обсидиана$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_palace",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Дворцовая магия$() (Идеал) — носитель: $(2)Изумруд$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_forbidden",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Запретная магия$() (Ничто) — носитель: $(3)Сапфир$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_overwhelming",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Подавляющая магия$() (Максимум) — носитель: $(a)Малахит$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_world",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Мироуправленческая магия$() (Симметрия) — носитель: $(d)Пирит$()."
+                  }
+              ],
+    "category":  "baseverse:magic_basis"
 }

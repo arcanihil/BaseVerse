@@ -1,58 +1,58 @@
 {
-    "name": "First Catalysts",
-    "sortnum": 12,
-    "advancement": "baseverse:path/magical",
-    "icon": "baseverse:catalyst_high",
-    "category": "baseverse:magic_basis",
-    "pages": [
-        {
-            "type": "patchouli:text",
-            "text": "To channel the power of a chosen school, a mage needs a $(5)catalyst$() holding one of the $(l)elemental carriers$() — substances infused with the Foundations.$(br2)Crafting a starter catalyst amulet requires $(l)one chain$(), $(l)two iron ingots$(), and $(l)the carrier substance$() of that Foundation."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_high",
-            "text": "$(l)High Magic$() (Creation) — carrier: $(b)Diamond$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_ancient",
-            "text": "$(l)Ancient Magic$() (Primordial) — carrier: $(5)Amethyst Shard$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_antimagic",
-            "text": "$(l)Antimagic$() (Destruction) — carrier: $(4)Ruby$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_prayer",
-            "text": "$(l)Prayer Magic$() (Holiness) — carrier: $(6)Amber$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_cursed",
-            "text": "$(l)Cursed Magic$() (Sin) — carrier: $(8)Obsidian Shard$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_palace",
-            "text": "$(l)Palace Magic$() (Ideal) — carrier: $(2)Emerald$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_forbidden",
-            "text": "$(l)Forbidden Magic$() (Nothingness) — carrier: $(3)Sapphire$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_overwhelming",
-            "text": "$(l)Overwhelming Magic$() (Maximum) — carrier: $(a)Malachite$()."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:catalyst_world",
-            "text": "$(l)World-Governing Magic$() (Symmetry) — carrier: $(d)Pyrite$()."
-        }
-    ]
+    "name":  "First Catalysts",
+    "sortnum":  12,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "baseverse:catalyst_high",
+    "pages":  [
+                  {
+                      "text":  "To channel the voice of a chosen school, a mage needs a $(5)catalyst$() cradling an $(l)elemental carrier$() — a gem or substance of its Foundation.$(br2)Forge a starter amulet from $(l)one chain$(), $(l)two iron ingots$(), and the $(l)carrier substance$(). Equip it in your Curios necklace slot or hold it in hand.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_high",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)High Magic$() (Creation) — carrier: $(b)Diamond$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_ancient",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Ancient Magic$() (Primordial) — carrier: $(5)Amethyst Shard$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_antimagic",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Antimagic$() (Destruction) — carrier: $(4)Ruby$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_prayer",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Prayer Magic$() (Holiness) — carrier: $(6)Amber$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_cursed",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Cursed Magic$() (Sin) — carrier: $(8)Obsidian Shard$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_palace",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Palace Magic$() (Ideal) — carrier: $(2)Emerald$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_forbidden",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Forbidden Magic$() (Nothingness) — carrier: $(3)Sapphire$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_overwhelming",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)Overwhelming Magic$() (Maximum) — carrier: $(a)Malachite$()."
+                  },
+                  {
+                      "recipe":  "baseverse:catalyst_world",
+                      "type":  "patchouli:crafting",
+                      "text":  "$(l)World-Governing Magic$() (Symmetry) — carrier: $(d)Pyrite$()."
+                  }
+              ],
+    "category":  "baseverse:magic_basis"
 }

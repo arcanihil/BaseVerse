@@ -1,22 +1,22 @@
 {
-    "name": "Magical Essence",
-    "sortnum": 1,
-    "advancement": "baseverse:path/magical",
-    "icon": "minecraft:enchanted_book",
-    "category": "baseverse:magic_basis",
-    "pages": [
-        {
-            "type": "patchouli:text",
-            "text": "$(5)Magical Essence$() is one of the 4 parts of life alongside $(l)flesh, soul, and mind$().$(br2)It allows you to interact with magic. Just as the body must be trained to lift weights and the mind to hold knowledge, Magical Essence must be trained too."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "Your first contact begins by touching magic directly.$(br2)Take an $(l)Enchanted Book$(), place it on a $(5)Magic Table$() (RMB), and concentrate your will upon it (hold RMB with an empty hand) to see what happens next."
-        },
-        {
-            "type": "patchouli:crafting",
-            "recipe": "baseverse:magic_table",
-            "text": "Crafted from Birch Planks and Sticks. It can also train an already awakened Essence."
-        }
-    ]
+    "name":  "Magical Essence",
+    "sortnum":  1,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "minecraft:enchanted_book",
+    "pages":  [
+                  {
+                      "text":  "$(5)Magical Essence$() is one of the four pillars of life alongside $(l)flesh, soul, and mind$().$(br2)Just as the body hardens under weight and the mind sharpens through study, Essence must be tempered to bear the weight of sorcery.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "The first spark awakens through direct contact with magic.$(br2)Take an $(l)Enchanted Book$() and place it upon a wooden $(5)Table$() (RMB) to transform it into a Magic Table. Focus your will upon the book (hold RMB empty-handed) and await the awakening.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "recipe":  "baseverse:magic_table",
+                      "type":  "patchouli:crafting",
+                      "text":  "Crafted from planks of any wood and sticks. Continued training strengthens your Essence and reduces the risk of stripping enchantments."
+                  }
+              ],
+    "category":  "baseverse:magic_basis"
 }

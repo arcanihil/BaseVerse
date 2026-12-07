@@ -1,19 +1,19 @@
 {
+    "name":  "Imperianite",
+    "sortnum":  3,
+    "advancement":  "baseverse:foundations_discovered",
+    "icon":  "baseverse:imperianite",
     "pages":  [
                   {
                       "item":  "baseverse:imperianite",
                       "type":  "patchouli:spotlight",
-                      "text":  "$(7)Imperianite$() is a hollow wireframe substance composed solely of metallic gray edges."
+                      "text":  "$(7)Imperianite$() — an enigmatic lattice substance shaped as though from sheer steel edges and hollow air."
                   },
                   {
                       "recipe":  "baseverse:imperianite_block",
                       "type":  "patchouli:crafting",
-                      "text":  "The Block of Imperianite is $(l)unbreakable$() like bedrock yet lets $(l)all light pass through$() like glass. Even Destruction cannot break it."
+                      "text":  "A block of Imperianite is $(l)utterly indestructible$() like bedrock, yet $(l)lets light pass$() like clear glass. Even the scarlet lightning of Destruction cannot shatter it."
                   }
               ],
-    "icon":  "baseverse:imperianite",
-    "category":  "baseverse:foundations",
-    "name":  "Imperianite",
-    "sortnum":  3,
-    "advancement":  "baseverse:foundations_discovered"
+    "category":  "baseverse:foundations"
 }

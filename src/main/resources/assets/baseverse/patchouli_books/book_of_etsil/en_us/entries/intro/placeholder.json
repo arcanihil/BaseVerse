@@ -1,12 +1,12 @@
 {
     "pages":  [
                   {
-                      "text":  "The purpose of all existence is unraveling the mysteries of being.$(br2)Strive toward the great truth and find what stands at the foundation of everything. Learn of the Foundations, master great machines, weave magic, or unite them all.",
+                      "text":  "All existence springs from a mystery hidden deeper than stone, stars, and the void itself.$(br2)Seek the $(5)truth of creation$() — uncover the $(l)Foundations$(), master great machines, awaken the gift of sorcery, or weave all roads into a single design.",
                       "type":  "patchouli:text"
                   }
               ],
     "icon":  "minecraft:writable_book",
     "category":  "baseverse:intro",
-    "name":  "On the Meaning of Being",
+    "name":  "Of the Meaning of Being",
     "sortnum":  0
 }

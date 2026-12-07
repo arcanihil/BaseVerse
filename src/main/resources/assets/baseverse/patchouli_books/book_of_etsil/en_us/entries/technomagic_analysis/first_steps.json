@@ -5,11 +5,11 @@
     "icon":  "minecraft:spyglass",
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(d)Great Serbian Empire$().$(br2)Magic is scarce, yet fusing it with technology allows you to measure and channel the Forces in a unique way.",
+                      "text":  "Welcome to the path of the $(d)Great Serbian Empire$().$(br2)In a realm where magic\u0027s spark had nearly faded, sorcery forged a pact with precision instruments — the art of measuring primal Forces and channeling them through hybrid devices.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "Analyzers and hybrid devices will unlock here.",
+                      "text":  "Here, the first analyzers of reality and technomagic instruments will soon be unveiled.",
                       "type":  "patchouli:text"
                   }
               ],

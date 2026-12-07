@@ -1,7 +1,11 @@
 {
+    "name":  "The Nine Foundations",
+    "sortnum":  0,
+    "advancement":  "baseverse:foundations_discovered",
+    "icon":  "baseverse:foundation_ideal",
     "pages":  [
                   {
-                      "text":  "Each of the 9 core substances carries an intrinsic $(l)Foundation$():$(br)$(li)Ruby — $(4)Destruction$() (Azar / Chaos)$(li)Emerald — $(a)Ideal$() (Vero / Time)$(li)Malachite — $(2)Maximum$() (Graviton / Matter)$(li)Diamond — $(b)Creation$() (Ordo / Order)",
+                      "text":  "Each of the nine key substances carries the imprint of a $(l)Foundation$() — an unseen pillar of reality:$(br)$(li)Ruby — $(4)Destruction$() (Azar / Chaos)$(li)Emerald — $(a)Ideal$() (Vero / Time)$(li)Malachite — $(2)Maximum$() (Graviton / Matter)$(li)Diamond — $(b)Creation$() (Ordo / Order)",
                       "type":  "patchouli:text"
                   },
                   {
@@ -9,13 +13,9 @@
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "$(4)$(l)Warning:$() Holding a pure Foundation block or Primordial ooze in Survival triggers a lethal curse, turning the player into that Foundation.",
+                      "text":  "$(4)$(l)Beware pure Foundations!$() In Survival, holding a pure Foundation block or ooze unleashes a fatal curse that transforms the bearer into that very Foundation.",
                       "type":  "patchouli:text"
                   }
               ],
-    "icon":  "baseverse:foundation_ideal",
-    "category":  "baseverse:foundations",
-    "name":  "The Nine Foundations",
-    "sortnum":  0,
-    "advancement":  "baseverse:foundations_discovered"
+    "category":  "baseverse:foundations"
 }

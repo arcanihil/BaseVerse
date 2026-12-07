@@ -1,18 +1,18 @@
 {
+    "name":  "Destruction \u0026 Core",
+    "sortnum":  1,
+    "advancement":  "baseverse:foundations_discovered",
+    "icon":  "baseverse:foundation_destruction",
     "pages":  [
                   {
                       "item":  "baseverse:foundation_destruction",
                       "type":  "patchouli:spotlight",
-                      "text":  "A single $(4)Destruction$() block fires scarlet lightning, destroying the closest blocks outward up to $(l)100 blocks$() (even bedrock and barriers)."
+                      "text":  "A lone block of $(4)Destruction$() unleashes crimson lightning, erasing matter from nearest to farthest within $(l)100 blocks$() — sparing neither bedrock nor barriers."
                   },
                   {
-                      "text":  "$(l)Destruction Core:$()$(br)Attaching Destruction blocks to all 6 faces of a center block forms a multiblock Core. It fires one massive lightning bolt that shatters $(l)3x3x3$() areas and slays nearby non-creative entities.",
+                      "text":  "$(l)Core of Destruction:$()$(br)Surround a central Destruction block on all 6 faces to awaken a unified Core. Its scarlet bolt tears out $(l)3×3×3$() chasms and slays living beings nearby.",
                       "type":  "patchouli:text"
                   }
               ],
-    "icon":  "baseverse:foundation_destruction",
-    "category":  "baseverse:foundations",
-    "name":  "Destruction \u0026 Core",
-    "sortnum":  1,
-    "advancement":  "baseverse:foundations_discovered"
+    "category":  "baseverse:foundations"
 }

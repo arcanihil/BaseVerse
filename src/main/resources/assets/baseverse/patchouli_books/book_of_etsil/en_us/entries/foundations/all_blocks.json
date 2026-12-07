@@ -1,17 +1,17 @@
 {
+    "name":  "Manifestations",
+    "sortnum":  2,
+    "advancement":  "baseverse:foundations_discovered",
+    "icon":  "baseverse:foundation_symmetry",
     "pages":  [
                   {
-                      "text":  "$(li)$(a)Ideal$() — unbreakable; opens Crafting, Furnace, Anvil, Smithing, or Ender Chest depending on face.$(li)$(2)Maximum$() — stronger than bedrock.$(li)$(b)Creation$() — spreads infinitely (/baseverse creation stop).",
+                      "text":  "$(li)$(a)Ideal$() — an unbreakable monolith of craft: each face opens a crafting table, furnace, anvil, smithing table, or ender chest.$(li)$(2)Maximum$() — matter denser than bedrock.$(li)$(b)Creation$() — endlessly replicates itself (controlled via GameRules, mod config, or /baseverse creation stop).",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "$(li)$(0)Sin$() — applies all harmful effects.$(li)$(d)Symmetry$() — opens a GameRules editor GUI.$(li)$(6)Holiness$() — applies all beneficial effects.$(li)$(3)Nothingness$() — unbreakable and walkable through.$(li)$(5)Primordial$() — viscous fluid that kills on contact and spawns a new source.",
+                      "text":  "$(li)$(0)Sin$() — afflicts all who tread upon it with every bane.$(li)$(d)Symmetry$() — opens the ledger of world laws (gamerules).$(li)$(6)Holiness$() — bestows every blessing.$(li)$(3)Nothingness$() — an unbreakable veil one can walk straight through.$(li)$(5)Primordial$() — living violet ooze that consumes all life.",
                       "type":  "patchouli:text"
                   }
               ],
-    "icon":  "baseverse:foundation_symmetry",
-    "category":  "baseverse:foundations",
-    "name":  "Foundation Blocks",
-    "sortnum":  2,
-    "advancement":  "baseverse:foundations_discovered"
+    "category":  "baseverse:foundations"
 }

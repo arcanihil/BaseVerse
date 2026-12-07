@@ -1,21 +1,21 @@
 {
-    "name": "Tiers & Magic Tree",
-    "sortnum": 13,
-    "advancement": "baseverse:path/magical",
-    "icon": "minecraft:nether_star",
-    "category": "baseverse:magic_basis",
-    "pages": [
-        {
-            "type": "patchouli:text",
-            "text": "Leveling $(5)Magical Essence$() grants skill points for its Skill Tree (press $(l)P$()).$(br2)First come $(l)Essence Limit$() (+1% exhaustion cap) and $(l)Mindful Casting$(), from which 9 branches descend — one for each school of magic."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "Each school progresses through 4 tiers:$(br)• $(l)I — Low$()$(br)• $(l)II — Scholar$()$(br)• $(l)III — Core$()$(br)• $(l)IV — Extreme$()$(br2)Every tier reduces that school's exhaustion cost by 12%.$(br)Between tiers lie $(5)Essence Endurance$() nodes, raising your total exhaustion limit by +1%, +2%, and +3%."
-        },
-        {
-            "type": "patchouli:text",
-            "text": "From $(l)every$() tier, all 5 casting disciplines branch out:$(br)• $(l)Verbal$()$(br)• $(l)Non-Verbal$()$(br)• $(l)Magic Circles$()$(br)• $(l)Rituals$()$(br)• $(l)Magical Invention$()$(br2)To cast spells of a given discipline and tier, you must first unlock that node in the Skill Tree!"
-        }
-    ]
+    "name":  "Tiers \u0026 Magic Tree",
+    "sortnum":  13,
+    "advancement":  "baseverse:path/magical",
+    "icon":  "minecraft:nether_star",
+    "pages":  [
+                  {
+                      "text":  "Every level of $(5)Magical Essence$() grants a skill point for its constellation in the Skill Tree (press $(l)P$()).$(br2)The path opens with $(l)Essence Limit$() (+1% exhaustion cap) and $(l)Mindful Casting$(), from which the nine school branches descend.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "Each school ascends through four tiers:$(br)• $(l)I — Low$()$(br)• $(l)II — Scholar$()$(br)• $(l)III — Core$()$(br)• $(l)IV — Extreme$()$(br2)Every tier lowers that school\u0027s exhaustion by 12%, while $(5)Essence Endurance$() nodes between tiers expand your total cap by +1%, +2%, and +3%.",
+                      "type":  "patchouli:text"
+                  },
+                  {
+                      "text":  "From $(l)every$() tier branch all five disciplines: Verbal, Non-Verbal, Magic Circles, Rituals, and Magical Invention.$(br2)Unlock the corresponding node in the constellation before your word or gesture can take effect.",
+                      "type":  "patchouli:text"
+                  }
+              ],
+    "category":  "baseverse:magic_basis"
 }

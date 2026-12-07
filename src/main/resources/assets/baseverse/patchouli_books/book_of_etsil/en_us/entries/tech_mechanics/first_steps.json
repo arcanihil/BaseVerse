@@ -1,15 +1,15 @@
 {
-    "name":  "Origin of Mechanics",
+    "name":  "Dawn of Mechanics",
     "sortnum":  0,
     "advancement":  "baseverse:path/technical",
     "icon":  "minecraft:piston",
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(2)Zontanian Empire$().$(br2)Their technology appears miraculous, yet rests on precise calculation and pure laws of the world.",
+                      "text":  "Welcome to the path of the $(2)Zontan Empire$().$(br2)Where mages whisper incantations, Zontan engineers draft gears and circuits — crafting marvels that rival miracles while obeying the strict laws of nature.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "Like all paths, it interacts with the Forces — through machines and energy.$(br2)Blueprints for your first devices will appear here.",
+                      "text":  "Technology answers the same primal Forces, yet harnesses them through alloys, mechanisms, and power.$(br2)Ahead lie the blueprints of your first machines and devices.",
                       "type":  "patchouli:text"
                   }
               ],

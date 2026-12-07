@@ -5,11 +5,11 @@
     "icon":  "minecraft:enchanted_book",
     "pages":  [
                   {
-                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto the road of pure sorcery and reality manipulation by thought.",
+                      "text":  "Welcome to the path of the $(5)Magical Empire of Perfectum$().$(br2)You step onto a road of pure wonder, where a mage\u0027s will speaks louder than steel and thought becomes law.",
                       "type":  "patchouli:text"
                   },
                   {
-                      "text":  "Magic communes directly with the Forces.$(br2)Rituals, spells, and relics will unlock here.",
+                      "text":  "True sorcery addresses the primal Forces directly.$(br2)Before you lie the mysteries of Magical Essence, the nine schools, catalysts, rituals, and radiant circles.",
                       "type":  "patchouli:text"
                   }
               ],
