@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class HighMagicCircleBlock extends BaseEntityBlock {
     public static final MapCodec<HighMagicCircleBlock> CODEC = simpleCodec(HighMagicCircleBlock::new);
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 2, 16);
 
     public HighMagicCircleBlock(Properties properties) {
         super(properties);
@@ -55,6 +55,14 @@ public class HighMagicCircleBlock extends BaseEntityBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.HIGH_MAGIC_CIRCLE.get(), HighMagicCircleBlockEntity::serverTick);
+    }
+
+    @Override
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!level.isClientSide && !player.isCreative()) {
+            level.destroyBlock(pos, false, player);
+        }
+        super.attack(state, level, pos, player);
     }
 
     @Override
