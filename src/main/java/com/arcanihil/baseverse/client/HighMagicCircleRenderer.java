@@ -64,7 +64,7 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
         float speedMult = be.isCrafting() ? 2.2F : 0.55F;
 
         poseStack.pushPose();
-        poseStack.translate(0.5, 0.04, 0.5);
+        poseStack.translate(0.5, 0.02, 0.5);
 
         VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
         for (int i = 0; i < ringCount; i++) {
@@ -154,9 +154,10 @@ public class HighMagicCircleRenderer implements BlockEntityRenderer<HighMagicCir
         if (len < 1.0E-4F) return;
         float nx = -dz / len * halfW;
         float nz = dx / len * halfW;
-        vc.addVertex(mat, x0 + nx, 0, z0 + nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        // Counter-clockwise winding viewed from +Y so top face is rendered from above
         vc.addVertex(mat, x0 - nx, 0, z0 - nz).setColor(0.95F, 0.98F, 1.0F, alpha);
-        vc.addVertex(mat, x1 - nx, 0, z1 - nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        vc.addVertex(mat, x0 + nx, 0, z0 + nz).setColor(0.95F, 0.98F, 1.0F, alpha);
         vc.addVertex(mat, x1 + nx, 0, z1 + nz).setColor(0.95F, 0.98F, 1.0F, alpha);
+        vc.addVertex(mat, x1 - nx, 0, z1 - nz).setColor(0.95F, 0.98F, 1.0F, alpha);
     }
 }

@@ -322,6 +322,21 @@ public class PerksScreen extends Screen {
             g.fill(cx + 1, cy - 2, cx + 4, cy + 1, color);
             g.fill(cx - 3, cy, cx + 3, cy + 3, color);
             g.fill(cx - 1, cy + 3, cx + 1, cy + 5, color);
+        } else if (node.id().equals("body_wind_step")) {
+            g.drawString(this.font, "~>", cx - 5, cy - 3, color, true);
+        } else if (node.id().equals("body_feather_landing")) {
+            g.drawString(this.font, "v", cx - 2, cy - 3, color, true);
+            g.fill(cx - 5, cy + 3, cx + 5, cy + 4, accent);
+        } else if (node.id().equals("body_second_wind")) {
+            g.drawString(this.font, "+R", cx - 5, cy - 3, color, true);
+        } else if (node.id().equals("body_iron_skin")) {
+            g.renderOutline(cx - 4, cy - 4, 8, 9, color);
+            g.fill(cx - 2, cy - 2, cx + 2, cy + 2, accent);
+        } else if (node.id().equals("body_titans_grip")) {
+            g.drawString(this.font, "<>", cx - 5, cy - 3, color, true);
+        } else if (node.id().equals("body_bloodlust")) {
+            g.fill(cx - 1, cy - 4, cx + 1, cy + 4, color);
+            g.fill(cx - 4, cy - 1, cx + 4, cy + 1, color);
         }
     }
 
@@ -338,8 +353,8 @@ public class PerksScreen extends Screen {
                     : Component.translatable(node.nameKey(), node.rank(), node.maxRank());
             lines.add(nameComp);
             if (node.id().endsWith("_res1") || node.id().endsWith("_res2") || node.id().endsWith("_res3")) {
-                String pct = String.valueOf(node.id().charAt(node.id().length() - 1));
-                lines.add(Component.translatable(node.descKey(), pct));
+                int bonus = Integer.parseInt(node.id().substring(node.id().length() - 1)) * 5;
+                lines.add(Component.translatable(node.descKey(), String.valueOf(bonus)));
             } else {
                 lines.add(node.argKey() != null
                         ? Component.translatable(node.descKey(), Component.translatable(node.argKey()))
@@ -432,15 +447,19 @@ public class PerksScreen extends Screen {
                     // 4 main branches: Бег, Прыжок, Добыча, Бой
                     new TreeNode("body_sprint", "body_limit", -117, 2, "perk.baseverse.body.sprint", "perk.baseverse.body.sprint.desc", null, null, t.bodySprint(), 3, t.bodyLimit(), false),
                     new TreeNode("body_dash", "body_sprint", -117, 58, "perk.baseverse.body.dash", "perk.baseverse.body.dash.desc", null, null, t.bodyDash() ? 1 : 0, 1, t.bodySprint() > 0, false),
+                    new TreeNode("body_wind_step", "body_dash", -117, 114, "perk.baseverse.body.wind_step", "perk.baseverse.body.wind_step.desc", null, null, t.bodyWindStep(), 2, t.bodyDash(), false),
 
                     new TreeNode("body_jump", "body_limit", -39, 2, "perk.baseverse.body.jump", "perk.baseverse.body.jump.desc", null, null, t.bodyJump(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_jump_next", "body_jump", -39, 58, "", "", null, null, 0, 1, false, true),
+                    new TreeNode("body_feather_landing", "body_jump", -39, 58, "perk.baseverse.body.feather_landing", "perk.baseverse.body.feather_landing.desc", null, null, t.bodyFeatherLanding(), 2, t.bodyJump() > 0, false),
+                    new TreeNode("body_second_wind", "body_feather_landing", -39, 114, "perk.baseverse.body.second_wind", "perk.baseverse.body.second_wind.desc", null, null, t.bodySecondWind(), 1, t.bodyFeatherLanding() > 0, false),
 
                     new TreeNode("body_mining", "body_limit", 39, 2, "perk.baseverse.body.mining", "perk.baseverse.body.mining.desc", null, null, t.bodyMining(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_mining_next", "body_mining", 39, 58, "", "", null, null, 0, 1, false, true),
+                    new TreeNode("body_iron_skin", "body_mining", 39, 58, "perk.baseverse.body.iron_skin", "perk.baseverse.body.iron_skin.desc", null, null, t.bodyIronSkin(), 3, t.bodyMining() > 0, false),
+                    new TreeNode("body_titans_grip", "body_iron_skin", 39, 114, "perk.baseverse.body.titans_grip", "perk.baseverse.body.titans_grip.desc", null, null, t.bodyTitansGrip(), 2, t.bodyIronSkin() > 0, false),
 
                     new TreeNode("body_combat", "body_limit", 117, 2, "perk.baseverse.body.combat", "perk.baseverse.body.combat.desc", null, null, t.bodyCombat(), 3, t.bodyLimit(), false),
-                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", null, null, t.bodyHealth(), 3, t.bodyCombat() > 0, false)
+                    new TreeNode("body_health", "body_combat", 117, 58, "perk.baseverse.body.health", "perk.baseverse.body.health.desc", null, null, t.bodyHealth(), 3, t.bodyCombat() > 0, false),
+                    new TreeNode("body_bloodlust", "body_health", 117, 114, "perk.baseverse.body.bloodlust", "perk.baseverse.body.bloodlust.desc", null, null, t.bodyBloodlust(), 2, t.bodyHealth() > 0, false)
             );
             case MAGIC -> buildMagicNodes(t);
             case SOUL -> List.of(

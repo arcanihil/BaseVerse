@@ -2,6 +2,7 @@ package com.arcanihil.baseverse;
 
 import com.arcanihil.baseverse.fluid.ModFluids;
 import com.arcanihil.baseverse.path.PathSealItem;
+import com.arcanihil.baseverse.stats.TrainingWeightsItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -78,6 +79,20 @@ public class ModItems {
     public static final DeferredItem<Item> CATALYST_FORBIDDEN = registerSingleItem("catalyst_forbidden");
     public static final DeferredItem<Item> CATALYST_OVERWHELMING = registerSingleItem("catalyst_overwhelming");
     public static final DeferredItem<Item> CATALYST_WORLD = registerSingleItem("catalyst_world");
+
+    // 3 Tiers of Curios Training Weights
+    public static final DeferredItem<Item> IRON_WEIGHTS = ITEMS.register(
+            "iron_weights",
+            () -> new TrainingWeightsItem(new Item.Properties(), 0.25F, 0.04)
+    );
+    public static final DeferredItem<Item> OBSIDIAN_WEIGHTS = ITEMS.register(
+            "obsidian_weights",
+            () -> new TrainingWeightsItem(new Item.Properties(), 0.50F, 0.07)
+    );
+    public static final DeferredItem<Item> NETHERITE_WEIGHTS = ITEMS.register(
+            "netherite_weights",
+            () -> new TrainingWeightsItem(new Item.Properties().fireResistant(), 1.00F, 0.10)
+    );
 
     private static DeferredItem<Item> registerSimpleItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties());

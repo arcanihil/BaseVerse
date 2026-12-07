@@ -86,6 +86,11 @@ public class ModCreativeTabs {
                         output.accept(ModItems.MAGIC_TABLE_BAMBOO_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_CRIMSON_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_WARPED_ITEM.get());
+
+                        // Curios Training Weights
+                        output.accept(ModItems.IRON_WEIGHTS.get());
+                        output.accept(ModItems.OBSIDIAN_WEIGHTS.get());
+                        output.accept(ModItems.NETHERITE_WEIGHTS.get());
                     })
                     .build());
 

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "baseverse:iron_weights",
+    "baseverse:obsidian_weights",
+    "baseverse:netherite_weights"
+  ]
+}

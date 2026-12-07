@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ILI",
+    "B B",
+    "ILI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "item": "minecraft:leather" },
+    "B": { "item": "minecraft:iron_block" }
+  },
+  "result": {
+    "id": "baseverse:iron_weights",
+    "count": 1
+  }
+}

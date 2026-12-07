@@ -22,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -45,6 +46,12 @@ public class LifeStatsManager {
     private static final ResourceLocation COMBAT_DMG_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_combat_dmg");
     private static final ResourceLocation COMBAT_SPD_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_combat_spd");
     private static final ResourceLocation HEALTH_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_health");
+    private static final ResourceLocation WATER_SPD_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_wind_step");
+    private static final ResourceLocation ARMOR_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_iron_skin");
+    private static final ResourceLocation TOUGHNESS_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_toughness");
+    private static final ResourceLocation REACH_BLOCK_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_reach_block");
+    private static final ResourceLocation REACH_ENTITY_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_reach_entity");
+    private static final ResourceLocation KNOCKBACK_MOD_ID = ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "perk_body_knockback_res");
 
     private static final Map<UUID, Long> DASH_COOLDOWN = new HashMap<>();
 
@@ -120,7 +127,7 @@ public class LifeStatsManager {
         if (wasBodyExhausted) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, true, false));
-            float rec = (player.onGround() ? 1.0F : 0.4F) + bedBonus;
+            float rec = ((player.onGround() ? 1.0F : 0.4F) + bedBonus) * tree.bodyRecoveryMultiplier();
             body = body.recoverExhaustion(rec);
             updated = updated.withBody(body);
             changed = true;
@@ -128,14 +135,16 @@ public class LifeStatsManager {
                 player.displayClientMessage(Component.translatable("message.baseverse.body_recovered"), true);
             }
         } else if (player.isSprinting()) {
-            body = body.addEarlyMethodXp(4).addExhaustion(1.5F * tree.sprintCostFactor(), data.bodyMaxExhaustion());
+            float weightMult = TrainingWeightsItem.getBodyXpMultiplier(player);
+            body = body.addWeightedEarlyMethodXp(4, weightMult)
+                    .addExhaustion(1.5F * tree.sprintCostFactor(), data.bodyMaxExhaustion());
             updated = updated.withBody(body);
             changed = true;
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
             }
         } else if ((player.onGround() || sleeping) && body.exhaustion() > 0.0F) {
-            body = body.recoverExhaustion(1.0F + bedBonus);
+            body = body.recoverExhaustion((1.0F + bedBonus) * tree.bodyRecoveryMultiplier());
             updated = updated.withBody(body);
             changed = true;
         }
@@ -200,11 +209,24 @@ public class LifeStatsManager {
             return;
         }
         float cost = 2.4F * data.tree().jumpCostFactor();
-        AspectStat body = data.body().addEarlyMethodXp(6).addExhaustion(cost, data.bodyMaxExhaustion());
+        float weightMult = TrainingWeightsItem.getBodyXpMultiplier(player);
+        AspectStat body = data.body().addWeightedEarlyMethodXp(6, weightMult).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
         sync(player, data.withBody(body));
+    }
+
+    @SubscribeEvent
+    public static void onPlayerFall(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        LifeStatsData data = player.getData(ModAttachments.LIFE_STATS.get());
+        int feather = data.tree().bodyFeatherLanding();
+        if (feather > 0) {
+            event.setDamageMultiplier(Math.max(0.2F, event.getDamageMultiplier() - feather * 0.20F));
+        }
     }
 
     @SubscribeEvent
@@ -219,7 +241,8 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(0.6F, data.bodyMaxExhaustion());
+        float cost = 0.6F * data.tree().miningCostFactor();
+        AspectStat body = data.body().addEarlyMethodXp(3).addExhaustion(cost, data.bodyMaxExhaustion());
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -238,7 +261,13 @@ public class LifeStatsManager {
         if (data.body().exhausted()) {
             return;
         }
-        AspectStat body = data.body().addEarlyMethodXp(8).addExhaustion(1.0F, data.bodyMaxExhaustion());
+        float weightMult = TrainingWeightsItem.getBodyXpMultiplier(player);
+        AspectStat body = data.body().addWeightedEarlyMethodXp(8, weightMult).addExhaustion(1.0F, data.bodyMaxExhaustion());
+        int bloodlust = data.tree().bodyBloodlust();
+        if (bloodlust > 0) {
+            player.heal(bloodlust * 1.5F);
+            body = body.recoverExhaustion(bloodlust * 4.0F);
+        }
         if (body.exhausted()) {
             applyBodyExhaustionPenalty(player);
         }
@@ -251,37 +280,55 @@ public class LifeStatsManager {
 
         LifeStatsData updated = switch (perkId) {
             case "magic_limit" -> (data.magic().unlocked() && data.magic().points() > 0 && !t.magicLimit())
-                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(true, t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withMagic(data.magic().spendPoint()).withTree(t.withCoreFlags(true, t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "magic_mindful" -> (data.magic().points() > 0 && t.magicLimit() && !t.magicMindful())
-                    ? data.withMagic(data.magic().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withMagic(data.magic().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), true, t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "soul_limit" -> (data.soul().unlocked() && data.soul().points() > 0 && !t.soulLimit())
-                    ? data.withSoul(data.soul().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withSoul(data.soul().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), true, t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_limit" -> (data.body().unlocked() && data.body().points() > 0 && !t.bodyLimit())
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), true, t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "mind_limit" -> (data.mind().unlocked() && data.mind().points() > 0 && !t.mindLimit())
-                    ? data.withMind(data.mind().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withMind(data.mind().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), true, t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_sprint" -> (data.body().points() > 0 && t.bodyLimit() && t.bodySprint() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint() + 1, t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_jump" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyJump() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump() + 1, t.bodyMining(), t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_mining" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyMining() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining() + 1, t.bodyCombat(), t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_combat" -> (data.body().points() > 0 && t.bodyLimit() && t.bodyCombat() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat() + 1, t.bodyHealth(), t.bodyDash()))
                     : null;
             case "body_health" -> (data.body().points() > 0 && t.bodyCombat() > 0 && t.bodyHealth() < 3)
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash(), t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth() + 1, t.bodyDash()))
                     : null;
             case "body_dash" -> (data.body().points() > 0 && t.bodySprint() > 0 && !t.bodyDash())
-                    ? data.withBody(data.body().spendPoint()).withTree(new SkillTreeData(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true, t.magicNodes(), t.numpadSpells()))
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withCoreFlags(t.magicLimit(), t.magicMindful(), t.soulLimit(), t.bodyLimit(), t.mindLimit(), t.bodySprint(), t.bodyJump(), t.bodyMining(), t.bodyCombat(), t.bodyHealth(), true))
+                    : null;
+            case "body_wind_step" -> (data.body().points() > 0 && t.bodyDash() && t.bodyWindStep() < 2)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_wind_step", t.bodyWindStep() + 1))
+                    : null;
+            case "body_feather_landing" -> (data.body().points() > 0 && t.bodyJump() > 0 && t.bodyFeatherLanding() < 2)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_feather_landing", t.bodyFeatherLanding() + 1))
+                    : null;
+            case "body_second_wind" -> (data.body().points() > 0 && t.bodyFeatherLanding() > 0 && t.bodySecondWind() < 1)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_second_wind", 1))
+                    : null;
+            case "body_iron_skin" -> (data.body().points() > 0 && t.bodyMining() > 0 && t.bodyIronSkin() < 3)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_iron_skin", t.bodyIronSkin() + 1))
+                    : null;
+            case "body_titans_grip" -> (data.body().points() > 0 && t.bodyIronSkin() > 0 && t.bodyTitansGrip() < 2)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_titans_grip", t.bodyTitansGrip() + 1))
+                    : null;
+            case "body_bloodlust" -> (data.body().points() > 0 && t.bodyHealth() > 0 && t.bodyBloodlust() < 2)
+                    ? data.withBody(data.body().spendPoint()).withTree(t.withBodyNodeRank("body_bloodlust", t.bodyBloodlust() + 1))
                     : null;
             default -> tryUpgradeMagicNode(data, perkId);
         };
@@ -362,7 +409,8 @@ public class LifeStatsManager {
 
         long now = player.level().getGameTime();
         long last = DASH_COOLDOWN.getOrDefault(player.getUUID(), -100L);
-        if (now - last < 40L) {
+        long cooldown = Math.max(15L, 40L - data.tree().bodyWindStep() * 10L);
+        if (now - last < cooldown) {
             return;
         }
         DASH_COOLDOWN.put(player.getUUID(), now);
@@ -382,7 +430,7 @@ public class LifeStatsManager {
         }
 
         if (!player.isCreative() && !player.isSpectator()) {
-            float cost = 22.0F * data.tree().sprintCostFactor();
+            float cost = 18.0F * data.tree().sprintCostFactor();
             AspectStat body = data.body().addExhaustion(cost, data.bodyMaxExhaustion());
             if (body.exhausted()) {
                 applyBodyExhaustionPenalty(player);
@@ -394,12 +442,18 @@ public class LifeStatsManager {
     public static void applyBodyAttributes(ServerPlayer player, LifeStatsData data) {
         SkillTreeData tree = data.tree();
 
-        updateAttr(player, Attributes.MOVEMENT_SPEED, SPRINT_MOD_ID, tree.bodySprint() * 0.04, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.JUMP_STRENGTH, JUMP_MOD_ID, tree.bodyJump() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.SAFE_FALL_DISTANCE, FALL_MOD_ID, tree.bodyJump() * 0.5, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.BLOCK_BREAK_SPEED, MINING_MOD_ID, tree.bodyMining() * 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        updateAttr(player, Attributes.ATTACK_DAMAGE, COMBAT_DMG_MOD_ID, tree.bodyCombat() * 0.75, AttributeModifier.Operation.ADD_VALUE);
-        updateAttr(player, Attributes.ATTACK_SPEED, COMBAT_SPD_MOD_ID, tree.bodyCombat() * 0.04, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.MOVEMENT_SPEED, SPRINT_MOD_ID, tree.bodySprint() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.WATER_MOVEMENT_EFFICIENCY, WATER_SPD_MOD_ID, tree.bodyWindStep() * 0.10, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.JUMP_STRENGTH, JUMP_MOD_ID, tree.bodyJump() * 0.06, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.SAFE_FALL_DISTANCE, FALL_MOD_ID, tree.bodyJump() * 1.0 + tree.bodyFeatherLanding() * 2.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.BLOCK_BREAK_SPEED, MINING_MOD_ID, tree.bodyMining() * 0.12, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        updateAttr(player, Attributes.ARMOR, ARMOR_MOD_ID, tree.bodyIronSkin() * 1.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_MOD_ID, tree.bodyIronSkin() * 0.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.BLOCK_INTERACTION_RANGE, REACH_BLOCK_MOD_ID, tree.bodyTitansGrip() * 0.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ENTITY_INTERACTION_RANGE, REACH_ENTITY_MOD_ID, tree.bodyTitansGrip() * 0.5, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MOD_ID, tree.bodyTitansGrip() * 0.15, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ATTACK_DAMAGE, COMBAT_DMG_MOD_ID, tree.bodyCombat() * 1.0, AttributeModifier.Operation.ADD_VALUE);
+        updateAttr(player, Attributes.ATTACK_SPEED, COMBAT_SPD_MOD_ID, tree.bodyCombat() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         updateAttr(player, Attributes.MAX_HEALTH, HEALTH_MOD_ID, tree.bodyHealth() * 2.0, AttributeModifier.Operation.ADD_VALUE);
 
         if (player.getHealth() > player.getMaxHealth()) {

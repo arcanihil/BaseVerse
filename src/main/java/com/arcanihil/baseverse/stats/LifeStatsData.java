@@ -84,6 +84,11 @@ public record LifeStatsData(
             return addXp(calculateEarlyMethodXp(baseXp));
         }
 
+        public AspectStat addWeightedEarlyMethodXp(int baseXp, float multiplier) {
+            int earned = Math.max(1, Math.round(calculateEarlyMethodXp(baseXp) * Math.max(1.0F, multiplier)));
+            return addXp(earned);
+        }
+
         public AspectStat spendPoint() {
             return new AspectStat(unlocked, level, xp, exhaustion, exhausted, Math.max(0, points - 1));
         }
@@ -131,12 +136,13 @@ public record LifeStatsData(
             int bodyCombat,
             int bodyHealth,
             boolean bodyDash,
+            Map<String, Integer> bodyNodes,
             Map<String, Integer> magicNodes,
             Map<String, String> numpadSpells
     ) {
         public static final SkillTreeData DEFAULT = new SkillTreeData(
                 false, false, false, false, false,
-                0, 0, 0, 0, 0, false, Map.of(), Map.of()
+                0, 0, 0, 0, 0, false, Map.of(), Map.of(), Map.of()
         );
 
         public static final Codec<SkillTreeData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -151,6 +157,7 @@ public record LifeStatsData(
                 Codec.INT.optionalFieldOf("bodyCombat", 0).forGetter(SkillTreeData::bodyCombat),
                 Codec.INT.optionalFieldOf("bodyHealth", 0).forGetter(SkillTreeData::bodyHealth),
                 Codec.BOOL.optionalFieldOf("bodyDash", false).forGetter(SkillTreeData::bodyDash),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("bodyNodes", Map.of()).forGetter(SkillTreeData::bodyNodes),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("magicNodes", Map.of()).forGetter(SkillTreeData::magicNodes),
                 Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("numpadSpells", Map.of()).forGetter(SkillTreeData::numpadSpells)
         ).apply(inst, SkillTreeData::new));
@@ -169,6 +176,13 @@ public record LifeStatsData(
                 int bc = ByteBufCodecs.VAR_INT.decode(buf);
                 int bh = ByteBufCodecs.VAR_INT.decode(buf);
                 boolean bd = buf.readBoolean();
+                int bodySize = ByteBufCodecs.VAR_INT.decode(buf);
+                Map<String, Integer> bNodes = new HashMap<>(bodySize);
+                for (int i = 0; i < bodySize; i++) {
+                    String k = ByteBufCodecs.STRING_UTF8.decode(buf);
+                    int v = ByteBufCodecs.VAR_INT.decode(buf);
+                    bNodes.put(k, v);
+                }
                 int mapSize = ByteBufCodecs.VAR_INT.decode(buf);
                 Map<String, Integer> nodes = new HashMap<>(mapSize);
                 for (int i = 0; i < mapSize; i++) {
@@ -183,7 +197,8 @@ public record LifeStatsData(
                     String v = ByteBufCodecs.STRING_UTF8.decode(buf);
                     numpad.put(k, v);
                 }
-                return new SkillTreeData(ml, mm, sl, bl, mil, bs, bj, bm, bc, bh, bd, Map.copyOf(nodes), Map.copyOf(numpad));
+                return new SkillTreeData(ml, mm, sl, bl, mil, bs, bj, bm, bc, bh, bd,
+                        Map.copyOf(bNodes), Map.copyOf(nodes), Map.copyOf(numpad));
             }
 
             @Override
@@ -199,6 +214,12 @@ public record LifeStatsData(
                 ByteBufCodecs.VAR_INT.encode(buf, val.bodyCombat());
                 ByteBufCodecs.VAR_INT.encode(buf, val.bodyHealth());
                 buf.writeBoolean(val.bodyDash());
+                Map<String, Integer> bNodes = val.bodyNodes();
+                ByteBufCodecs.VAR_INT.encode(buf, bNodes.size());
+                for (Map.Entry<String, Integer> e : bNodes.entrySet()) {
+                    ByteBufCodecs.STRING_UTF8.encode(buf, e.getKey());
+                    ByteBufCodecs.VAR_INT.encode(buf, e.getValue());
+                }
                 Map<String, Integer> nodes = val.magicNodes();
                 ByteBufCodecs.VAR_INT.encode(buf, nodes.size());
                 for (Map.Entry<String, Integer> e : nodes.entrySet()) {
@@ -214,6 +235,51 @@ public record LifeStatsData(
             }
         };
 
+        public int bodyNodeRank(String id) {
+            return bodyNodes.getOrDefault(id, 0);
+        }
+
+        public int bodyWindStep() {
+            return bodyNodeRank("body_wind_step");
+        }
+
+        public int bodyFeatherLanding() {
+            return bodyNodeRank("body_feather_landing");
+        }
+
+        public int bodySecondWind() {
+            return bodyNodeRank("body_second_wind");
+        }
+
+        public int bodyIronSkin() {
+            return bodyNodeRank("body_iron_skin");
+        }
+
+        public int bodyTitansGrip() {
+            return bodyNodeRank("body_titans_grip");
+        }
+
+        public int bodyBloodlust() {
+            return bodyNodeRank("body_bloodlust");
+        }
+
+        public SkillTreeData withBodyNodeRank(String id, int rank) {
+            Map<String, Integer> copy = new HashMap<>(bodyNodes);
+            copy.put(id, rank);
+            return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash,
+                    Map.copyOf(copy), magicNodes, numpadSpells);
+        }
+
+        public SkillTreeData withCoreFlags(
+                boolean nextMagicLimit, boolean nextMagicMindful, boolean nextSoulLimit,
+                boolean nextBodyLimit, boolean nextMindLimit,
+                int nextSprint, int nextJump, int nextMining, int nextCombat, int nextHealth, boolean nextDash) {
+            return new SkillTreeData(nextMagicLimit, nextMagicMindful, nextSoulLimit, nextBodyLimit, nextMindLimit,
+                    nextSprint, nextJump, nextMining, nextCombat, nextHealth, nextDash,
+                    bodyNodes, magicNodes, numpadSpells);
+        }
+
         public int magicNodeRank(String id) {
             return magicNodes.getOrDefault(id, 0);
         }
@@ -226,7 +292,8 @@ public record LifeStatsData(
             Map<String, Integer> copy = new HashMap<>(magicNodes);
             copy.put(id, 1);
             return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
-                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, Map.copyOf(copy), numpadSpells);
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash,
+                    bodyNodes, Map.copyOf(copy), numpadSpells);
         }
 
         public SkillTreeData withNumpadSpell(int slot, String spellId) {
@@ -237,7 +304,8 @@ public record LifeStatsData(
                 copy.put(String.valueOf(slot), spellId);
             }
             return new SkillTreeData(magicLimit, magicMindful, soulLimit, bodyLimit, mindLimit,
-                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash, magicNodes, Map.copyOf(copy));
+                    bodySprint, bodyJump, bodyMining, bodyCombat, bodyHealth, bodyDash,
+                    bodyNodes, magicNodes, Map.copyOf(copy));
         }
 
         public int schoolLevel(String school) {
@@ -271,24 +339,32 @@ public record LifeStatsData(
                 }
                 String k = e.getKey();
                 if (k.endsWith("_res1")) {
-                    bonus += 1;
+                    bonus += 5;
                 } else if (k.endsWith("_res2")) {
-                    bonus += 2;
+                    bonus += 10;
                 } else if (k.endsWith("_res3")) {
-                    bonus += 3;
+                    bonus += 15;
                 } else if (k.startsWith("magic_res_")) {
-                    bonus += 1;
+                    bonus += 5;
                 }
             }
             return bonus;
         }
 
         public float sprintCostFactor() {
-            return Math.max(0.65F, 1.0F - bodySprint * 0.10F);
+            return Math.max(0.60F, 1.0F - bodySprint * 0.10F);
         }
 
         public float jumpCostFactor() {
-            return Math.max(0.65F, 1.0F - bodyJump * 0.10F);
+            return Math.max(0.60F, 1.0F - bodyJump * 0.10F);
+        }
+
+        public float miningCostFactor() {
+            return Math.max(0.60F, 1.0F - bodyMining * 0.10F);
+        }
+
+        public float bodyRecoveryMultiplier() {
+            return 1.0F + bodySecondWind() * 0.35F;
         }
     }
 
@@ -318,19 +394,19 @@ public record LifeStatsData(
     );
 
     public float magicMaxExhaustion() {
-        return 100.0F + (tree.magicLimit() ? 1.0F : 0.0F) + tree.bonusMagicLimit();
+        return 100.0F + (tree.magicLimit() ? 15.0F : 0.0F) + tree.bonusMagicLimit();
     }
 
     public float soulMaxExhaustion() {
-        return tree.soulLimit() ? 101.0F : 100.0F;
+        return tree.soulLimit() ? 115.0F : 100.0F;
     }
 
     public float bodyMaxExhaustion() {
-        return tree.bodyLimit() ? 101.0F : 100.0F;
+        return tree.bodyLimit() ? 115.0F : 100.0F;
     }
 
     public float mindMaxExhaustion() {
-        return tree.mindLimit() ? 101.0F : 100.0F;
+        return tree.mindLimit() ? 115.0F : 100.0F;
     }
 
     public LifeStatsData withMagic(AspectStat nextMagic) {
