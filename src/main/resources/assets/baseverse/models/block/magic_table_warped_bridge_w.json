@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/warped_planks",
+                     "planks":  "minecraft:block/warped_planks",
+                     "log":  "minecraft:block/stripped_warped_stem"
+                 },
+    "parent":  "baseverse:block/magic_table_part_bridge_w"
+}

@@ -1,7 +1,113 @@
 {
-  "variants": {
-    "": {
-      "model": "baseverse:block/magic_table"
-    }
-  }
+    "multipart":  [
+                      {
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_center"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "north":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_bridge_n"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "south":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_bridge_s"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "west":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_bridge_w"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "east":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_bridge_e"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "west":  true,
+                                       "north":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_corner_nw"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "east":  true,
+                                       "north":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_corner_ne"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "south":  true,
+                                       "west":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_corner_sw"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "south":  true,
+                                       "east":  true
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_corner_se"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "west":  false,
+                                       "north":  false
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_leg_nw"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "east":  false,
+                                       "north":  false
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_leg_ne"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "south":  false,
+                                       "west":  false
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_leg_sw"
+                                    }
+                      },
+                      {
+                          "when":  {
+                                       "south":  false,
+                                       "east":  false
+                                   },
+                          "apply":  {
+                                        "model":  "baseverse:block/magic_table_leg_se"
+                                    }
+                      }
+                  ]
 }

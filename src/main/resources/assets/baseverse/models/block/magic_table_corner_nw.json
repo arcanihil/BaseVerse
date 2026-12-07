@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/birch_planks",
+                     "planks":  "minecraft:block/birch_planks",
+                     "log":  "minecraft:block/stripped_birch_log"
+                 },
+    "parent":  "baseverse:block/magic_table_part_corner_nw"
+}

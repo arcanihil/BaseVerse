@@ -1,0 +1,54 @@
+{
+    "elements":  [
+                     {
+                         "faces":  {
+                                       "down":  {
+                                                    "uv":  [
+                                                               15,
+                                                               1,
+                                                               16,
+                                                               15
+                                                           ],
+                                                    "texture":  "#planks"
+                                                },
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                1,
+                                                                4
+                                                            ],
+                                                     "texture":  "#planks"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                15,
+                                                                0,
+                                                                16,
+                                                                4
+                                                            ],
+                                                     "texture":  "#planks"
+                                                 },
+                                       "up":  {
+                                                  "uv":  [
+                                                             15,
+                                                             1,
+                                                             16,
+                                                             15
+                                                         ],
+                                                  "texture":  "#planks"
+                                              }
+                                   },
+                         "from":  [
+                                      15,
+                                      12,
+                                      1
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    15
+                                ]
+                     }
+                 ]
+}

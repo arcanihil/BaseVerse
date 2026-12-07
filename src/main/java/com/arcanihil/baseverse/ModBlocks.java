@@ -59,16 +59,27 @@ public class ModBlocks {
     public static final DeferredBlock<Block> SAPPHIRE_ORE = registerOreBlock("sapphire_ore", false);
     public static final DeferredBlock<Block> DEEPSLATE_SAPPHIRE_ORE = registerOreBlock("deepslate_sapphire_ore", true);
 
-    // Magic Path blocks
-    public static final DeferredBlock<Block> MAGIC_TABLE = BLOCKS.register(
-            "magic_table",
-            () -> new MagicTableBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.SAND)
-                    .instrument(NoteBlockInstrument.BASS)
-                    .strength(2.5F)
-                    .noOcclusion()
-                    .sound(SoundType.WOOD))
-    );
+    // Magic Path blocks (all 11 vanilla wood types; birch keeps "magic_table" id)
+    public static final DeferredBlock<Block> MAGIC_TABLE = registerMagicTable("magic_table", MapColor.SAND, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_OAK = registerMagicTable("magic_table_oak", MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_SPRUCE = registerMagicTable("magic_table_spruce", MapColor.PODZOL, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_JUNGLE = registerMagicTable("magic_table_jungle", MapColor.DIRT, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_ACACIA = registerMagicTable("magic_table_acacia", MapColor.COLOR_ORANGE, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_DARK_OAK = registerMagicTable("magic_table_dark_oak", MapColor.COLOR_BROWN, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_MANGROVE = registerMagicTable("magic_table_mangrove", MapColor.COLOR_RED, SoundType.WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_CHERRY = registerMagicTable("magic_table_cherry", MapColor.TERRACOTTA_WHITE, SoundType.CHERRY_WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_BAMBOO = registerMagicTable("magic_table_bamboo", MapColor.COLOR_YELLOW, SoundType.BAMBOO_WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_CRIMSON = registerMagicTable("magic_table_crimson", MapColor.CRIMSON_STEM, SoundType.NETHER_WOOD);
+    public static final DeferredBlock<Block> MAGIC_TABLE_WARPED = registerMagicTable("magic_table_warped", MapColor.WARPED_STEM, SoundType.NETHER_WOOD);
+
+    private static DeferredBlock<Block> registerMagicTable(String name, MapColor color, SoundType sound) {
+        return BLOCKS.register(name, () -> new MagicTableBlock(BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .instrument(NoteBlockInstrument.BASS)
+                .strength(2.5F)
+                .noOcclusion()
+                .sound(sound)));
+    }
 
     // 9 Foundation blocks
     public static final DeferredBlock<Block> FOUNDATION_DESTRUCTION = BLOCKS.register(

@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/dark_oak_planks",
+                     "planks":  "minecraft:block/dark_oak_planks",
+                     "log":  "minecraft:block/stripped_dark_oak_log"
+                 },
+    "parent":  "baseverse:block/magic_table_part_corner_ne"
+}

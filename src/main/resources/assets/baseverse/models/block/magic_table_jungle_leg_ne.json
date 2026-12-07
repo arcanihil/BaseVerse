@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/jungle_planks",
+                     "planks":  "minecraft:block/jungle_planks",
+                     "log":  "minecraft:block/stripped_jungle_log"
+                 },
+    "parent":  "baseverse:block/magic_table_part_leg_ne"
+}

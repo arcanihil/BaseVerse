@@ -74,6 +74,18 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CATALYST_PRAYER.get());
                         output.accept(ModItems.CATALYST_FORBIDDEN.get());
                         output.accept(ModItems.CATALYST_ANCIENT.get());
+
+                        // Row 6+: All Wood Magic Tables
+                        output.accept(ModItems.MAGIC_TABLE_OAK_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_SPRUCE_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_JUNGLE_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_ACACIA_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_DARK_OAK_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_MANGROVE_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_CHERRY_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_BAMBOO_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_CRIMSON_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_WARPED_ITEM.get());
                     })
                     .build());
 

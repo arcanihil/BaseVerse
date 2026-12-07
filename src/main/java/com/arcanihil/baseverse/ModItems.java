@@ -39,6 +39,16 @@ public class ModItems {
     public static final DeferredItem<BlockItem> SAPPHIRE_ORE_ITEM = registerBlockItem("sapphire_ore", ModBlocks.SAPPHIRE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_SAPPHIRE_ORE_ITEM = registerBlockItem("deepslate_sapphire_ore", ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
     public static final DeferredItem<BlockItem> MAGIC_TABLE_ITEM = registerBlockItem("magic_table", ModBlocks.MAGIC_TABLE);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_OAK_ITEM = registerBlockItem("magic_table_oak", ModBlocks.MAGIC_TABLE_OAK);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_SPRUCE_ITEM = registerBlockItem("magic_table_spruce", ModBlocks.MAGIC_TABLE_SPRUCE);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_JUNGLE_ITEM = registerBlockItem("magic_table_jungle", ModBlocks.MAGIC_TABLE_JUNGLE);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_ACACIA_ITEM = registerBlockItem("magic_table_acacia", ModBlocks.MAGIC_TABLE_ACACIA);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_DARK_OAK_ITEM = registerBlockItem("magic_table_dark_oak", ModBlocks.MAGIC_TABLE_DARK_OAK);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_MANGROVE_ITEM = registerBlockItem("magic_table_mangrove", ModBlocks.MAGIC_TABLE_MANGROVE);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_CHERRY_ITEM = registerBlockItem("magic_table_cherry", ModBlocks.MAGIC_TABLE_CHERRY);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_BAMBOO_ITEM = registerBlockItem("magic_table_bamboo", ModBlocks.MAGIC_TABLE_BAMBOO);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_CRIMSON_ITEM = registerBlockItem("magic_table_crimson", ModBlocks.MAGIC_TABLE_CRIMSON);
+    public static final DeferredItem<BlockItem> MAGIC_TABLE_WARPED_ITEM = registerBlockItem("magic_table_warped", ModBlocks.MAGIC_TABLE_WARPED);
 
     // 9 Foundation BlockItems / Bucket
     public static final DeferredItem<BlockItem> FOUNDATION_DESTRUCTION_ITEM = registerBlockItem("foundation_destruction", ModBlocks.FOUNDATION_DESTRUCTION);

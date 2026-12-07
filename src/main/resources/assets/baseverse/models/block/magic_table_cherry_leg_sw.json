@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/cherry_planks",
+                     "planks":  "minecraft:block/cherry_planks",
+                     "log":  "minecraft:block/stripped_cherry_log"
+                 },
+    "parent":  "baseverse:block/magic_table_part_leg_sw"
+}

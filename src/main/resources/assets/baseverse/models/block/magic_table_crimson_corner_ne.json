@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/crimson_planks",
+                     "planks":  "minecraft:block/crimson_planks",
+                     "log":  "minecraft:block/stripped_crimson_stem"
+                 },
+    "parent":  "baseverse:block/magic_table_part_corner_ne"
+}

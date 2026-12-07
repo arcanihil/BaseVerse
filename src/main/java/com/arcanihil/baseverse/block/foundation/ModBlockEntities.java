@@ -27,7 +27,17 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("magic_table", () ->
                     BlockEntityType.Builder.of(
                             MagicTableBlockEntity::new,
-                            ModBlocks.MAGIC_TABLE.get()
+                            ModBlocks.MAGIC_TABLE.get(),
+                            ModBlocks.MAGIC_TABLE_OAK.get(),
+                            ModBlocks.MAGIC_TABLE_SPRUCE.get(),
+                            ModBlocks.MAGIC_TABLE_JUNGLE.get(),
+                            ModBlocks.MAGIC_TABLE_ACACIA.get(),
+                            ModBlocks.MAGIC_TABLE_DARK_OAK.get(),
+                            ModBlocks.MAGIC_TABLE_MANGROVE.get(),
+                            ModBlocks.MAGIC_TABLE_CHERRY.get(),
+                            ModBlocks.MAGIC_TABLE_BAMBOO.get(),
+                            ModBlocks.MAGIC_TABLE_CRIMSON.get(),
+                            ModBlocks.MAGIC_TABLE_WARPED.get()
                     ).build(null));
 
     public static void register(IEventBus eventBus) {

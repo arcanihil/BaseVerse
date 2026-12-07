@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "particle":  "minecraft:block/bamboo_planks",
+                     "planks":  "minecraft:block/bamboo_planks",
+                     "log":  "minecraft:block/stripped_bamboo_block"
+                 },
+    "parent":  "baseverse:block/magic_table_part_bridge_s"
+}
