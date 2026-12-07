@@ -53,18 +53,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FOUNDATION_NOTHINGNESS_ITEM.get());
                         output.accept(ModItems.PRIMORDIAL_OOZE.get());
 
-                        // Row 4: Ores & Imperianite at the end
-                        output.accept(ModItems.RUBY_ORE_ITEM.get());
-                        output.accept(ModItems.DEEPSLATE_RUBY_ORE_ITEM.get());
-                        output.accept(ModItems.AMBER_ORE_ITEM.get());
-                        output.accept(ModItems.SAPPHIRE_ORE_ITEM.get());
-                        output.accept(ModItems.DEEPSLATE_SAPPHIRE_ORE_ITEM.get());
-                        output.accept(ModItems.IMPERIANITE.get());
-                        output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
-                        output.accept(ModItems.PATH_SEAL.get());
-                        output.accept(ModItems.MAGIC_TABLE_ITEM.get());
-
-                        // Row 5: 9 School Catalyst Amulets (aligned with the 9 Foundations)
+                        // Row 4: 9 School Catalyst Amulets (right after the 9 Foundations)
                         output.accept(ModItems.CATALYST_ANTIMAGIC.get());
                         output.accept(ModItems.CATALYST_PALACE.get());
                         output.accept(ModItems.CATALYST_OVERWHELMING.get());
@@ -75,9 +64,20 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CATALYST_FORBIDDEN.get());
                         output.accept(ModItems.CATALYST_ANCIENT.get());
 
-                        // Row 6+: All Wood Magic Tables
+                        // Row 5: Ores, Imperianite & Path Seal
+                        output.accept(ModItems.RUBY_ORE_ITEM.get());
+                        output.accept(ModItems.DEEPSLATE_RUBY_ORE_ITEM.get());
+                        output.accept(ModItems.AMBER_ORE_ITEM.get());
+                        output.accept(ModItems.SAPPHIRE_ORE_ITEM.get());
+                        output.accept(ModItems.DEEPSLATE_SAPPHIRE_ORE_ITEM.get());
+                        output.accept(ModItems.IMPERIANITE.get());
+                        output.accept(ModItems.IMPERIANITE_BLOCK_ITEM.get());
+                        output.accept(ModItems.PATH_SEAL.get());
+
+                        // Row 6+: All 11 Wood Tables together
                         output.accept(ModItems.MAGIC_TABLE_OAK_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_SPRUCE_ITEM.get());
+                        output.accept(ModItems.MAGIC_TABLE_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_JUNGLE_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_ACACIA_ITEM.get());
                         output.accept(ModItems.MAGIC_TABLE_DARK_OAK_ITEM.get());
