@@ -389,7 +389,7 @@ public class HighMagicManager {
                         cast.level.setBlock(p, (s.getFluidState().isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState(), 3);
                     }
                 }
-                if (cast.level.getBlockState(placePos).canBeReplaced() && cast.level.getBlockState(placePos.below()).isSolid()) {
+                if (cast.level.getBlockState(placePos).canBeReplaced() && Blocks.SNOW.defaultBlockState().canSurvive(cast.level, placePos)) {
                     cast.level.setBlock(placePos, Blocks.SNOW.defaultBlockState(), 3);
                 }
                 cast.level.playSound(null, hitPos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.9F, 1.35F);

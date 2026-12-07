@@ -1,5 +1,6 @@
 package com.arcanihil.baseverse.foundation;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -24,7 +25,7 @@ public enum Foundation implements StringRepresentable {
     NOTHINGNESS(7, "nothingness", 0x5CE6CC), // Аквамариновый
     PRIMORDIAL(8, "primordial", 0x7A28B8);   // Тёмно-фиолетовый
 
-    public static final StringRepresentable.EnumCodec<Foundation> CODEC = StringRepresentable.fromEnum(Foundation::values);
+    public static final Codec<Foundation> CODEC = StringRepresentable.fromEnum(Foundation::values);
     private static final IntFunction<Foundation> BY_ID = ByIdMap.continuous(Foundation::getOrdinalId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StreamCodec<ByteBuf, Foundation> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Foundation::getOrdinalId);
 

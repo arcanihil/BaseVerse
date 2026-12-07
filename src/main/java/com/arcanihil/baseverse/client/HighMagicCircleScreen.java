@@ -30,7 +30,6 @@ public class HighMagicCircleScreen extends Screen {
     private static final int VISIBLE_ROWS = 6;
 
     private final BlockPos pos;
-    private final int tier;
     private final ItemStack targetItem;
     private final int progress;
     private final int totalTime;
@@ -48,7 +47,6 @@ public class HighMagicCircleScreen extends Screen {
     public HighMagicCircleScreen(BlockPos pos, int tier, ItemStack targetItem, int progress, int totalTime, boolean crafting) {
         super(Component.translatable("screen.baseverse.circle.title", tier, tier * 2));
         this.pos = pos;
-        this.tier = tier;
         this.targetItem = targetItem;
         this.progress = progress;
         this.totalTime = Math.max(1, totalTime);
