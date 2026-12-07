@@ -52,6 +52,7 @@
   "config.baseverse.creation_max_per_tick": "Макс. блоков Созидания за раз (во всём мире)",
 
   "tooltip.baseverse.foundation": "Основа: %s",
+  "tooltip.baseverse.caster_mark": "Метка Заклинателя: %s",
   "foundation.baseverse.destruction": "Разрушение",
   "foundation.baseverse.ideal": "Идеал",
   "foundation.baseverse.maximum": "Максимум",
@@ -179,6 +180,17 @@
 
   "effect.baseverse.earth_grasp": "Земляная хватка",
   "effect.baseverse.frost_walk": "Ледяная поступь",
+
+  "block.baseverse.high_magic_circle": "Высший магический круг",
+  "perk.baseverse.form.cspeed": "%s (%s) — Ускорение кругов [%s/%s]",
+  "perk.baseverse.form.cspeed.desc": "Сокращает время создания предмета в Магическом Круге школы «%s» на 20%%",
+  "message.baseverse.circle_need_quartz": "Встаньте в центр квадрата из кварцевых блоков (3×3, 5×5, 7×7 или 9×9)!",
+  "message.baseverse.circle_need_tier_perk": "Сначала откройте в древе [P]: Высшая магия (ступень %s) — Маг. Круги!",
+  "screen.baseverse.circle.title": "Высший Магический Круг (Ур. %s — %s колец)",
+  "screen.baseverse.circle.conjure": "Сотворить",
+  "screen.baseverse.circle.cost": "Истощ.: %s%%",
+  "screen.baseverse.circle.duration": "Время: %s",
+  "screen.baseverse.circle.remaining": "Сотворение: %s (%s%%)",
 
   "screen.baseverse.perks.title": "Древо Прокачки",
   "screen.baseverse.perks.points": "Очки прокачки: %s",

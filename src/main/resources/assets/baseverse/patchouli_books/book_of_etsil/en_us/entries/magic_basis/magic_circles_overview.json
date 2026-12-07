@@ -1,0 +1,21 @@
+{
+    "name": "Magic Circles",
+    "sortnum": 14,
+    "advancement": "baseverse:path/magical",
+    "icon": "minecraft:quartz",
+    "category": "baseverse:magic_basis",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "A $(5)Magic Circle$() is the geometry of will etched into matter. Unlike the fleeting spark of verbal spells, a circle anchors your $(l)Magical Essence$() in the world to sustain prolonged, intricate workings."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "To summon a circle, the mage arranges conductive blocks on the ground, steps into the center, and speaks the awakening command. The material dissolves into radiant rings of pure arcane light."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The number of concentric rings reflects the circle's $(l)tier$() and capacity. High-tier circles demand both time and heavy Essence exhaustion, yet achieve feats far beyond ordinary casting."
+        }
+    ]
+}

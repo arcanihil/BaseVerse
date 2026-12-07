@@ -246,6 +246,16 @@ public record LifeStatsData(
             return Math.max(0.45F, 1.0F - schoolLevel(school) * 0.12F);
         }
 
+        public float circleSpeedMultiplier(String school) {
+            int count = 0;
+            for (String tier : List.of("low", "scholar", "core", "extreme")) {
+                if (magicNodeRank("ms_" + school + "_" + tier + "_cspeed") > 0) {
+                    count++;
+                }
+            }
+            return Math.max(0.20F, 1.0F - count * 0.20F);
+        }
+
         public int bonusMagicLimit() {
             int bonus = 0;
             for (Map.Entry<String, Integer> e : magicNodes.entrySet()) {

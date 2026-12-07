@@ -1,14 +1,19 @@
 package com.arcanihil.baseverse.network;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.client.HighMagicCircleScreen;
 import com.arcanihil.baseverse.client.HighMagicClientRenderer;
+import com.arcanihil.baseverse.magic.high.HighMagicCircleBlockEntity;
 import com.arcanihil.baseverse.magic.high.NonVerbalMagicManager;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -157,6 +162,49 @@ public class HighMagicPayloads {
         }
     }
 
+    public record OpenCircleGuiPayload(
+            BlockPos pos,
+            int tier,
+            ItemStack targetItem,
+            int progress,
+            int totalTime,
+            boolean crafting
+    ) implements CustomPacketPayload {
+        public static final Type<OpenCircleGuiPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "open_circle_gui"));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenCircleGuiPayload> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, OpenCircleGuiPayload::pos,
+                ByteBufCodecs.VAR_INT, OpenCircleGuiPayload::tier,
+                ItemStack.OPTIONAL_STREAM_CODEC, OpenCircleGuiPayload::targetItem,
+                ByteBufCodecs.VAR_INT, OpenCircleGuiPayload::progress,
+                ByteBufCodecs.VAR_INT, OpenCircleGuiPayload::totalTime,
+                ByteBufCodecs.BOOL, OpenCircleGuiPayload::crafting,
+                OpenCircleGuiPayload::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record StartCircleCraftPayload(BlockPos pos, ResourceLocation itemId) implements CustomPacketPayload {
+        public static final Type<StartCircleCraftPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(BaseVerseMod.MOD_ID, "start_circle_craft"));
+
+        public static final StreamCodec<ByteBuf, StartCircleCraftPayload> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, StartCircleCraftPayload::pos,
+                ResourceLocation.STREAM_CODEC, StartCircleCraftPayload::itemId,
+                StartCircleCraftPayload::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
@@ -175,6 +223,11 @@ public class HighMagicPayloads {
                 HighMagicImpactPayload.STREAM_CODEC,
                 HighMagicClientRenderer::handleImpactPacket
         );
+        registrar.playToClient(
+                OpenCircleGuiPayload.TYPE,
+                OpenCircleGuiPayload.STREAM_CODEC,
+                HighMagicCircleScreen::handleOpen
+        );
         registrar.playToServer(
                 BindNumpadSpellPayload.TYPE,
                 BindNumpadSpellPayload.STREAM_CODEC,
@@ -185,6 +238,22 @@ public class HighMagicPayloads {
                 CastNonVerbalSpellPayload.STREAM_CODEC,
                 HighMagicPayloads::handleCastNonVerbal
         );
+        registrar.playToServer(
+                StartCircleCraftPayload.TYPE,
+                StartCircleCraftPayload.STREAM_CODEC,
+                HighMagicPayloads::handleStartCircleCraft
+        );
+    }
+
+    private static void handleStartCircleCraft(StartCircleCraftPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.level().getBlockEntity(payload.pos()) instanceof HighMagicCircleBlockEntity be) {
+                if (player.distanceToSqr(payload.pos().getX() + 0.5, payload.pos().getY() + 0.5, payload.pos().getZ() + 0.5) <= 64.0) {
+                    be.startCraft(player, payload.itemId());
+                }
+            }
+        });
     }
 
     private static void handleBindNumpad(BindNumpadSpellPayload payload, IPayloadContext context) {

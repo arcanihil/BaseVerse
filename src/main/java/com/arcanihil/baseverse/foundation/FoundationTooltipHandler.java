@@ -22,5 +22,12 @@ public class FoundationTooltipHandler {
                             .withStyle(ChatFormatting.GRAY)
             );
         }
+        String casterMark = event.getItemStack().get(ModDataComponents.CASTER_MARK.get());
+        if (casterMark != null && !casterMark.isEmpty()) {
+            event.getToolTip().add(
+                    Component.translatable("tooltip.baseverse.caster_mark", casterMark)
+                            .withColor(0xC084FC)
+            );
+        }
     }
 }

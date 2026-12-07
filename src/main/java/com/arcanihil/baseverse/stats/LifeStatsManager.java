@@ -335,9 +335,13 @@ public class LifeStatsManager {
         } else {
             String disc = parts[2];
             boolean validTier = tier.equals("low") || tier.equals("scholar") || tier.equals("core") || tier.equals("extreme");
-            boolean validDisc = disc.equals("verbal") || disc.equals("nonverbal") || disc.equals("circles")
-                    || disc.equals("rituals") || disc.equals("invention");
-            parentUnlocked = validTier && validDisc && t.magicNodeRank("ms_" + school + "_" + tier) > 0;
+            if (disc.equals("cspeed")) {
+                parentUnlocked = validTier && t.magicNodeRank("ms_" + school + "_" + tier + "_circles") > 0;
+            } else {
+                boolean validDisc = disc.equals("verbal") || disc.equals("nonverbal") || disc.equals("circles")
+                        || disc.equals("rituals") || disc.equals("invention");
+                parentUnlocked = validTier && validDisc && t.magicNodeRank("ms_" + school + "_" + tier) > 0;
+            }
         }
 
         if (!parentUnlocked) {

@@ -297,6 +297,7 @@ public class PerksScreen extends Screen {
                 case "circles" -> "К";
                 case "rituals" -> "Р";
                 case "invention" -> "И";
+                case "cspeed" -> "С";
                 default -> "?";
             };
             int gw = this.font.width(glyph);
@@ -488,7 +489,7 @@ public class PerksScreen extends Screen {
             for (int tierIdx = 0; tierIdx < tiers.length; tierIdx++) {
                 String tier = tiers[tierIdx];
                 String tierId = "ms_" + s + "_" + tier;
-                int ty = 4 + tierIdx * 128;
+                int ty = 4 + tierIdx * 136;
                 boolean hasTier = t.magicNodeRank(tierId) > 0;
 
                 list.add(new TreeNode(tierId, prevId, bx, ty, tierNameKeys[tierIdx], "perk.baseverse.school.tier.desc", sKey, null, t.magicNodeRank(tierId), 1, prevUnlocked, false));
@@ -512,10 +513,28 @@ public class PerksScreen extends Screen {
                     ));
                 }
 
+                // Circle speed perk branching down from Magic Circles
+                String circlesId = tierId + "_circles";
+                String cspeedId = tierId + "_cspeed";
+                list.add(new TreeNode(
+                        cspeedId,
+                        circlesId,
+                        bx - 32,
+                        ty + 68,
+                        "perk.baseverse.form.cspeed",
+                        "perk.baseverse.form.cspeed.desc",
+                        sKey,
+                        tierKeys[tierIdx],
+                        t.magicNodeRank(cspeedId),
+                        1,
+                        t.magicNodeRank(circlesId) > 0,
+                        false
+                ));
+
                 if (tierIdx < resIds.length) {
                     String resId = "ms_" + s + "_" + resIds[tierIdx];
                     boolean hasRes = t.magicNodeRank(resId) > 0;
-                    list.add(new TreeNode(resId, tierId, bx, ty + 78, "perk.baseverse.magic.endurance", "perk.baseverse.magic.endurance.desc", null, null, t.magicNodeRank(resId), 1, hasTier, false));
+                    list.add(new TreeNode(resId, tierId, bx, ty + 86, "perk.baseverse.magic.endurance", "perk.baseverse.magic.endurance.desc", null, null, t.magicNodeRank(resId), 1, hasTier, false));
                     prevId = resId;
                     prevUnlocked = hasRes;
                 }

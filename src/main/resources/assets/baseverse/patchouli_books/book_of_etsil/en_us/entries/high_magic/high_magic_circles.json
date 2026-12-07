@@ -1,0 +1,25 @@
+{
+    "name": "High Magic Circles",
+    "sortnum": 1,
+    "advancement": "baseverse:path/magical",
+    "icon": "minecraft:quartz_block",
+    "category": "baseverse:high_magic",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "A $(5)High Magic Circle$() bends Creation into pure matter, allowing you to $(l)conjure items$().$(br2)There are 4 circle tiers. Higher tiers can manifest far rarer treasures, though $(5)Magical Essence$() exhaustion rises with the value of the item."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "$(l)Quartz Block Layout:$()$(br)• $(l)Tier I$(): $(b)3×3$() square — 2 white rings$(br)• $(l)Tier II$(): $(b)5×5$() square — 4 white rings$(br)• $(l)Tier III$(): $(b)7×7$() square — 6 white rings$(br)• $(l)Tier IV$(): $(b)9×9$() square — 8 white rings$(br2)Stand in the center and speak in chat:$(br)$(5)Magic circle appear$() (or $(5)Магический круг явись$())"
+        },
+        {
+            "type": "patchouli:text",
+            "text": "The quartz blocks vanish, leaving a permanent glowing white circle (breakable by hand).$(br2)Right-click the circle to open its conjuration interface. By default, an item takes $(l)one in-game day$() (20 minutes) to manifest; Circle Speed perks in the Skill Tree ($(l)P$()) shorten this duration."
+        },
+        {
+            "type": "patchouli:text",
+            "text": "Every item conjured by High Magic bears the $(5)Caster's Mark$() with its creator's name.$(br2)Beware: items bearing the $(5)Caster's Mark$() remain bound to arcane will and can later be unmade and destroyed by $(4)Antimagic$()."
+        }
+    ]
+}

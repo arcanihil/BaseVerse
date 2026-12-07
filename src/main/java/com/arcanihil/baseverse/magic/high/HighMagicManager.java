@@ -1,6 +1,7 @@
 package com.arcanihil.baseverse.magic.high;
 
 import com.arcanihil.baseverse.BaseVerseMod;
+import com.arcanihil.baseverse.ModBlocks;
 import com.arcanihil.baseverse.ModItems;
 import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicCastPayload;
 import com.arcanihil.baseverse.network.HighMagicPayloads.HighMagicImpactPayload;
@@ -107,6 +108,10 @@ public class HighMagicManager {
     public static void onServerChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
         String msg = event.getRawText().trim().toLowerCase(Locale.ROOT);
+        if (msg.contains("магический круг явись") || msg.contains("magic circle appear")) {
+            trySummonMagicCircle(player);
+            return;
+        }
         OrbElement element = parseElement(msg);
         if (element == null) {
             return;
@@ -424,6 +429,89 @@ public class HighMagicManager {
             Vec3 push = horiz.lengthSqr() > 1.0E-4 ? horiz.normalize().scale(1.1) : new Vec3(0, 0, 1.1);
             e.push(push.x, 0.42, push.z);
         }
+    }
+
+    private static void trySummonMagicCircle(ServerPlayer player) {
+        LifeStatsData stats = player.getData(ModAttachments.LIFE_STATS.get());
+        StudyPath path = player.getData(ModAttachments.STUDY_PATH.get());
+        if (path != StudyPath.MAGICAL || !stats.magic().unlocked()) {
+            player.displayClientMessage(Component.translatable("message.baseverse.high_magic_need_awakened"), true);
+            return;
+        }
+        if (!hasHighCatalyst(player)) {
+            player.displayClientMessage(Component.translatable("message.baseverse.high_magic_need_catalyst"), true);
+            return;
+        }
+        if (stats.magic().exhausted()) {
+            player.displayClientMessage(Component.translatable("message.baseverse.magic_exhausted_locked"), true);
+            return;
+        }
+
+        ServerLevel level = player.serverLevel();
+        BlockPos centerFloor = player.blockPosition().below();
+        int matchedTier = 0;
+        for (int tier = 4; tier >= 1; tier--) {
+            if (isQuartzSquare(level, centerFloor, tier)) {
+                matchedTier = tier;
+                break;
+            }
+        }
+        if (matchedTier == 0) {
+            player.displayClientMessage(Component.translatable("message.baseverse.circle_need_quartz"), true);
+            return;
+        }
+
+        String perkKey = switch (matchedTier) {
+            case 1 -> "ms_high_low_circles";
+            case 2 -> "ms_high_scholar_circles";
+            case 3 -> "ms_high_core_circles";
+            default -> "ms_high_extreme_circles";
+        };
+        if (stats.tree().magicNodeRank(perkKey) <= 0) {
+            player.displayClientMessage(Component.translatable("message.baseverse.circle_need_tier_perk", matchedTier), true);
+            return;
+        }
+
+        BlockPos circlePos = player.blockPosition();
+        if (!level.getBlockState(circlePos).canBeReplaced()) {
+            return;
+        }
+
+        // Consume quartz blocks in the NxN square
+        for (int dx = -matchedTier; dx <= matchedTier; dx++) {
+            for (int dz = -matchedTier; dz <= matchedTier; dz++) {
+                BlockPos p = centerFloor.offset(dx, 0, dz);
+                if (level.getBlockState(p).is(Blocks.QUARTZ_BLOCK)) {
+                    level.removeBlock(p, false);
+                }
+            }
+        }
+
+        level.setBlock(circlePos, ModBlocks.HIGH_MAGIC_CIRCLE.get().defaultBlockState(), 3);
+        if (level.getBlockEntity(circlePos) instanceof HighMagicCircleBlockEntity be) {
+            be.initialize(matchedTier, player.getGameProfile().getName());
+        }
+
+        level.sendParticles(ParticleTypes.FLASH, circlePos.getX() + 0.5, circlePos.getY() + 0.2, circlePos.getZ() + 0.5, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.END_ROD, circlePos.getX() + 0.5, circlePos.getY() + 0.3, circlePos.getZ() + 0.5, 36, matchedTier * 0.5, 0.25, matchedTier * 0.5, 0.05);
+        level.playSound(null, circlePos, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.2F);
+    }
+
+    private static boolean isQuartzSquare(ServerLevel level, BlockPos center, int radius) {
+        boolean allFilled = true;
+        boolean borderOnly = true;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                boolean isQuartz = level.getBlockState(center.offset(dx, 0, dz)).is(Blocks.QUARTZ_BLOCK);
+                if (!isQuartz) {
+                    allFilled = false;
+                }
+                if ((Math.abs(dx) == radius || Math.abs(dz) == radius) && !isQuartz) {
+                    borderOnly = false;
+                }
+            }
+        }
+        return allFilled || borderOnly;
     }
 
     private static OrbElement parseElement(String msg) {

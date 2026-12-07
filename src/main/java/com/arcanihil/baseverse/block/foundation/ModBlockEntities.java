@@ -3,6 +3,7 @@ package com.arcanihil.baseverse.block.foundation;
 import com.arcanihil.baseverse.BaseVerseMod;
 import com.arcanihil.baseverse.ModBlocks;
 import com.arcanihil.baseverse.magic.MagicTableBlockEntity;
+import com.arcanihil.baseverse.magic.high.HighMagicCircleBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +39,13 @@ public class ModBlockEntities {
                             ModBlocks.MAGIC_TABLE_BAMBOO.get(),
                             ModBlocks.MAGIC_TABLE_CRIMSON.get(),
                             ModBlocks.MAGIC_TABLE_WARPED.get()
+                    ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HighMagicCircleBlockEntity>> HIGH_MAGIC_CIRCLE =
+            BLOCK_ENTITIES.register("high_magic_circle", () ->
+                    BlockEntityType.Builder.of(
+                            HighMagicCircleBlockEntity::new,
+                            ModBlocks.HIGH_MAGIC_CIRCLE.get()
                     ).build(null));
 
     public static void register(IEventBus eventBus) {

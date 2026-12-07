@@ -10,6 +10,7 @@ import com.arcanihil.baseverse.block.foundation.FoundationSymmetryBlock;
 import com.arcanihil.baseverse.fluid.ModFluids;
 import com.arcanihil.baseverse.fluid.PrimordialLiquidBlock;
 import com.arcanihil.baseverse.magic.MagicTableBlock;
+import com.arcanihil.baseverse.magic.high.HighMagicCircleBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.level.block.Block;
@@ -71,6 +72,17 @@ public class ModBlocks {
     public static final DeferredBlock<Block> MAGIC_TABLE_BAMBOO = registerMagicTable("magic_table_bamboo", MapColor.COLOR_YELLOW, SoundType.BAMBOO_WOOD);
     public static final DeferredBlock<Block> MAGIC_TABLE_CRIMSON = registerMagicTable("magic_table_crimson", MapColor.CRIMSON_STEM, SoundType.NETHER_WOOD);
     public static final DeferredBlock<Block> MAGIC_TABLE_WARPED = registerMagicTable("magic_table_warped", MapColor.WARPED_STEM, SoundType.NETHER_WOOD);
+
+    public static final DeferredBlock<Block> HIGH_MAGIC_CIRCLE = BLOCKS.register(
+            "high_magic_circle",
+            () -> new HighMagicCircleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .instabreak()
+                    .noCollission()
+                    .noOcclusion()
+                    .lightLevel(state -> 12)
+                    .sound(SoundType.AMETHYST))
+    );
 
     private static DeferredBlock<Block> registerMagicTable(String name, MapColor color, SoundType sound) {
         return BLOCKS.register(name, () -> new MagicTableBlock(BlockBehaviour.Properties.of()
